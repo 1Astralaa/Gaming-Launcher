@@ -1,10 +1,19 @@
 import { Card } from '@/components/Card/Card';
+import { ChipGroup, type ChipOption } from '@/components/ChipGroup/ChipGroup';
 import { Switch } from '@/components/Switch/Switch';
 import { useAppStore } from '@/state/appStore';
+import type { Motion } from '@/state/settings';
 import styles from './InterfaceSection.module.css';
+
+const MOTION_OPTIONS: readonly ChipOption<Motion>[] = [
+  { value: 'system', label: 'Follow system' },
+  { value: 'reduce', label: 'Reduce' },
+  { value: 'full', label: 'Full' },
+];
 
 export function InterfaceSection() {
   const hoverAnimations = useAppStore((s) => s.settings.hoverAnimations);
+  const motion = useAppStore((s) => s.settings.motion);
   const updateSettings = useAppStore((s) => s.updateSettings);
 
   return (
@@ -22,6 +31,23 @@ export function InterfaceSection() {
           checked={hoverAnimations}
           onChange={(value) => {
             updateSettings({ hoverAnimations: value });
+          }}
+        />
+      </div>
+      <div className={styles.stack}>
+        <div>
+          <div className={styles.title}>Motion</div>
+          <div className={styles.description}>
+            Reduce stops sliding, fading and pulsing animations. Follow system uses your operating system
+            setting.
+          </div>
+        </div>
+        <ChipGroup
+          label="Motion"
+          options={MOTION_OPTIONS}
+          value={motion}
+          onChange={(value) => {
+            updateSettings({ motion: value });
           }}
         />
       </div>

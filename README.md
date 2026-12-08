@@ -17,7 +17,9 @@ A desktop game launcher that shows your games from several stores in one library
 - Profile page with stats, an achievement showcase and a friends list (friends are mock data)
 - Dark, Midnight and Light themes with five accent colours
 - Trailer volume, mute and autoplay settings
-- Option to turn off hover animations
+- Options to turn off hover animations and reduce motion (or follow the system setting)
+- Keyboard use throughout: a skip link, arrow keys in the side menu and button rows, visible focus, and focus moved to the page title after navigating
+- Text and controls meet WCAG AA contrast in every theme and accent, checked by an automated test
 - Settings, profile and connected accounts are saved between launches
 
 Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores.
@@ -75,7 +77,8 @@ src/
   data/         shared types, store providers, mock store data
   screens/      one folder per screen
   state/        app state: settings, profile, connected accounts, cart
-  styles/       design tokens and global styles
+  styles/       design tokens, global styles, contrast test
+  test/         test setup and helpers
 src-tauri/      native shell (Rust): window, permissions, icons
 docs/           screenshot and icon source
 ```
@@ -113,9 +116,13 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 3. Library and Home screens (done)
 4. Store screen: price comparison, cart, trailers (done)
 5. Settings and Profile screens (done)
-6. Polish: loading and error states, keyboard navigation, accessibility checks, tests
+6. Polish: loading, empty and error states, keyboard navigation, reduced motion, contrast checks, tests (done)
 
-After that: a real Steam adapter using the Steam Web API.
+Next:
+
+- A real Steam adapter using the Steam Web API
+- Launching installed games through each store's client
+- Real cover art in place of the colour blocks
 
 ## License
 

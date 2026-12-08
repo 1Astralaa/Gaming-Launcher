@@ -7,7 +7,13 @@ import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { useLibrary } from '@/data/hooks';
-import { filterByStore, sortGames, type LibrarySort, type StoreFilter } from '@/data/library';
+import {
+  emptyBecauseOfFailures,
+  filterByStore,
+  sortGames,
+  type LibrarySort,
+  type StoreFilter,
+} from '@/data/library';
 import { STORE_META } from '@/data/stores';
 import { useAppStore } from '@/state/appStore';
 import { GameCard } from './GameCard';
@@ -41,6 +47,8 @@ export function LibraryScreen() {
   const selected = visible.find((g) => g.id === selectedId) ?? visible[0];
   const hours = Math.floor(visible.reduce((sum, g) => sum + g.playtimeMinutes, 0) / 60);
   const loading = library.status === 'loading' && !library.data;
+  // When the stores in view failed to load, the error above already explains the empty grid.
+  const emptyFromFailure = emptyBecauseOfFailures(library.data, filter, library.connected);
 
   return (
     <>
@@ -106,7 +114,8 @@ export function LibraryScreen() {
           </div>
         </div>
       ) : visible.length === 0 ? (
-        library.status === 'success' && (
+        library.status === 'success' &&
+        !emptyFromFailure && (
           <Notice
             action={
               filter !== 'all' && (

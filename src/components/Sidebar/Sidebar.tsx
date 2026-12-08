@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { NAV_ENTRIES, PROFILE_PATH, navIndexForPath } from '@/app/routes';
 import { Avatar } from '@/components/Avatar/Avatar';
+import { moveFocusWithArrows } from '@/components/keyboard/arrowFocus';
 import { useAppStore } from '@/state/appStore';
 import styles from './Sidebar.module.css';
 
@@ -39,7 +40,7 @@ export function Sidebar() {
           data-testid="nav-indicator"
           aria-hidden="true"
         />
-        <ul className={styles.list}>
+        <ul className={styles.list} onKeyDown={moveFocusWithArrows}>
           {NAV_ENTRIES.map(({ id, path, label, icon: Icon }) => (
             <li key={id}>
               <NavLink to={path} end={path === '/'} className={styles.item}>

@@ -81,10 +81,10 @@
   --hover-brightness: brightness(1.15);
 
   /* Accent palette (selectable in Settings) */
-  --accent-violet: #7c5cff;
-  --accent-blue: #2f6feb;
-  --accent-teal: #0f8a7e;
-  --accent-orange: #c2541a;
+  --accent-violet: #7758f5;
+  --accent-blue: #2f6ee9;
+  --accent-teal: #0e8378;
+  --accent-orange: #c0531a;
   --accent-pink: #c23a7a;
   --color-accent: var(--accent-violet);
   --color-on-accent: #fff;

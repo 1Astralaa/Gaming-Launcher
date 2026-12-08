@@ -56,6 +56,20 @@ export async function compareOffers(
   return { ...loaded, items: [...loaded.items].sort((a, b) => a.price.amountMinor - b.price.amountMinor) };
 }
 
+/**
+ * True when the view is empty because the stores it shows failed to load, so
+ * the error message already explains it and an "empty" message would mislead.
+ */
+export function emptyBecauseOfFailures(
+  loaded: Loaded<unknown> | undefined,
+  filter: StoreFilter,
+  requested: readonly StoreId[],
+): boolean {
+  const failed = new Set((loaded?.failures ?? []).map((f) => f.store));
+  if (filter !== 'all') return failed.has(filter);
+  return requested.length > 0 && requested.every((store) => failed.has(store));
+}
+
 export function filterByStore<T extends { store: StoreId }>(items: readonly T[], filter: StoreFilter): T[] {
   return filter === 'all' ? [...items] : items.filter((i) => i.store === filter);
 }

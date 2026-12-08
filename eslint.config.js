@@ -22,6 +22,15 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // Arrow-key focus movement in the side menu listens on the <ul> (events bubble
+      // up from its links). Button groups do the same with a commented disable.
+      'jsx-a11y/no-noninteractive-element-interactions': [
+        'error',
+        {
+          handlers: ['onClick', 'onMouseDown', 'onMouseUp', 'onKeyPress', 'onKeyDown', 'onKeyUp'],
+          ul: ['onKeyDown'],
+        },
+      ],
       // Colours live in src/styles/tokens.css only.
       'no-restricted-syntax': [
         'error',

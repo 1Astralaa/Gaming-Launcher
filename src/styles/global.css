@@ -53,6 +53,12 @@ button {
   outline-offset: 2px;
 }
 
+/* Headings and <main> take focus after navigation so screen readers announce the
+   new page; the ring is for controls, so these don't show one. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -90,4 +96,41 @@ main a:hover {
   transform: none;
   filter: none;
   box-shadow: none;
+}
+
+/*
+ * Reduced motion: Settings > Interface sets data-motion to "reduce", or to
+ * "system" to follow the operating system. Movement stops; colour changes
+ * still happen, just instantly.
+ */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-motion='reduce'] .lift:hover,
+[data-motion='reduce'] main button:hover,
+[data-motion='reduce'] main a:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='system'] *,
+  [data-motion='system'] *::before,
+  [data-motion='system'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-motion='system'] .lift:hover,
+  [data-motion='system'] main button:hover,
+  [data-motion='system'] main a:hover {
+    transform: none;
+  }
 }

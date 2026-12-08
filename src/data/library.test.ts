@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { compareOffers, filterByStore, libraryStats, loadCatalog, loadLibrary, sortGames } from './library';
+import {
+  compareOffers,
+  emptyBecauseOfFailures,
+  filterByStore,
+  libraryStats,
+  loadCatalog,
+  loadLibrary,
+  sortGames,
+} from './library';
 import { createProviders, type ProviderMap } from './providers/registry';
 import { ProviderError } from './providers/StoreProvider';
 import { STORE_IDS } from './types';
@@ -112,5 +120,21 @@ describe('libraryStats', () => {
 
   it('does not count games without achievements as perfect', () => {
     expect(libraryStats([]).perfectGames).toBe(0);
+  });
+});
+
+describe('emptyBecauseOfFailures', () => {
+  const failures = [{ store: 'epic' as const, error: new Error('down') }];
+
+  it('blames a failed store only when it is the one being shown', () => {
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'epic', STORE_IDS)).toBe(true);
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'gog', STORE_IDS)).toBe(false);
+  });
+
+  it('blames failures under "All" only when every requested store failed', () => {
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'all', STORE_IDS)).toBe(false);
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'all', ['epic'])).toBe(true);
+    expect(emptyBecauseOfFailures({ items: [], failures: [] }, 'all', [])).toBe(false);
+    expect(emptyBecauseOfFailures(undefined, 'epic', STORE_IDS)).toBe(false);
   });
 });

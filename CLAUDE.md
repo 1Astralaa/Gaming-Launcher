@@ -25,7 +25,8 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 src/
   app/            App, router (HashRouter), AppShell layout, routes.ts (menu entries)
   components/     Shared components, one folder each: Sidebar, PageHeader, Button, ChipGroup, Switch, Card,
-                  Avatar, GameArt, Tag, ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, icons
+                  Avatar, GameArt, Tag, ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, ErrorBoundary,
+                  keyboard/ (arrow-key focus helper), icons
   data/           Domain layer, no React
     types.ts        Shared types: Game, Achievement, Offer, Account, Money, StoreId
     stores.ts       Display names and initials per store
@@ -42,7 +43,8 @@ src/
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG)
   state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
-  styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
+  styles/         tokens.css (all design tokens), global.css (base, hover-lift, reduced-motion rules),
+                  contrast.test.ts (WCAG AA check of token pairs in every theme and accent)
   test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter), media play() stub
 public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), generated with ffmpeg
 src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
@@ -54,13 +56,16 @@ docs/             Screenshot and app icon source
 - Components: function components, named exports, `PascalCase.tsx` with a sibling `PascalCase.module.css`.
 - CSS module class names are camelCase. Import as `styles`.
 - Colours exist only in `src/styles/tokens.css`. Stylelint (`color-no-hex`, no `rgb()`) and ESLint (`no-restricted-syntax`) reject colours anywhere else.
-- Theme, accent and hover setting are attributes on `<html>`: `data-theme`, `data-accent`, `data-hover="off"`. Components never branch on theme in JS.
+- Theme, accent, hover and motion settings are attributes on `<html>`: `data-theme`, `data-accent`, `data-hover="off"`, `data-motion` (`system` / `reduce` / `full`). Components never branch on theme in JS.
+- New colour pairs (text on a surface, a control's edge) go into `src/styles/contrast.test.ts` so AA is checked in every theme and accent.
+- Animations and transitions need no per-component reduced-motion code: global.css shortens them under `data-motion`.
 - Use real `<button>` and `<a>`/`NavLink`; icon-only buttons need `aria-label`. Icons are decorative (`aria-hidden`) unless labelled.
+- Rows of related buttons and the side menu list take `onKeyDown={moveFocusWithArrows}`. Each screen's `h1` has `tabIndex={-1}` (PageHeader does this) so the shell can focus it after navigation.
 - Hover lift applies automatically to `button` and `a` inside `<main>`; add class `lift` to opt in elsewhere.
 - Side menu entries live in `src/app/routes.ts`. The highlight position is `--nav-index` times item height plus gap.
 - No `any` without a comment explaining why.
 - Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
-- Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures).
+- Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures). Skip the empty Notice when `emptyBecauseOfFailures` says the error already explains it.
 - Screen-only components live in the screen's folder; anything used by two screens moves to `src/components`.
 - Use `Button` for ordinary buttons, `ChipGroup` for single-choice pill rows (`aria-pressed`), `Switch` for on/off settings (`role="switch"`; its accessible name never includes the state), and `Card` for titled sections.
 - Settings apply immediately on change; only the profile form has a Save button.
@@ -106,6 +111,14 @@ docs/             Screenshot and app icon source
 - Account connect/disconnect calls the provider, then records the result in the app store; failures leave the state unchanged and show an alert.
 - Trailer ships as WebM (VP9/Opus) first and MP4 (H.264/AAC) second so each platform's webview finds one it can play.
 - itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
+
+- Accent colours were darkened slightly from the prototype (violet #7c5cff to #7758f5, teal to #0e8378) so white button text reaches 4.5:1.
+- The contrast test reads `tokens.css` as text, so Vitest is told to keep that one CSS file (`test.css.include`).
+- Reduced motion defaults to following the OS (`prefers-reduced-motion`); the setting can force it on or off.
+- Skip to content is a button, not an `#anchor`: with HashRouter a hash link would change the route.
+- After navigation the shell focuses the new page's `h1` unless the screen already focused something (Edit profile focuses the name field). Not on first load.
+- Arrow keys only move focus in button rows; every button stays in the Tab order (no roving tabindex), so Tab users lose nothing.
+- An error boundary around each screen keeps the side menu usable if a screen throws; it resets on navigation.
 
 ## Limitations and rules
 

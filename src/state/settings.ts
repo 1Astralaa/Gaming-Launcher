@@ -7,6 +7,10 @@ export type Theme = (typeof THEMES)[number];
 export const ACCENTS = ['violet', 'blue', 'teal', 'orange', 'pink'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
+export const MOTION = ['system', 'reduce', 'full'] as const;
+/** "system" follows the operating system's reduced-motion preference. */
+export type Motion = (typeof MOTION)[number];
+
 export interface Settings {
   theme: Theme;
   accent: Accent;
@@ -16,6 +20,8 @@ export interface Settings {
   autoplayTrailers: boolean;
   /** Lift-and-brighten effect on hover. */
   hoverAnimations: boolean;
+  /** Slides, fades and pulses. */
+  motion: Motion;
 }
 
 export interface Profile {
@@ -37,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   muted: false,
   autoplayTrailers: true,
   hoverAnimations: true,
+  motion: 'system',
 };
 
 export const DEFAULT_PROFILE: Profile = {
@@ -80,6 +87,7 @@ export const persistedSchema = z.object({
       muted: z.boolean().catch(DEFAULT_SETTINGS.muted),
       autoplayTrailers: z.boolean().catch(DEFAULT_SETTINGS.autoplayTrailers),
       hoverAnimations: z.boolean().catch(DEFAULT_SETTINGS.hoverAnimations),
+      motion: z.enum(MOTION).catch(DEFAULT_SETTINGS.motion),
     })
     .catch(DEFAULT_SETTINGS),
   profile: z

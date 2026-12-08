@@ -80,4 +80,13 @@ describe('Home screen', () => {
     expect(await screen.findByText('Showing games matching “racing”')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /Driftwake.*achievements/ })).toBeInTheDocument();
   });
+
+  it('points to Settings when nothing is connected', async () => {
+    renderApp('/');
+    for (const id of ['steam', 'epic', 'itch', 'xbox', 'gog'] as const) {
+      useAppStore.getState().setConnection(id, 'disconnected');
+    }
+    expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('region', { name: 'Continue playing' })).not.toBeInTheDocument();
+  });
 });

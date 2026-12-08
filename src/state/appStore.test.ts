@@ -136,6 +136,22 @@ describe('persistence', () => {
     expect(s.connections).toEqual({ ...DEFAULT_CONNECTIONS, steam: 'disconnected' });
   });
 
+  it('restores the motion setting and rejects unknown values', () => {
+    const storage = memoryStorage();
+    createAppStore(storage).getState().updateSettings({ motion: 'reduce' });
+    expect(createAppStore(storage).getState().settings.motion).toBe('reduce');
+
+    const bad = createAppStore(memoryStorage(saved({ settings: { motion: 'slow' } })));
+    expect(bad.getState().settings.motion).toBe('system');
+  });
+
+  it('keeps saves from before the motion setting existed', () => {
+    const older: Partial<typeof DEFAULT_SETTINGS> = { ...DEFAULT_SETTINGS, theme: 'light' };
+    delete older.motion;
+    const store = createAppStore(memoryStorage(saved({ settings: older })));
+    expect(store.getState().settings).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
+  });
+
   it('falls back to defaults when storage holds garbage', () => {
     const store = createAppStore(memoryStorage({ [STORAGE_KEY]: '{not json' }));
     expect(store.getState().settings).toEqual(DEFAULT_SETTINGS);
@@ -146,7 +162,12 @@ describe('document settings', () => {
   it('writes theme, accent and hover attributes', () => {
     const root = document.createElement('html');
     applySettingsToDocument({ ...DEFAULT_SETTINGS, theme: 'midnight', hoverAnimations: false }, root);
-    expect(root.dataset).toMatchObject({ theme: 'midnight', accent: 'violet', hover: 'off' });
+    expect(root.dataset).toMatchObject({
+      theme: 'midnight',
+      accent: 'violet',
+      hover: 'off',
+      motion: 'system',
+    });
   });
 
   it('follows store changes', () => {

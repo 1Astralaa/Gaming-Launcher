@@ -14,3 +14,25 @@
   padding: var(--space-8) var(--space-10) var(--space-12);
   overflow-y: auto;
 }
+
+.main:focus {
+  outline: none;
+}
+
+/* Hidden until it receives keyboard focus, then shown over the side menu. */
+.skipLink {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus-visible {
+  transform: none;
+}

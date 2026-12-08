@@ -1,6 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { providers } from '@/data';
+import { ProviderError } from '@/data/providers/StoreProvider';
 import { openExternal } from '@/platform/openExternal';
 import { useAppStore } from '@/state/appStore';
 import { playMock } from '@/test/media';
@@ -10,6 +12,10 @@ vi.mock('@/platform/openExternal', () => ({ openExternal: vi.fn(() => Promise.re
 
 beforeEach(() => {
   vi.mocked(openExternal).mockClear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 async function ready() {
@@ -159,5 +165,26 @@ describe('Store trailer', () => {
     renderApp('/store');
     await ready();
     expect(await screen.findByText(/Autoplay was blocked/)).toBeInTheDocument();
+  });
+});
+
+describe('Store screen failures', () => {
+  it('names the store that failed, keeps the rest, and retries', async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(providers.gog, 'getCatalog').mockRejectedValueOnce(new ProviderError('gog', 'down'));
+    renderApp('/store');
+    await ready();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load store listings from GOG.');
+
+    await user.click(screen.getByRole('button', { name: 'GOG' }));
+    const failedGrid = screen.getByRole('region', { name: 'Trending on GOG' });
+    expect(within(failedGrid).queryAllByRole('article')).toHaveLength(0);
+    expect(screen.queryByText('Nothing listed on this store right now.')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    const grid = await screen.findByRole('region', { name: 'Trending on GOG' });
+    expect(await within(grid).findAllByRole('article')).not.toHaveLength(0);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 });
