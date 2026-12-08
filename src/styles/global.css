@@ -1,0 +1,93 @@
+/* Base element styles and app-wide interaction rules. Colours come from tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--color-text-strong);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Hover lift: buttons and links in the main area, and the profile link in the
+ * sidebar, rise slightly and brighten. Settings > Interface can turn it off,
+ * which sets data-hover="off" on <html>.
+ */
+.lift,
+main button,
+main a {
+  transition:
+    transform var(--duration-fast) ease,
+    filter var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.lift:hover,
+main button:hover,
+main a:hover {
+  transform: var(--hover-lift);
+  filter: var(--hover-brightness);
+  box-shadow: var(--shadow-hover);
+}
+
+[data-hover='off'] .lift:hover,
+[data-hover='off'] main button:hover,
+[data-hover='off'] main a:hover {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}

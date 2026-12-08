@@ -1,0 +1,64 @@
+import { useState, type CSSProperties } from 'react';
+import { NavLink, useLocation } from 'react-router';
+import { NAV_ENTRIES, PROFILE_PATH, navIndexForPath } from '@/app/routes';
+import styles from './Sidebar.module.css';
+
+/**
+ * Side menu. A single highlight sits behind the items and slides to the active
+ * one; on pages without a menu item (Profile) it fades out where it was.
+ */
+export function Sidebar() {
+  const { pathname } = useLocation();
+  const activeIndex = navIndexForPath(pathname);
+
+  // Remember the last menu position so the highlight fades in place rather than jumping.
+  const [indicatorIndex, setIndicatorIndex] = useState(Math.max(activeIndex, 0));
+  if (activeIndex >= 0 && activeIndex !== indicatorIndex) {
+    setIndicatorIndex(activeIndex);
+  }
+
+  const indicatorStyle = { '--nav-index': indicatorIndex } as CSSProperties;
+
+  return (
+    <nav className={styles.sidebar} aria-label="Main">
+      <div className={styles.logo}>
+        NEXUS
+        <span className={styles.logoDot} aria-hidden="true">
+          .
+        </span>
+      </div>
+
+      <div className={styles.items}>
+        <div
+          className={styles.indicator}
+          style={indicatorStyle}
+          data-visible={activeIndex >= 0}
+          data-testid="nav-indicator"
+          aria-hidden="true"
+        />
+        <ul className={styles.list}>
+          {NAV_ENTRIES.map(({ id, path, label, icon: Icon }) => (
+            <li key={id}>
+              <NavLink to={path} end={path === '/'} className={styles.item}>
+                <Icon width={20} height={20} />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className={styles.spacer} />
+
+      <NavLink to={PROFILE_PATH} className={`${styles.me} lift`}>
+        <span className={styles.avatar} aria-hidden="true">
+          K
+        </span>
+        <span className={styles.meText}>
+          <span className={styles.meName}>Kestrel</span>
+          <span className={styles.meStatus}>Online</span>
+        </span>
+      </NavLink>
+    </nav>
+  );
+}

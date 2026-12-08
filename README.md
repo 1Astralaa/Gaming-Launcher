@@ -1,2 +1,98 @@
-# Gaming-Launcher
-My own universal game launcher
+# Nexus
+
+[![CI](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A desktop game launcher that shows your games from several stores in one library.
+
+![Nexus home screen](docs/screenshot.png)
+
+> Early development. The app shell and navigation work; the screens are placeholders, and store data will be mocked. "Nexus" is a working name.
+
+## Features
+
+Planned for the first release:
+
+- Home screen with a "continue playing" hero and recently played games
+- One library across Steam, Epic Games, itch.io, Xbox and GOG, with filters, sorting and achievement progress
+- Store browser with price comparison across stores and a cart
+- Dark, Midnight and Light themes with five accent colours
+- Trailer volume, mute and autoplay settings
+- Option to turn off hover animations
+
+Purchases are never processed in the app. "Buy" opens the store's own page or client.
+
+## Supported stores
+
+None of the stores are connected to real accounts yet. Each one sits behind a common provider interface, and the first version ships with mock providers that read local JSON.
+
+| Store      | Library | Achievements           | Prices | Purchase         | Status                                          |
+| ---------- | ------- | ---------------------- | ------ | ---------------- | ----------------------------------------------- |
+| Steam      | Mocked  | Mocked                 | Mocked | Opens store page | Steam Web API is a candidate for a real adapter |
+| Epic Games | Mocked  | Mocked                 | Mocked | Opens store page | No public library API                           |
+| itch.io    | Mocked  | Not offered by itch.io | Mocked | Opens store page | Has a limited API for owned keys                |
+| Xbox       | Mocked  | Mocked                 | Mocked | Opens store page | Game Pass tags are mocked                       |
+| GOG        | Mocked  | Mocked                 | Mocked | Opens store page | No official public library API                  |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 or later
+- Rust (stable) and the Tauri system dependencies for your OS. See the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/).
+
+### Install
+
+```bash
+npm install
+```
+
+### Run
+
+```bash
+npm run app:dev    # desktop app
+npm run dev        # UI only, in a browser at http://localhost:1420
+```
+
+### Check
+
+```bash
+npm run check      # type check, lint, format check and tests
+```
+
+### Build
+
+```bash
+npm run app:build  # installers in src-tauri/target/release/bundle
+```
+
+## Project structure
+
+```
+src/
+  app/          router, app shell, menu entries
+  components/   shared components (sidebar, page header, icons)
+  screens/      one folder per screen
+  styles/       design tokens and global styles
+src-tauri/      native shell (Rust): window, permissions, icons
+docs/           screenshot and icon source
+```
+
+## Adding a store provider
+
+The provider interface arrives in the next development stage. This section will then explain how to add a store with one file and a registry entry.
+
+## Roadmap
+
+1. App shell, navigation and design tokens (done)
+2. Data layer: provider interface, mock providers, settings saved between launches
+3. Library and Home screens
+4. Store screen: price comparison, cart, trailers
+5. Settings and Profile screens
+6. Polish: loading and error states, keyboard navigation, accessibility checks, tests
+
+After that: a real Steam adapter using the Steam Web API.
+
+## License
+
+[MIT](LICENSE)

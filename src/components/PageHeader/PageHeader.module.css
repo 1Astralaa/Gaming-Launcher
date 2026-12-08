@@ -1,0 +1,23 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.eyebrow {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
+.title {
+  font-size: var(--text-7xl);
+}
+
+.subtitle {
+  margin-top: var(--space-1-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
