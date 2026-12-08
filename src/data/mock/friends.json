@@ -1,0 +1,6 @@
+[
+  { "id": "rowan", "name": "Rowan", "presence": "playing", "game": "Hollow Tide" },
+  { "id": "mika", "name": "Mika", "presence": "online" },
+  { "id": "jules", "name": "Jules", "presence": "away" },
+  { "id": "ash", "name": "Ash", "presence": "offline" }
+]

@@ -1,0 +1,18 @@
+.price {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.regular {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.current {
+  font-weight: var(--weight-semibold);
+}
+
+.current[data-best='true'] {
+  color: var(--color-positive);
+}

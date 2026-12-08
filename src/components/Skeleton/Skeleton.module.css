@@ -1,0 +1,20 @@
+.skeleton {
+  width: 100%;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton[data-radius='2xl'] {
+  border-radius: var(--radius-2xl);
+}
+
+.skeleton[data-radius='4xl'] {
+  border-radius: var(--radius-4xl);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

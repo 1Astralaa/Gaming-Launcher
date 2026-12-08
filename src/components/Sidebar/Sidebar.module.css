@@ -1,0 +1,137 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-gap);
+  height: 100%;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+}
+
+/* Wordmark: glows on hover, but is not selectable or clickable. */
+.logo {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3-5) var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-strong);
+  cursor: default;
+  user-select: none;
+  transition: filter var(--duration-fast) ease;
+}
+
+.logo:hover {
+  filter: drop-shadow(0 0 12px var(--color-accent));
+}
+
+.logoDot {
+  color: var(--color-accent);
+}
+
+.items {
+  position: relative;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicator {
+  position: absolute;
+  top: calc(var(--nav-index) * (var(--nav-item-height) + var(--nav-gap)));
+  left: 0;
+  right: 0;
+  height: var(--nav-item-height);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  transition:
+    top var(--duration-slide) var(--ease-standard),
+    opacity var(--duration-base) ease;
+}
+
+.indicator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.indicator[data-visible='false'] {
+  opacity: 0;
+}
+
+.item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--nav-item-height);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  transition:
+    color var(--duration-base) ease,
+    background-color var(--duration-base) ease;
+}
+
+.item:hover {
+  background: var(--color-nav-hover);
+  color: var(--color-text-strong);
+}
+
+/* NavLink sets aria-current="page" on the active item. */
+.item[aria-current='page'] {
+  color: var(--color-text-strong);
+}
+
+.item[aria-current='page']:hover {
+  background: transparent;
+}
+
+.spacer {
+  flex-grow: 1;
+  min-height: var(--space-6);
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  color: inherit;
+}
+
+.me:hover {
+  color: inherit;
+}
+
+.meText {
+  display: flex;
+  flex-direction: column;
+}
+
+.meName {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.meStatus {
+  font-size: var(--text-sm);
+  color: var(--color-positive);
+}

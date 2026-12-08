@@ -1,0 +1,46 @@
+{
+  "currency": "GBP",
+  "account": { "username": "kestrel" },
+  "library": [
+    {
+      "productId": "lumenforge/pixel-pilgrim",
+      "canonicalId": "pixel-pilgrim",
+      "title": "Pixel Pilgrim",
+      "genre": "Platformer",
+      "color": "#8A5A1F",
+      "playtimeMinutes": 540,
+      "lastPlayedDaysAgo": 8,
+      "achievementsUnlocked": 0,
+      "achievementsTotal": 0
+    },
+    {
+      "productId": "stillpoint/quiet-orbit",
+      "canonicalId": "quiet-orbit",
+      "title": "Quiet Orbit",
+      "genre": "Puzzle",
+      "color": "#555A6E",
+      "playtimeMinutes": 300,
+      "lastPlayedDaysAgo": 65,
+      "achievementsUnlocked": 0,
+      "achievementsTotal": 0
+    }
+  ],
+  "catalog": [
+    {
+      "productId": "emberline/tinder-run",
+      "canonicalId": "tinder-run",
+      "title": "Tinder Run",
+      "genre": "Roguelite",
+      "color": "#8A4B1F",
+      "pricePence": 600
+    },
+    {
+      "productId": "halfmoon/paper-comets",
+      "canonicalId": "paper-comets",
+      "title": "Paper Comets",
+      "genre": "Arcade",
+      "color": "#7A2F45",
+      "pricePence": 499
+    }
+  ]
+}

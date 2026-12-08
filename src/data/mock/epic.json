@@ -1,0 +1,89 @@
+{
+  "currency": "GBP",
+  "account": { "username": "Kestrel" },
+  "library": [
+    {
+      "productId": "starfall-couriers",
+      "canonicalId": "starfall-couriers",
+      "title": "Starfall Couriers",
+      "genre": "Space sim",
+      "color": "#7E3B5C",
+      "playtimeMinutes": 2040,
+      "lastPlayedDaysAgo": 1,
+      "achievementsUnlocked": 18,
+      "achievementsTotal": 45,
+      "achievements": [
+        {
+          "id": "sc-express",
+          "name": "Express delivery",
+          "description": "Deliver a parcel in under two minutes",
+          "unlockedDaysAgo": 1
+        },
+        {
+          "id": "sc-licensed",
+          "name": "Licensed",
+          "description": "Earn your courier licence",
+          "unlockedDaysAgo": 9
+        },
+        {
+          "id": "sc-first-steps",
+          "name": "First steps",
+          "description": "Finish the tutorial",
+          "unlockedDaysAgo": 20
+        }
+      ]
+    },
+    {
+      "productId": "driftwake",
+      "canonicalId": "driftwake",
+      "title": "Driftwake",
+      "genre": "Racing",
+      "color": "#1F6670",
+      "playtimeMinutes": 840,
+      "lastPlayedDaysAgo": 40,
+      "achievementsUnlocked": 9,
+      "achievementsTotal": 30,
+      "achievements": [
+        {
+          "id": "dw-podium",
+          "name": "Podium",
+          "description": "Finish a race in the top three",
+          "unlockedDaysAgo": 40
+        },
+        {
+          "id": "dw-wake",
+          "name": "Ride the wake",
+          "description": "Drift for ten seconds",
+          "unlockedDaysAgo": 44
+        }
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "productId": "vector-saints",
+      "canonicalId": "vector-saints",
+      "title": "Vector Saints",
+      "genre": "Tactics",
+      "color": "#2E5E4E",
+      "pricePence": 0,
+      "regularPricePence": 1999
+    },
+    {
+      "productId": "loom-and-light",
+      "canonicalId": "loom-and-light",
+      "title": "Loom & Light",
+      "genre": "Puzzle",
+      "color": "#5A4E2A",
+      "pricePence": 1299
+    },
+    {
+      "productId": "ember-atlas",
+      "canonicalId": "ember-atlas",
+      "title": "Ember Atlas",
+      "genre": "Survival",
+      "color": "#22304A",
+      "pricePence": 2999
+    }
+  ]
+}

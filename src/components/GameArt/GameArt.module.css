@@ -1,0 +1,24 @@
+.art {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-3);
+  background-position: center;
+  background-size: cover;
+  color: var(--color-on-art);
+}
+
+.art[data-align='top'] {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.art[data-align='bottom'] {
+  justify-content: flex-end;
+}
+
+.art[data-align='spread'] {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+}

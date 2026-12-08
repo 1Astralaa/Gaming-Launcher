@@ -1,0 +1,21 @@
+.switch {
+  min-width: 72px;
+  min-height: var(--control-height);
+  padding: var(--space-2-5) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-control);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.switch[aria-checked='true'][data-tone='accent'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.switch[aria-checked='true'][data-tone='warning'] {
+  background: var(--color-muted-on);
+  color: var(--color-on-accent);
+}

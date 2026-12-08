@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+
+export type ResourceState<T> =
+  | { status: 'loading'; data?: T }
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: unknown; data?: T };
+
+interface Entry {
+  state: ResourceState<unknown>;
+  listeners: Set<() => void>;
+  inFlight: boolean;
+  started: boolean;
+}
+
+/**
+ * Small keyed cache for async provider calls. Results are shared between
+ * screens and survive navigation for the session; a new key (for example,
+ * after connecting a store) loads again. Kept deliberately small: the app
+ * has one data source and no need for a full query library.
+ */
+const cache = new Map<string, Entry>();
+
+function entryFor(key: string): Entry {
+  let entry = cache.get(key);
+  if (!entry) {
+    entry = { state: { status: 'loading' }, listeners: new Set(), inFlight: false, started: false };
+    cache.set(key, entry);
+  }
+  return entry;
+}
+
+function setState(entry: Entry, state: ResourceState<unknown>) {
+  entry.state = state;
+  entry.listeners.forEach((l) => {
+    l();
+  });
+}
+
+function start(key: string, load: () => Promise<unknown>) {
+  const entry = entryFor(key);
+  if (entry.inFlight) return;
+  entry.inFlight = true;
+  entry.started = true;
+  const previous = 'data' in entry.state ? entry.state.data : undefined;
+  if (entry.state.status !== 'loading') {
+    setState(entry, previous === undefined ? { status: 'loading' } : { status: 'loading', data: previous });
+  }
+  load().then(
+    (data) => {
+      entry.inFlight = false;
+      setState(entry, { status: 'success', data });
+    },
+    (error: unknown) => {
+      entry.inFlight = false;
+      setState(
+        entry,
+        previous === undefined ? { status: 'error', error } : { status: 'error', error, data: previous },
+      );
+    },
+  );
+}
+
+export function useResource<T>(
+  key: string,
+  load: () => Promise<T>,
+): ResourceState<T> & { reload: () => void } {
+  const loadRef = useRef(load);
+  useEffect(() => {
+    loadRef.current = load;
+  });
+
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const entry = entryFor(key);
+      entry.listeners.add(listener);
+      return () => {
+        entry.listeners.delete(listener);
+      };
+    },
+    [key],
+  );
+  // Each entry only ever holds the type its loader returns, so this narrowing is safe.
+  const getSnapshot = useCallback(() => entryFor(key).state as ResourceState<T>, [key]);
+  const state = useSyncExternalStore(subscribe, getSnapshot);
+
+  useEffect(() => {
+    if (!entryFor(key).started) start(key, () => loadRef.current());
+  }, [key]);
+
+  const reload = useCallback(() => {
+    start(key, () => loadRef.current());
+  }, [key]);
+
+  return { ...state, reload };
+}
+
+/** Empties the cache. For tests. */
+export function clearResourceCache() {
+  cache.clear();
+}

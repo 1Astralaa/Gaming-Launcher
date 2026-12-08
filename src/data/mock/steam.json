@@ -1,0 +1,117 @@
+{
+  "currency": "GBP",
+  "account": {
+    "username": "kestrel_plays"
+  },
+  "library": [
+    {
+      "productId": "2310540",
+      "canonicalId": "hollow-tide",
+      "title": "Hollow Tide",
+      "genre": "Action RPG",
+      "color": "#2B4C7E",
+      "playtimeMinutes": 5160,
+      "lastPlayedDaysAgo": 0,
+      "achievementsUnlocked": 41,
+      "achievementsTotal": 60,
+      "achievements": [
+        {
+          "id": "ht-tideturner",
+          "name": "Tideturner",
+          "description": "Defeat the Drowned Warden",
+          "unlockedDaysAgo": 0
+        },
+        {
+          "id": "ht-collector",
+          "name": "Collector",
+          "description": "Find 50 hidden items",
+          "unlockedDaysAgo": 2
+        },
+        {
+          "id": "ht-night-owl",
+          "name": "Night owl",
+          "description": "Play after midnight",
+          "unlockedDaysAgo": 6
+        },
+        {
+          "id": "ht-first-steps",
+          "name": "First steps",
+          "description": "Finish the tutorial",
+          "unlockedDaysAgo": 41
+        },
+        {
+          "id": "ht-abyss",
+          "name": "Into the abyss",
+          "description": "Reach the ocean floor",
+          "unlockedDaysAgo": null
+        }
+      ]
+    },
+    {
+      "productId": "1987650",
+      "canonicalId": "lantern-keep",
+      "title": "Lantern Keep",
+      "genre": "Roguelike",
+      "color": "#6B2E2E",
+      "playtimeMinutes": 1320,
+      "lastPlayedDaysAgo": 35,
+      "achievementsUnlocked": 11,
+      "achievementsTotal": 38,
+      "achievements": [
+        {
+          "id": "lk-keeper",
+          "name": "Keeper",
+          "description": "Clear the first floor",
+          "unlockedDaysAgo": 35
+        },
+        {
+          "id": "lk-no-light",
+          "name": "No light needed",
+          "description": "Win a run without a lantern",
+          "unlockedDaysAgo": 50
+        },
+        {
+          "id": "lk-first-run",
+          "name": "First run",
+          "description": "Start your first run",
+          "unlockedDaysAgo": 90
+        }
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "productId": "2648830",
+      "canonicalId": "ember-atlas",
+      "title": "Ember Atlas",
+      "genre": "Survival",
+      "color": "#22304A",
+      "pricePence": 2799,
+      "regularPricePence": 3999,
+      "featured": true,
+      "description": "An open-world survival game set on a drifting continent.",
+      "trailer": {
+        "sources": [
+          {
+            "url": "trailers/ember-atlas.webm",
+            "type": "video/webm"
+          },
+          {
+            "url": "trailers/ember-atlas.mp4",
+            "type": "video/mp4"
+          }
+        ],
+        "posterUrl": "trailers/ember-atlas.jpg",
+        "captionsUrl": "trailers/ember-atlas.vtt"
+      }
+    },
+    {
+      "productId": "2201990",
+      "canonicalId": "overclock-99",
+      "title": "Overclock 99",
+      "genre": "Racing",
+      "color": "#1F5C70",
+      "pricePence": 2499
+    }
+  ]
+}

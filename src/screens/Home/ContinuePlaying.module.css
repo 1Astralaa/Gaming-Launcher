@@ -1,0 +1,91 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  justify-content: flex-end;
+  min-height: 280px;
+  padding: var(--space-10);
+  border-radius: var(--radius-4xl);
+  color: var(--color-on-art);
+  transition: background-color var(--duration-slide) var(--ease-standard);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+}
+
+.badge {
+  align-self: flex-start;
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-art-chip);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--text-9xl);
+  color: var(--color-on-art);
+}
+
+.meta {
+  font-size: var(--text-lg);
+  color: var(--color-on-art-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-5-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-art-chip);
+  color: var(--color-on-art);
+  font-weight: var(--weight-medium);
+}
+
+.secondary:hover {
+  color: var(--color-on-art);
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-on-art);
+  opacity: 0.4;
+  transition:
+    width var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) ease;
+}
+
+.dot[aria-pressed='true'] {
+  width: 28px;
+  opacity: 1;
+}
+
+/* Bigger hit area than the visible dot. */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}

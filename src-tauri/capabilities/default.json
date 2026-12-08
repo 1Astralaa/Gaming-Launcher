@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the main window. External links are limited to store pages and store clients.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://store.steampowered.com/*" },
+        { "url": "https://store.epicgames.com/*" },
+        { "url": "https://*.itch.io/*" },
+        { "url": "https://www.xbox.com/*" },
+        { "url": "https://www.gog.com/*" },
+        { "url": "steam://*" },
+        { "url": "com.epicgames.launcher://*" },
+        { "url": "ms-windows-store://*" }
+      ]
+    }
+  ]
+}

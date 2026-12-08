@@ -1,0 +1,118 @@
+# Nexus
+
+Desktop game launcher (placeholder name) that brings games from Steam, Epic, itch.io, Xbox and GOG into one app.
+Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec is the HTML prototype supplied by the product owner.
+
+## Commands
+
+| Task                      | Command                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| Install                   | `npm install` (Rust toolchain and Tauri system libraries also needed for the desktop app) |
+| Run in browser (UI only)  | `npm run dev` then open http://localhost:1420                                             |
+| Run desktop app           | `npm run app:dev`                                                                         |
+| Build frontend            | `npm run build`                                                                           |
+| Build installers          | `npm run app:build`                                                                       |
+| Type check                | `npm run typecheck`                                                                       |
+| Lint (ESLint + Stylelint) | `npm run lint`                                                                            |
+| Format                    | `npm run format` / `npm run format:check`                                                 |
+| Test (Vitest)             | `npm test`                                                                                |
+| All checks                | `npm run check`                                                                           |
+| Rust checks               | `cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings`          |
+
+## Structure
+
+```
+src/
+  app/            App, router (HashRouter), AppShell layout, routes.ts (menu entries)
+  components/     Shared components, one folder each: Sidebar, PageHeader, Button, ChipGroup, Switch, Card,
+                  Avatar, GameArt, Tag, ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, icons
+  data/           Domain layer, no React
+    types.ts        Shared types: Game, Achievement, Offer, Account, Money, StoreId
+    stores.ts       Display names and initials per store
+    format.ts       Money, discount, "last played" and hours formatting
+    library.ts      Cross-store loading (partial failures allowed), sort, filter, price comparison, stats
+    offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
+    providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
+    mock/           One JSON fixture per store, validated by providers/mockSchema.ts
+    index.ts        App-wide `providers` singleton
+    useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
+    hooks.ts        useLibrary (connected stores only), useAchievements, useCatalog, useOfferComparison
+    player.ts       Nexus-level mock data (player level) and greeting
+    social.ts       Friends list (mock/friends.json) and presence labels
+  platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG)
+  state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
+  screens/        One folder per screen: Home, Store, Library, Settings, Profile
+  styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
+  test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter), media play() stub
+public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), generated with ffmpeg
+src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
+docs/             Screenshot and app icon source
+```
+
+## Conventions
+
+- Components: function components, named exports, `PascalCase.tsx` with a sibling `PascalCase.module.css`.
+- CSS module class names are camelCase. Import as `styles`.
+- Colours exist only in `src/styles/tokens.css`. Stylelint (`color-no-hex`, no `rgb()`) and ESLint (`no-restricted-syntax`) reject colours anywhere else.
+- Theme, accent and hover setting are attributes on `<html>`: `data-theme`, `data-accent`, `data-hover="off"`. Components never branch on theme in JS.
+- Use real `<button>` and `<a>`/`NavLink`; icon-only buttons need `aria-label`. Icons are decorative (`aria-hidden`) unless labelled.
+- Hover lift applies automatically to `button` and `a` inside `<main>`; add class `lift` to opt in elsewhere.
+- Side menu entries live in `src/app/routes.ts`. The highlight position is `--nav-index` times item height plus gap.
+- No `any` without a comment explaining why.
+- Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
+- Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures).
+- Screen-only components live in the screen's folder; anything used by two screens moves to `src/components`.
+- Use `Button` for ordinary buttons, `ChipGroup` for single-choice pill rows (`aria-pressed`), `Switch` for on/off settings (`role="switch"`; its accessible name never includes the state), and `Card` for titled sections.
+- Settings apply immediately on change; only the profile form has a Save button.
+- Screen tests render the whole app with `renderApp(path)` and query by role and name.
+- Global state goes in `src/state/appStore.ts` only. Read with selectors: `useAppStore((s) => s.settings.theme)`.
+- Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
+- Anything that leaves the app goes through `openExternal`. A new store domain or client scheme must also be added to the `opener:allow-open-url` list in `src-tauri/capabilities/default.json`, or the desktop app will refuse it.
+- Media elements need a captions `<track>`; the trailer player reads volume and mute from settings on mount and on change.
+- Prices are integers in minor units (`Money.amountMinor`); format with `formatMoney`.
+- Fixture dates are "days ago" so they never go stale; providers turn them into ISO timestamps with an injectable clock.
+
+## Decisions
+
+- Tauri 2 + React chosen over Python/C# (owner confirmed): smallest native footprint, closest match to the prototype's CSS.
+- TypeScript pinned to 6.0.x: typescript-eslint does not support TypeScript 7 yet.
+- ESLint 9 rather than 10: eslint-plugin-jsx-a11y supports up to 9.
+- `exactOptionalPropertyTypes` off: conflicts with react-router's prop types; other strict flags and `noUncheckedIndexedAccess` stay on.
+- HashRouter: the bundled app is served from Tauri's custom protocol with no server fallback for deep links.
+- Fonts (Inter, Space Grotesk) are bundled through Fontsource so the app works offline; no Google Fonts requests.
+- Sidebar highlight is one absolutely positioned element moved with a CSS variable, not per-item backgrounds, so it can slide.
+- Midnight and Light theme palettes were derived from the two colours each the prototype gives (background and text).
+- Link colour is mixed from the accent and theme text colour so it stays readable when either changes.
+- One Zustand store for settings and session data; `persist` saves settings, profile and connections to localStorage (kept by the Tauri webview between launches). The cart is session-only.
+- Saved state is validated with zod on load; invalid fields fall back to defaults one by one.
+- Connected/disconnected is owned by the app store, not providers, so the choice survives restarts even with stateless mock providers.
+- Theme, accent and hover attributes are bound to `<html>` from `main.tsx` before the first render to avoid a flash of the wrong theme.
+- Mock providers add 250 ms latency outside tests so loading states can be seen.
+- Game art colours live in the fixtures as data (stand-ins for cover images), not as styling tokens.
+- Data caching uses a small `useResource` hook instead of a query library: one data source, few calls, and it keeps Zustand the only state store.
+- Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
+- Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
+- Play does not launch anything yet; it says launching through the store is not connected. The opener plugin is now present, but launch URIs need real product ids.
+- "Buy" opens the store's web page (always works); the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
+- The opener capability allows only the five store domains and the Steam, Epic and Microsoft Store schemes.
+- The cart opens as an inline panel under the header (disclosure pattern), not a modal: no focus trap to manage and nothing hidden behind it.
+- Store tabs are pressed-state buttons (`ChipGroup`), not ARIA tabs: they filter one grid rather than switch panels.
+- The "All" grid shows each game once at its cheapest offer; per-store tabs show that store's own listing.
+- Autoplay is attempted when the Store opens if the setting is on; if the webview blocks sound autoplay, the player says so and waits for Play.
+- Avatar is an optional 128px JPEG data URL in the persisted profile (validated, capped at 300k chars); without one the initial on the accent colour is shown.
+- Profile stats, showcase and Home counts come from connected stores only, so disconnecting a store changes them.
+- Friends and player level are Nexus data, not store data, so they live outside the provider interface (`social.ts`, `player.ts`).
+- Theme picker swatches use named palette tokens (`--palette-*`) that the theme blocks also read, so a preview always matches its theme.
+- Account connect/disconnect calls the provider, then records the result in the app store; failures leave the state unchanged and show an alert.
+- Trailer ships as WebM (VP9/Opus) first and MP4 (H.264/AAC) second so each platform's webview finds one it can play.
+- itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
+
+## Limitations and rules
+
+- No real payment handling. "Buy" must open the store's own page or client.
+- All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
+- Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
+- Connecting an account is simulated: mock providers do not sign in anywhere.
+- Player level and friends are fixed mock data.
+- Only Ember Atlas has a trailer, and it is a generated placeholder.
+- Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

@@ -1,0 +1,12 @@
+.track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border-strong);
+}
+
+.fill {
+  width: var(--progress);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
