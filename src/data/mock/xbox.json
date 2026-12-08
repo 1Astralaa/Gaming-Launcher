@@ -1,0 +1,78 @@
+{
+  "currency": "GBP",
+  "account": {
+    "username": "Kestrel4021",
+    "membership": { "name": "Game Pass Essential (formerly Xbox Live Gold)", "active": true }
+  },
+  "library": [
+    {
+      "productId": "9NX4IRONVERGE",
+      "canonicalId": "iron-verge",
+      "title": "Iron Verge",
+      "genre": "Shooter",
+      "color": "#4A3F7A",
+      "playtimeMinutes": 3060,
+      "lastPlayedDaysAgo": 14,
+      "achievementsUnlocked": 30,
+      "achievementsTotal": 70,
+      "viaSubscription": true,
+      "achievements": [
+        {
+          "id": "iv-holdout",
+          "name": "Holdout",
+          "description": "Survive ten waves in Siege",
+          "unlockedDaysAgo": 14
+        },
+        {
+          "id": "iv-marksman",
+          "name": "Marksman",
+          "description": "Land 100 long-range hits",
+          "unlockedDaysAgo": 18
+        },
+        {
+          "id": "iv-enlisted",
+          "name": "Enlisted",
+          "description": "Complete basic training",
+          "unlockedDaysAgo": 60
+        }
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "productId": "9NX4NORTHLINE",
+      "canonicalId": "northline",
+      "title": "Northline",
+      "genre": "Strategy",
+      "color": "#3B4A7A",
+      "pricePence": 3999,
+      "inSubscription": true
+    },
+    {
+      "productId": "9NX4RIDGEBACK",
+      "canonicalId": "ridgeback",
+      "title": "Ridgeback",
+      "genre": "Co-op",
+      "color": "#2F5A3C",
+      "pricePence": 2999,
+      "inSubscription": true
+    },
+    {
+      "productId": "9NX4BASTIONDR",
+      "canonicalId": "bastion-drift",
+      "title": "Bastion Drift",
+      "genre": "Shooter",
+      "color": "#5A3030",
+      "pricePence": 4999,
+      "inSubscription": true
+    },
+    {
+      "productId": "9NX4EMBERATLS",
+      "canonicalId": "ember-atlas",
+      "title": "Ember Atlas",
+      "genre": "Survival",
+      "color": "#22304A",
+      "pricePence": 3999
+    }
+  ]
+}

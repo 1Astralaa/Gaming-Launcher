@@ -1,0 +1,64 @@
+{
+  "currency": "GBP",
+  "account": { "username": "kestrel" },
+  "library": [
+    {
+      "productId": "moss_and_mortar",
+      "canonicalId": "moss-and-mortar",
+      "title": "Moss & Mortar",
+      "genre": "City builder",
+      "color": "#3E6B3A",
+      "playtimeMinutes": 7200,
+      "lastPlayedDaysAgo": 3,
+      "achievementsUnlocked": 52,
+      "achievementsTotal": 52,
+      "achievements": [
+        {
+          "id": "mm-complete",
+          "name": "Master builder",
+          "description": "Unlock every other achievement",
+          "unlockedDaysAgo": 3
+        },
+        {
+          "id": "mm-aqueduct",
+          "name": "Aqueduct",
+          "description": "Supply water to 500 homes",
+          "unlockedDaysAgo": 5
+        },
+        {
+          "id": "mm-green",
+          "name": "Green city",
+          "description": "Keep pollution at zero for a year",
+          "unlockedDaysAgo": 12
+        }
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "productId": "glass_harbor",
+      "canonicalId": "glass-harbor",
+      "title": "Glass Harbor",
+      "genre": "Mystery",
+      "color": "#5C3A6B",
+      "pricePence": 1999
+    },
+    {
+      "productId": "saltmarch",
+      "canonicalId": "saltmarch",
+      "title": "Saltmarch",
+      "genre": "Adventure",
+      "color": "#4F5B33",
+      "pricePence": 1499,
+      "regularPricePence": 2999
+    },
+    {
+      "productId": "ember_atlas",
+      "canonicalId": "ember-atlas",
+      "title": "Ember Atlas",
+      "genre": "Survival",
+      "color": "#22304A",
+      "pricePence": 2849
+    }
+  ]
+}

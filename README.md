@@ -7,7 +7,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. The app shell and navigation work; the screens are placeholders, and store data will be mocked. "Nexus" is a working name.
+> Early development. The app shell, navigation, data layer and saved settings work; the screens are placeholders, and all store data is mocked. "Nexus" is a working name.
 
 ## Features
 
@@ -72,7 +72,9 @@ npm run app:build  # installers in src-tauri/target/release/bundle
 src/
   app/          router, app shell, menu entries
   components/   shared components (sidebar, page header, icons)
+  data/         shared types, store providers, mock store data
   screens/      one folder per screen
+  state/        app state: settings, profile, connected accounts, cart
   styles/       design tokens and global styles
 src-tauri/      native shell (Rust): window, permissions, icons
 docs/           screenshot and icon source
@@ -80,12 +82,34 @@ docs/           screenshot and icon source
 
 ## Adding a store provider
 
-The provider interface arrives in the next development stage. This section will then explain how to add a store with one file and a registry entry.
+Every store sits behind the `StoreProvider` interface in `src/data/providers/StoreProvider.ts`:
+
+| Method                                | Returns                                               |
+| ------------------------------------- | ----------------------------------------------------- |
+| `getAccount`, `connect`, `disconnect` | Account status and membership (for example Game Pass) |
+| `getLibrary`                          | Owned games with play time and achievement counts     |
+| `getAchievements(productId)`          | Achievements for one game                             |
+| `getCatalog`, `getOffer(canonicalId)` | Games for sale and their prices                       |
+| `getPurchaseTarget(productId)`        | The store page or client link that "Buy" opens        |
+
+To add a store, or replace a mock with a real adapter:
+
+1. Write a class that implements `StoreProvider`. Set `capabilities` to what the store really supports.
+2. Return it from `createProviders` in `src/data/providers/registry.ts`.
+3. For a new store, add its id to `STORE_IDS` (`src/data/types.ts`), `STORE_META` (`src/data/stores.ts`), `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`.
+4. Add tests next to the provider. The existing tests in `MockStoreProvider.test.ts` are a good template.
+
+Games are matched across stores by `canonicalId`, a store-independent slug such as `ember-atlas`, which is how price comparison works.
+
+### Candidate real adapters
+
+- **Steam**: the [Steam Web API](https://partner.steamgames.com/doc/webapi_overview) offers owned games, play time and achievements for public profiles with a user-supplied API key.
+- **Others**: Epic Games and GOG have no official public library APIs, the itch.io API covers owned keys only, and Xbox data needs Microsoft partner access. These stay mocked.
 
 ## Roadmap
 
 1. App shell, navigation and design tokens (done)
-2. Data layer: provider interface, mock providers, settings saved between launches
+2. Data layer: provider interface, mock providers, settings saved between launches (done)
 3. Library and Home screens
 4. Store screen: price comparison, cart, trailers
 5. Settings and Profile screens

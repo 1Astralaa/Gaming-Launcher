@@ -25,6 +25,15 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 src/
   app/            App, router (HashRouter), AppShell layout, routes.ts (menu entries)
   components/     Shared components, one folder each (Sidebar, PageHeader, icons, Placeholder)
+  data/           Domain layer, no React
+    types.ts        Shared types: Game, Achievement, Offer, Account, Money, StoreId
+    stores.ts       Display names and initials per store
+    format.ts       Money, discount, "last played" and hours formatting
+    library.ts      Cross-store loading (partial failures allowed), sort, filter, price comparison, stats
+    providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
+    mock/           One JSON fixture per store, validated by providers/mockSchema.ts
+    index.ts        App-wide `providers` singleton
+  state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
   test/           Vitest setup
@@ -42,7 +51,12 @@ docs/             Screenshot and app icon source
 - Hover lift applies automatically to `button` and `a` inside `<main>`; add class `lift` to opt in elsewhere.
 - Side menu entries live in `src/app/routes.ts`. The highlight position is `--nav-index` times item height plus gap.
 - No `any` without a comment explaining why.
-- Adding a store provider: defined in Stage 2 (see README once written).
+- Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
+- Screens read data through `providers` and `src/data/library.ts`, never a provider's JSON directly.
+- Global state goes in `src/state/appStore.ts` only. Read with selectors: `useAppStore((s) => s.settings.theme)`.
+- Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
+- Prices are integers in minor units (`Money.amountMinor`); format with `formatMoney`.
+- Fixture dates are "days ago" so they never go stale; providers turn them into ISO timestamps with an injectable clock.
 
 ## Decisions
 
@@ -55,10 +69,18 @@ docs/             Screenshot and app icon source
 - Sidebar highlight is one absolutely positioned element moved with a CSS variable, not per-item backgrounds, so it can slide.
 - Midnight and Light theme palettes were derived from the two colours each the prototype gives (background and text).
 - Link colour is mixed from the accent and theme text colour so it stays readable when either changes.
+- One Zustand store for settings and session data; `persist` saves settings, profile and connections to localStorage (kept by the Tauri webview between launches). The cart is session-only.
+- Saved state is validated with zod on load; invalid fields fall back to defaults one by one.
+- Connected/disconnected is owned by the app store, not providers, so the choice survives restarts even with stateless mock providers.
+- Theme, accent and hover attributes are bound to `<html>` from `main.tsx` before the first render to avoid a flash of the wrong theme.
+- Mock providers add 250 ms latency outside tests so loading states can be seen.
+- Game art colours live in the fixtures as data (stand-ins for cover images), not as styling tokens.
+- itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
 
 ## Limitations and rules
 
 - No real payment handling. "Buy" must open the store's own page or client.
-- Store data is mocked (from Stage 2). Do not claim a store integration works unless it calls a real API.
-- Screens other than the shell are placeholders until their stage lands.
-- Profile data ("Kestrel") is hard-coded until the settings store exists (Stage 2).
+- All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
+- Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
+- Home, Store, Library, Settings and Profile screens are placeholders until their stage lands.
+- Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { NAV_ENTRIES, PROFILE_PATH, navIndexForPath } from '@/app/routes';
+import { useAppStore } from '@/state/appStore';
 import styles from './Sidebar.module.css';
 
 /**
@@ -10,6 +11,7 @@ import styles from './Sidebar.module.css';
 export function Sidebar() {
   const { pathname } = useLocation();
   const activeIndex = navIndexForPath(pathname);
+  const displayName = useAppStore((s) => s.profile.displayName);
 
   // Remember the last menu position so the highlight fades in place rather than jumping.
   const [indicatorIndex, setIndicatorIndex] = useState(Math.max(activeIndex, 0));
@@ -52,10 +54,10 @@ export function Sidebar() {
 
       <NavLink to={PROFILE_PATH} className={`${styles.me} lift`}>
         <span className={styles.avatar} aria-hidden="true">
-          K
+          {displayName.charAt(0).toUpperCase()}
         </span>
         <span className={styles.meText}>
-          <span className={styles.meName}>Kestrel</span>
+          <span className={styles.meName}>{displayName}</span>
           <span className={styles.meStatus}>Online</span>
         </span>
       </NavLink>
