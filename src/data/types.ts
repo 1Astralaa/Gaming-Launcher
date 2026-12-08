@@ -68,6 +68,15 @@ export interface Offer {
   /** Shown in the Store screen's featured slot. */
   featured: boolean;
   description?: string;
+  trailer?: Trailer;
+}
+
+export interface Trailer {
+  /** Video files in order of preference; the player picks the first it can play. */
+  sources: { url: string; type: string }[];
+  posterUrl?: string;
+  /** WebVTT captions. */
+  captionsUrl?: string;
 }
 
 /** Where to send the user to buy a game. Nexus never processes payments. */

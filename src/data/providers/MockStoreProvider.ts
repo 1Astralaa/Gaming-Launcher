@@ -132,6 +132,12 @@ export class MockStoreProvider implements StoreProvider {
     };
     if (o.regularPricePence !== undefined) offer.regularPrice = this.money(o.regularPricePence);
     if (o.description !== undefined) offer.description = o.description;
+    if (o.trailer !== undefined) {
+      const { sources, posterUrl, captionsUrl } = o.trailer;
+      offer.trailer = { sources };
+      if (posterUrl !== undefined) offer.trailer.posterUrl = posterUrl;
+      if (captionsUrl !== undefined) offer.trailer.captionsUrl = captionsUrl;
+    }
     return offer;
   }
 

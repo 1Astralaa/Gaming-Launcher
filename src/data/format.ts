@@ -2,9 +2,13 @@ import type { Money } from './types';
 
 const moneyFormatters = new Map<string, Intl.NumberFormat>();
 
-/** Formats an amount for display. Zero reads "Free". */
-export function formatMoney(money: Money, locale = 'en-GB'): string {
-  if (money.amountMinor === 0) return 'Free';
+/** Formats an amount for display. Zero reads "Free" unless `zero` is "amount". */
+export function formatMoney(
+  money: Money,
+  options: { zero?: 'free' | 'amount'; locale?: string } = {},
+): string {
+  const { zero = 'free', locale = 'en-GB' } = options;
+  if (money.amountMinor === 0 && zero === 'free') return 'Free';
   const key = `${locale}|${money.currency}`;
   let formatter = moneyFormatters.get(key);
   if (!formatter) {

@@ -31,17 +31,20 @@ src/
     stores.ts       Display names and initials per store
     format.ts       Money, discount, "last played" and hours formatting
     library.ts      Cross-store loading (partial failures allowed), sort, filter, price comparison, stats
+    offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
     providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
     mock/           One JSON fixture per store, validated by providers/mockSchema.ts
     index.ts        App-wide `providers` singleton
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
-    hooks.ts        useLibrary (connected stores only), useAchievements
+    hooks.ts        useLibrary (connected stores only), useAchievements, useCatalog, useOfferComparison
     player.ts       Nexus-level mock data (player level) and greeting
+  platform/       openExternal(): opener plugin in the desktop app, new tab in a browser
   state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
-  test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter)
-src-tauri/        Rust shell: window config, capabilities, icons
+  test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter), media play() stub
+public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), generated with ffmpeg
+src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
 docs/             Screenshot and app icon source
 ```
 
@@ -62,6 +65,8 @@ docs/             Screenshot and app icon source
 - Screen tests render the whole app with `renderApp(path)` and query by role and name.
 - Global state goes in `src/state/appStore.ts` only. Read with selectors: `useAppStore((s) => s.settings.theme)`.
 - Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
+- Anything that leaves the app goes through `openExternal`. A new store domain or client scheme must also be added to the `opener:allow-open-url` list in `src-tauri/capabilities/default.json`, or the desktop app will refuse it.
+- Media elements need a captions `<track>`; the trailer player reads volume and mute from settings on mount and on change.
 - Prices are integers in minor units (`Money.amountMinor`); format with `formatMoney`.
 - Fixture dates are "days ago" so they never go stale; providers turn them into ISO timestamps with an injectable clock.
 
@@ -85,7 +90,14 @@ docs/             Screenshot and app icon source
 - Data caching uses a small `useResource` hook instead of a query library: one data source, few calls, and it keeps Zustand the only state store.
 - Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
 - Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
-- Play does not launch anything yet; it says launching through the store is not connected. Game launching needs the opener plugin (Stage 4) and real product ids.
+- Play does not launch anything yet; it says launching through the store is not connected. The opener plugin is now present, but launch URIs need real product ids.
+- "Buy" opens the store's web page (always works); the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
+- The opener capability allows only the five store domains and the Steam, Epic and Microsoft Store schemes.
+- The cart opens as an inline panel under the header (disclosure pattern), not a modal: no focus trap to manage and nothing hidden behind it.
+- Store tabs are pressed-state buttons (`ChipGroup`), not ARIA tabs: they filter one grid rather than switch panels.
+- The "All" grid shows each game once at its cheapest offer; per-store tabs show that store's own listing.
+- Autoplay is attempted when the Store opens if the setting is on; if the webview blocks sound autoplay, the player says so and waits for Play.
+- Trailer ships as WebM (VP9/Opus) first and MP4 (H.264/AAC) second so each platform's webview finds one it can play.
 - itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
 
 ## Limitations and rules
@@ -93,6 +105,6 @@ docs/             Screenshot and app icon source
 - No real payment handling. "Buy" must open the store's own page or client.
 - All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
 - Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
-- Store, Settings and Profile screens are placeholders until their stage lands.
-- The Library details panel has no options menu yet (the prototype's "more" button); it arrives with store-page links in Stage 4.
+- Settings and Profile screens are placeholders until Stage 5.
+- Only Ember Atlas has a trailer, and it is a generated placeholder.
 - Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

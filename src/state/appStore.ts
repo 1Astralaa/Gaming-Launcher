@@ -28,6 +28,8 @@ interface SessionSlice {
   cart: string[];
   /** Library view choices, kept while the app is open. */
   library: { filter: StoreFilter; sort: LibrarySort };
+  /** Store screen tab, kept while the app is open. */
+  storeFilter: StoreFilter;
 }
 
 interface Actions {
@@ -47,6 +49,7 @@ interface Actions {
   clearCart: () => void;
 
   setLibraryView: (patch: Partial<SessionSlice['library']>) => void;
+  setStoreFilter: (filter: StoreFilter) => void;
 }
 
 export type AppState = PersistedSlice & SessionSlice & Actions;
@@ -57,6 +60,7 @@ const initialState: PersistedSlice & SessionSlice = {
   connections: DEFAULT_CONNECTIONS,
   cart: [],
   library: { filter: 'all', sort: 'recent' },
+  storeFilter: 'all',
 };
 
 /** Builds the store. The app uses the singleton below; tests build their own with in-memory storage. */
@@ -110,6 +114,9 @@ export function createAppStore(storage: StateStorage = localStorage) {
 
         setLibraryView: (patch) => {
           set((s) => ({ library: { ...s.library, ...patch } }));
+        },
+        setStoreFilter: (storeFilter) => {
+          set({ storeFilter });
         },
       }),
       {

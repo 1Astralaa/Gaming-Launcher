@@ -1,6 +1,8 @@
 {
   "currency": "GBP",
-  "account": { "username": "kestrel_plays" },
+  "account": {
+    "username": "kestrel_plays"
+  },
   "library": [
     {
       "productId": "2310540",
@@ -87,7 +89,21 @@
       "pricePence": 2799,
       "regularPricePence": 3999,
       "featured": true,
-      "description": "An open-world survival game set on a drifting continent."
+      "description": "An open-world survival game set on a drifting continent.",
+      "trailer": {
+        "sources": [
+          {
+            "url": "trailers/ember-atlas.webm",
+            "type": "video/webm"
+          },
+          {
+            "url": "trailers/ember-atlas.mp4",
+            "type": "video/mp4"
+          }
+        ],
+        "posterUrl": "trailers/ember-atlas.jpg",
+        "captionsUrl": "trailers/ember-atlas.vtt"
+      }
     },
     {
       "productId": "2201990",

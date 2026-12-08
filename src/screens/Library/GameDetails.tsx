@@ -4,6 +4,7 @@ import { formatLastPlayed, playtimeHours } from '@/data/format';
 import { STORE_META } from '@/data/stores';
 import type { Game } from '@/data/types';
 import styles from './GameDetails.module.css';
+import { GameOptions } from './GameOptions';
 import { RecentAchievements } from './RecentAchievements';
 
 export function GameDetails({ game }: { game: Game }) {
@@ -25,6 +26,7 @@ export function GameDetails({ game }: { game: Game }) {
       <div className={styles.body}>
         <div className={styles.actions}>
           <PlayButton game={game} variant="accent" wide />
+          <GameOptions game={game} />
         </div>
         <dl className={styles.stats}>
           {stats.map((s) => (

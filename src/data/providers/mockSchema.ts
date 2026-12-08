@@ -43,6 +43,13 @@ const mockOffer = z.object({
   inSubscription: z.boolean().default(false),
   featured: z.boolean().default(false),
   description: z.string().optional(),
+  trailer: z
+    .object({
+      sources: z.array(z.object({ url: z.string().min(1), type: z.string().min(1) })).min(1),
+      posterUrl: z.string().optional(),
+      captionsUrl: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const mockStoreSchema = z.object({

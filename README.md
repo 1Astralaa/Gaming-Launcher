@@ -7,7 +7,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Home and Library work with mock store data; Store, Settings and Profile are placeholders. Launching games is not connected yet. "Nexus" is a working name.
+> Early development. Home, Library and Store work with mock store data; Settings and Profile are placeholders. Launching games is not connected yet. "Nexus" is a working name.
 
 ## Features
 
@@ -20,7 +20,7 @@ Planned for the first release:
 - Trailer volume, mute and autoplay settings
 - Option to turn off hover animations
 
-Purchases are never processed in the app. "Buy" opens the store's own page or client.
+Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores.
 
 ## Supported stores
 
@@ -111,7 +111,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 1. App shell, navigation and design tokens (done)
 2. Data layer: provider interface, mock providers, settings saved between launches (done)
 3. Library and Home screens (done)
-4. Store screen: price comparison, cart, trailers
+4. Store screen: price comparison, cart, trailers (done)
 5. Settings and Profile screens
 6. Polish: loading and error states, keyboard navigation, accessibility checks, tests
 
