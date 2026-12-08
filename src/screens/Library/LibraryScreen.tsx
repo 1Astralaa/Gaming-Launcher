@@ -1,11 +1,148 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { Button } from '@/components/Button/Button';
+import { ChipGroup, type ChipOption } from '@/components/ChipGroup/ChipGroup';
+import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
+import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
-import { Placeholder } from '@/components/Placeholder/Placeholder';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { useLibrary } from '@/data/hooks';
+import { filterByStore, sortGames, type LibrarySort, type StoreFilter } from '@/data/library';
+import { STORE_META } from '@/data/stores';
+import { useAppStore } from '@/state/appStore';
+import { GameCard } from './GameCard';
+import { GameDetails } from './GameDetails';
+import styles from './LibraryScreen.module.css';
+import { searchGames } from './librarySearch';
+
+const SORT_OPTIONS: readonly ChipOption<LibrarySort>[] = [
+  { value: 'recent', label: 'Recent' },
+  { value: 'playtime', label: 'Play time' },
+  { value: 'alpha', label: 'A–Z' },
+];
 
 export function LibraryScreen() {
+  const library = useLibrary();
+  const view = useAppStore((s) => s.library);
+  const setLibraryView = useAppStore((s) => s.setLibraryView);
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const [selectedId, setSelectedId] = useState<string | null>(params.get('game'));
+
+  const filter: StoreFilter =
+    view.filter === 'all' || library.connected.includes(view.filter) ? view.filter : 'all';
+  const filterOptions: ChipOption<StoreFilter>[] = [
+    { value: 'all', label: 'All' },
+    ...library.connected.map((id) => ({ value: id, label: STORE_META[id].shortName })),
+  ];
+
+  const games = library.data?.items ?? [];
+  const visible = sortGames(filterByStore(searchGames(games, query), filter), view.sort);
+  const selected = visible.find((g) => g.id === selectedId) ?? visible[0];
+  const hours = Math.floor(visible.reduce((sum, g) => sum + g.playtimeMinutes, 0) / 60);
+  const loading = library.status === 'loading' && !library.data;
+
   return (
     <>
-      <PageHeader title="Library" subtitle="Games from all your connected accounts" />
-      <Placeholder>Filters, sorting and the details panel arrive in Stage 3.</Placeholder>
+      <PageHeader
+        title="Library"
+        subtitle={loading ? 'Loading your games' : `${visible.length} games · ${hours} hours played`}
+        actions={
+          <ChipGroup
+            label="Sort by"
+            options={SORT_OPTIONS}
+            value={view.sort}
+            onChange={(sort) => {
+              setLibraryView({ sort });
+            }}
+          />
+        }
+      />
+
+      {library.connected.length > 0 && (
+        <ChipGroup
+          label="Filter by store"
+          options={filterOptions}
+          value={filter}
+          onChange={(value) => {
+            setLibraryView({ filter: value });
+          }}
+        />
+      )}
+
+      {query && (
+        <Notice
+          action={
+            <Button
+              size="sm"
+              onClick={() => {
+                params.delete('q');
+                setParams(params);
+              }}
+            >
+              Clear search
+            </Button>
+          }
+        >
+          Showing games matching “{query}”
+        </Notice>
+      )}
+
+      <LoadFailures result={library} requested={library.connected} what="games" />
+
+      {library.connected.length === 0 ? (
+        <Notice action={<Link to="/settings">Connect a store</Link>}>
+          No store accounts are connected, so there are no games to show.
+        </Notice>
+      ) : loading ? (
+        <div className={styles.layout}>
+          <span className="visuallyHidden" role="status">
+            Loading your games
+          </span>
+          <div className={styles.grid}>
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} height={190} radius="2xl" />
+            ))}
+          </div>
+        </div>
+      ) : visible.length === 0 ? (
+        library.status === 'success' && (
+          <Notice
+            action={
+              filter !== 'all' && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setLibraryView({ filter: 'all' });
+                  }}
+                >
+                  Show all stores
+                </Button>
+              )
+            }
+          >
+            {filter === 'all'
+              ? 'No games match this search.'
+              : `No ${STORE_META[filter].name} games match${query ? ' this search' : ''}.`}
+          </Notice>
+        )
+      ) : (
+        <div className={styles.layout}>
+          <div className={styles.grid}>
+            {visible.map((game) => (
+              <GameCard
+                key={game.id}
+                game={game}
+                selected={game.id === selected?.id}
+                onSelect={(g) => {
+                  setSelectedId(g.id);
+                }}
+              />
+            ))}
+          </div>
+          {selected && <GameDetails key={selected.id} game={selected} />}
+        </div>
+      )}
     </>
   );
 }

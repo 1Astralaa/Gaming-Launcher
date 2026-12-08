@@ -24,7 +24,8 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 ```
 src/
   app/            App, router (HashRouter), AppShell layout, routes.ts (menu entries)
-  components/     Shared components, one folder each (Sidebar, PageHeader, icons, Placeholder)
+  components/     Shared components, one folder each: Sidebar, PageHeader, Button, ChipGroup, GameArt, Tag,
+                  ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, icons, Placeholder
   data/           Domain layer, no React
     types.ts        Shared types: Game, Achievement, Offer, Account, Money, StoreId
     stores.ts       Display names and initials per store
@@ -33,10 +34,13 @@ src/
     providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
     mock/           One JSON fixture per store, validated by providers/mockSchema.ts
     index.ts        App-wide `providers` singleton
+    useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
+    hooks.ts        useLibrary (connected stores only), useAchievements
+    player.ts       Nexus-level mock data (player level) and greeting
   state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
-  test/           Vitest setup
+  test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter)
 src-tauri/        Rust shell: window config, capabilities, icons
 docs/             Screenshot and app icon source
 ```
@@ -52,7 +56,10 @@ docs/             Screenshot and app icon source
 - Side menu entries live in `src/app/routes.ts`. The highlight position is `--nav-index` times item height plus gap.
 - No `any` without a comment explaining why.
 - Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
-- Screens read data through `providers` and `src/data/library.ts`, never a provider's JSON directly.
+- Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures).
+- Screen-only components live in the screen's folder; anything used by two screens moves to `src/components`.
+- Use `Button` for ordinary buttons and `ChipGroup` for single-choice pill rows (they render `aria-pressed`).
+- Screen tests render the whole app with `renderApp(path)` and query by role and name.
 - Global state goes in `src/state/appStore.ts` only. Read with selectors: `useAppStore((s) => s.settings.theme)`.
 - Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
 - Prices are integers in minor units (`Money.amountMinor`); format with `formatMoney`.
@@ -75,6 +82,10 @@ docs/             Screenshot and app icon source
 - Theme, accent and hover attributes are bound to `<html>` from `main.tsx` before the first render to avoid a flash of the wrong theme.
 - Mock providers add 250 ms latency outside tests so loading states can be seen.
 - Game art colours live in the fixtures as data (stand-ins for cover images), not as styling tokens.
+- Data caching uses a small `useResource` hook instead of a query library: one data source, few calls, and it keeps Zustand the only state store.
+- Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
+- Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
+- Play does not launch anything yet; it says launching through the store is not connected. Game launching needs the opener plugin (Stage 4) and real product ids.
 - itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
 
 ## Limitations and rules
@@ -82,5 +93,6 @@ docs/             Screenshot and app icon source
 - No real payment handling. "Buy" must open the store's own page or client.
 - All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
 - Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
-- Home, Store, Library, Settings and Profile screens are placeholders until their stage lands.
+- Store, Settings and Profile screens are placeholders until their stage lands.
+- The Library details panel has no options menu yet (the prototype's "more" button); it arrives with store-page links in Stage 4.
 - Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

@@ -1,0 +1,50 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.wrap[data-wide='true'] {
+  flex: 1;
+}
+
+.play {
+  flex: 1;
+  min-height: var(--control-height-lg);
+  padding: var(--space-3) var(--space-7);
+  border: 0;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.play[data-variant='onArt'] {
+  background: var(--color-hero-button);
+  color: var(--color-hero-button-text);
+}
+
+.play[data-variant='accent'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Floats under the button so showing it does not shift the layout. */
+.message {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  width: max-content;
+  max-width: 320px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.message:empty {
+  display: none;
+}
+
+.message[data-variant='onArt'] {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-art-chip);
+  color: var(--color-on-art);
+}

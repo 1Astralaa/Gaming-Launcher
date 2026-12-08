@@ -1,0 +1,19 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.grid {
+  flex: 1 1 420px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3-5);
+  min-width: 0;
+}
+
+.layout > aside {
+  flex: 0 1 340px;
+  min-width: 300px;
+}

@@ -7,7 +7,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. The app shell, navigation, data layer and saved settings work; the screens are placeholders, and all store data is mocked. "Nexus" is a working name.
+> Early development. Home and Library work with mock store data; Store, Settings and Profile are placeholders. Launching games is not connected yet. "Nexus" is a working name.
 
 ## Features
 
@@ -110,7 +110,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 
 1. App shell, navigation and design tokens (done)
 2. Data layer: provider interface, mock providers, settings saved between launches (done)
-3. Library and Home screens
+3. Library and Home screens (done)
 4. Store screen: price comparison, cart, trailers
 5. Settings and Profile screens
 6. Polish: loading and error states, keyboard navigation, accessibility checks, tests

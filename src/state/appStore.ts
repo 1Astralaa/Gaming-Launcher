@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type { LibrarySort, StoreFilter } from '@/data/library';
 import { STORE_IDS, type ConnectionStatus, type StoreId } from '@/data/types';
 import {
   DEFAULT_CONNECTIONS,
@@ -25,6 +26,8 @@ interface PersistedSlice {
 interface SessionSlice {
   /** Offer ids in the cart. Kept for the session only. */
   cart: string[];
+  /** Library view choices, kept while the app is open. */
+  library: { filter: StoreFilter; sort: LibrarySort };
 }
 
 interface Actions {
@@ -42,6 +45,8 @@ interface Actions {
   toggleCartItem: (offerId: string) => void;
   removeFromCart: (offerId: string) => void;
   clearCart: () => void;
+
+  setLibraryView: (patch: Partial<SessionSlice['library']>) => void;
 }
 
 export type AppState = PersistedSlice & SessionSlice & Actions;
@@ -51,6 +56,7 @@ const initialState: PersistedSlice & SessionSlice = {
   profile: DEFAULT_PROFILE,
   connections: DEFAULT_CONNECTIONS,
   cart: [],
+  library: { filter: 'all', sort: 'recent' },
 };
 
 /** Builds the store. The app uses the singleton below; tests build their own with in-memory storage. */
@@ -100,6 +106,10 @@ export function createAppStore(storage: StateStorage = localStorage) {
         },
         clearCart: () => {
           set({ cart: [] });
+        },
+
+        setLibraryView: (patch) => {
+          set((s) => ({ library: { ...s.library, ...patch } }));
         },
       }),
       {
