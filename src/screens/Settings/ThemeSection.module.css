@@ -1,0 +1,117 @@
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2-5);
+}
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.mode[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.modeSwatch {
+  width: 100%;
+  height: 56px;
+}
+
+[data-preview='dark'] {
+  --preview-bg: var(--palette-dark-bg);
+  --preview-text: var(--palette-dark-text);
+}
+
+[data-preview='midnight'] {
+  --preview-bg: var(--palette-midnight-bg);
+  --preview-text: var(--palette-midnight-text);
+}
+
+[data-preview='light'] {
+  --preview-bg: var(--palette-light-bg);
+  --preview-text: var(--palette-light-text);
+}
+
+.modeSwatch,
+.preview {
+  background: var(--preview-bg);
+}
+
+.modeName {
+  padding: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.label {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+.accents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.accent {
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  padding: 0;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+}
+
+.accent[aria-pressed='true'] {
+  border-color: var(--color-swatch-ring);
+}
+
+.accent[data-swatch='violet'] {
+  background: var(--accent-violet);
+}
+
+.accent[data-swatch='blue'] {
+  background: var(--accent-blue);
+}
+
+.accent[data-swatch='teal'] {
+  background: var(--accent-teal);
+}
+
+.accent[data-swatch='orange'] {
+  background: var(--accent-orange);
+}
+
+.accent[data-swatch='pink'] {
+  background: var(--accent-pink);
+}
+
+.preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.previewText {
+  color: var(--preview-text);
+  font-weight: var(--weight-semibold);
+}
+
+.previewChip {
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}

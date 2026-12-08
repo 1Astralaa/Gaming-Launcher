@@ -10,7 +10,9 @@ import {
   persistedSchema,
   type Connections,
   type PersistedState,
+  isValidAvatar,
   type Profile,
+  type ProfilePatch,
   type Settings,
 } from './settings';
 
@@ -39,8 +41,8 @@ interface Actions {
   toggleMuted: () => void;
   resetSettings: () => void;
 
-  /** Trims and length-limits the values. Ignores an empty display name. */
-  updateProfile: (patch: Partial<Profile>) => void;
+  /** Trims and length-limits the values. Ignores an empty display name and invalid avatars. */
+  updateProfile: (patch: ProfilePatch) => void;
 
   setConnection: (store: StoreId, status: ConnectionStatus) => void;
 
@@ -92,6 +94,10 @@ export function createAppStore(storage: StateStorage = localStorage) {
               if (name) next.displayName = name;
             }
             if (patch.bio !== undefined) next.bio = patch.bio.trim().slice(0, PROFILE_LIMITS.bio);
+            if (patch.avatarDataUrl === null) delete next.avatarDataUrl;
+            else if (patch.avatarDataUrl !== undefined && isValidAvatar(patch.avatarDataUrl)) {
+              next.avatarDataUrl = patch.avatarDataUrl;
+            }
             return { profile: next };
           });
         },

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { NAV_ENTRIES, PROFILE_PATH, navIndexForPath } from '@/app/routes';
+import { Avatar } from '@/components/Avatar/Avatar';
 import { useAppStore } from '@/state/appStore';
 import styles from './Sidebar.module.css';
 
@@ -53,9 +54,7 @@ export function Sidebar() {
       <div className={styles.spacer} />
 
       <NavLink to={PROFILE_PATH} className={`${styles.me} lift`}>
-        <span className={styles.avatar} aria-hidden="true">
-          {displayName.charAt(0).toUpperCase()}
-        </span>
+        <Avatar size="sm" />
         <span className={styles.meText}>
           <span className={styles.meName}>{displayName}</span>
           <span className={styles.meStatus}>Online</span>

@@ -25,6 +25,8 @@
   --text-7xl: 36px;
   --text-8xl: 40px;
   --text-9xl: 48px;
+  --text-avatar-md: 26px;
+  --text-avatar-lg: 44px;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -66,6 +68,9 @@
   --control-height: 44px;
   --control-height-lg: 48px;
   --avatar-sm: 36px;
+  --avatar-md: 64px;
+  --avatar-lg: 112px;
+  --swatch-size: 44px;
 
   /* Motion */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -99,6 +104,16 @@
   --color-on-sale: #0e1014;
   --color-in-cart: #2e7d5b;
   --color-trophy: #f2c94c;
+  --color-muted-on: var(--accent-orange);
+  --color-swatch-ring: #fff;
+
+  /* Theme base colours, named so the theme picker can preview them */
+  --palette-dark-bg: #0e1014;
+  --palette-dark-text: #e8eaf0;
+  --palette-midnight-bg: #0b1530;
+  --palette-midnight-text: #e3e9ff;
+  --palette-light-bg: #f3f4f7;
+  --palette-light-text: #14161c;
 
   /* Derived from the accent and theme, so links follow both */
   --color-link: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-strong));
@@ -111,7 +126,7 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0e1014;
+  --color-bg: var(--palette-dark-bg);
   --color-sidebar: #13161c;
   --color-surface: #171a21;
   --color-surface-raised: #1c2028;
@@ -119,7 +134,7 @@
   --color-control: #232733;
   --color-border: #232733;
   --color-border-strong: #2a2f3c;
-  --color-text: #e8eaf0;
+  --color-text: var(--palette-dark-text);
   --color-text-strong: #fff;
   --color-text-muted: #a3a9b8;
   --color-text-chip: #c9cdd8;
@@ -133,7 +148,7 @@
 [data-theme='midnight'] {
   color-scheme: dark;
 
-  --color-bg: #0b1530;
+  --color-bg: var(--palette-midnight-bg);
   --color-sidebar: #0e1a3a;
   --color-surface: #122044;
   --color-surface-raised: #172852;
@@ -141,7 +156,7 @@
   --color-control: #1c2e5c;
   --color-border: #1c2e5c;
   --color-border-strong: #263a6e;
-  --color-text: #e3e9ff;
+  --color-text: var(--palette-midnight-text);
   --color-text-strong: #fff;
   --color-text-muted: #a2b0d8;
   --color-text-chip: #c5ceea;
@@ -155,7 +170,7 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --color-bg: #f3f4f7;
+  --color-bg: var(--palette-light-bg);
   --color-sidebar: #fff;
   --color-surface: #fff;
   --color-surface-raised: #e8eaf0;
@@ -163,11 +178,12 @@
   --color-control: #e4e7ee;
   --color-border: #e1e4eb;
   --color-border-strong: #cdd2dc;
-  --color-text: #14161c;
+  --color-text: var(--palette-light-text);
   --color-text-strong: #0b0c10;
   --color-text-muted: #596070;
   --color-text-chip: #3a3f4c;
   --color-nav-hover: rgb(0 0 0 / 5%);
+  --color-swatch-ring: #14161c;
   --color-positive: #1b7a4c;
   --color-warning: #8a6a00;
   --color-danger-subtle: #f3dfe4;

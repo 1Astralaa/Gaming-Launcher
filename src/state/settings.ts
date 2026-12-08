@@ -21,7 +21,12 @@ export interface Settings {
 export interface Profile {
   displayName: string;
   bio: string;
+  /** Small square image as a data URL. Absent means the initial is shown. */
+  avatarDataUrl?: string;
 }
+
+/** Changes to the profile. `avatarDataUrl: null` removes the picture. */
+export type ProfilePatch = Partial<Omit<Profile, 'avatarDataUrl'>> & { avatarDataUrl?: string | null };
 
 export type Connections = Record<StoreId, ConnectionStatus>;
 
@@ -47,7 +52,13 @@ export const DEFAULT_CONNECTIONS: Connections = {
   gog: 'connected',
 };
 
-export const PROFILE_LIMITS = { displayName: 32, bio: 160 } as const;
+export const PROFILE_LIMITS = { displayName: 32, bio: 160, avatarChars: 300_000 } as const;
+
+const AVATAR_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+export function isValidAvatar(value: string): boolean {
+  return value.length <= PROFILE_LIMITS.avatarChars && AVATAR_PATTERN.test(value);
+}
 
 /** Volume the player should actually use, after mute. */
 export function effectiveVolume(settings: Pick<Settings, 'trailerVolume' | 'muted'>): number {
@@ -80,6 +91,7 @@ export const persistedSchema = z.object({
         .max(PROFILE_LIMITS.displayName)
         .catch(DEFAULT_PROFILE.displayName),
       bio: z.string().max(PROFILE_LIMITS.bio).catch(DEFAULT_PROFILE.bio),
+      avatarDataUrl: z.string().refine(isValidAvatar).optional().catch(undefined),
     })
     .catch(DEFAULT_PROFILE),
   connections: z

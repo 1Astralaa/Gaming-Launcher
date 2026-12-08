@@ -1,7 +1,0 @@
-.placeholder {
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-3xl);
-  color: var(--color-text-muted);
-}

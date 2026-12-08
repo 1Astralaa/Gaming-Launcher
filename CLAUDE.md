@@ -24,8 +24,8 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 ```
 src/
   app/            App, router (HashRouter), AppShell layout, routes.ts (menu entries)
-  components/     Shared components, one folder each: Sidebar, PageHeader, Button, ChipGroup, GameArt, Tag,
-                  ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, icons, Placeholder
+  components/     Shared components, one folder each: Sidebar, PageHeader, Button, ChipGroup, Switch, Card,
+                  Avatar, GameArt, Tag, ProgressBar, PlayButton, Notice, LoadFailures, Skeleton, icons
   data/           Domain layer, no React
     types.ts        Shared types: Game, Achievement, Offer, Account, Money, StoreId
     stores.ts       Display names and initials per store
@@ -38,7 +38,8 @@ src/
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
     hooks.ts        useLibrary (connected stores only), useAchievements, useCatalog, useOfferComparison
     player.ts       Nexus-level mock data (player level) and greeting
-  platform/       openExternal(): opener plugin in the desktop app, new tab in a browser
+    social.ts       Friends list (mock/friends.json) and presence labels
+  platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG)
   state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base + hover-lift rules)
@@ -61,7 +62,8 @@ docs/             Screenshot and app icon source
 - Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
 - Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures).
 - Screen-only components live in the screen's folder; anything used by two screens moves to `src/components`.
-- Use `Button` for ordinary buttons and `ChipGroup` for single-choice pill rows (they render `aria-pressed`).
+- Use `Button` for ordinary buttons, `ChipGroup` for single-choice pill rows (`aria-pressed`), `Switch` for on/off settings (`role="switch"`; its accessible name never includes the state), and `Card` for titled sections.
+- Settings apply immediately on change; only the profile form has a Save button.
 - Screen tests render the whole app with `renderApp(path)` and query by role and name.
 - Global state goes in `src/state/appStore.ts` only. Read with selectors: `useAppStore((s) => s.settings.theme)`.
 - Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
@@ -97,6 +99,11 @@ docs/             Screenshot and app icon source
 - Store tabs are pressed-state buttons (`ChipGroup`), not ARIA tabs: they filter one grid rather than switch panels.
 - The "All" grid shows each game once at its cheapest offer; per-store tabs show that store's own listing.
 - Autoplay is attempted when the Store opens if the setting is on; if the webview blocks sound autoplay, the player says so and waits for Play.
+- Avatar is an optional 128px JPEG data URL in the persisted profile (validated, capped at 300k chars); without one the initial on the accent colour is shown.
+- Profile stats, showcase and Home counts come from connected stores only, so disconnecting a store changes them.
+- Friends and player level are Nexus data, not store data, so they live outside the provider interface (`social.ts`, `player.ts`).
+- Theme picker swatches use named palette tokens (`--palette-*`) that the theme blocks also read, so a preview always matches its theme.
+- Account connect/disconnect calls the provider, then records the result in the app store; failures leave the state unchanged and show an alert.
 - Trailer ships as WebM (VP9/Opus) first and MP4 (H.264/AAC) second so each platform's webview finds one it can play.
 - itch.io has no achievement system, so its games show 0/0 and the provider reports `achievements: false` (the prototype showed some).
 
@@ -105,6 +112,7 @@ docs/             Screenshot and app icon source
 - No real payment handling. "Buy" must open the store's own page or client.
 - All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
 - Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
-- Settings and Profile screens are placeholders until Stage 5.
+- Connecting an account is simulated: mock providers do not sign in anywhere.
+- Player level and friends are fixed mock data.
 - Only Ember Atlas has a trailer, and it is a generated placeholder.
 - Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

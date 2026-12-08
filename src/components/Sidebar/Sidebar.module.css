@@ -120,18 +120,6 @@
   color: inherit;
 }
 
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--avatar-sm);
-  height: var(--avatar-sm);
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-semibold);
-}
-
 .meText {
   display: flex;
   flex-direction: column;

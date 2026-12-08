@@ -7,18 +7,18 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Home, Library and Store work with mock store data; Settings and Profile are placeholders. Launching games is not connected yet. "Nexus" is a working name.
+> Early development. Every screen works, using mock store data. Launching games and signing in to real store accounts are not connected yet. "Nexus" is a working name.
 
 ## Features
-
-Planned for the first release:
 
 - Home screen with a "continue playing" hero and recently played games
 - One library across Steam, Epic Games, itch.io, Xbox and GOG, with filters, sorting and achievement progress
 - Store browser with price comparison across stores and a cart
+- Profile page with stats, an achievement showcase and a friends list (friends are mock data)
 - Dark, Midnight and Light themes with five accent colours
 - Trailer volume, mute and autoplay settings
 - Option to turn off hover animations
+- Settings, profile and connected accounts are saved between launches
 
 Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores.
 
@@ -112,7 +112,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 2. Data layer: provider interface, mock providers, settings saved between launches (done)
 3. Library and Home screens (done)
 4. Store screen: price comparison, cart, trailers (done)
-5. Settings and Profile screens
+5. Settings and Profile screens (done)
 6. Polish: loading and error states, keyboard navigation, accessibility checks, tests
 
 After that: a real Steam adapter using the Steam Web API.

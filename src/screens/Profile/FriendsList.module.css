@@ -1,0 +1,55 @@
+.card {
+  flex: 1 1 280px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.initial {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  border-radius: 50%;
+  background: var(--color-border-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.name {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.presence {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.presence[data-presence='playing'],
+.presence[data-presence='online'] {
+  color: var(--color-positive);
+}
+
+.presence[data-presence='away'] {
+  color: var(--color-warning);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
