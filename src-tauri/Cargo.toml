@@ -14,6 +14,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls", "query", "system-proxy"] }
 roxmltree = "0.21.2"
 rusqlite = { version = "0.40.2", features = ["bundled"], optional = true }
 serde = { version = "1.0.230", features = ["derive"] }

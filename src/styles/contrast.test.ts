@@ -168,6 +168,18 @@ describe('token contrast (WCAG AA)', () => {
     }
   }
 
+  it('on-art text stays readable over a white cover image under the scrim', () => {
+    const scrim = rootVars['--color-art-scrim'] ?? '';
+    expect(scrim).toMatch(/^#000000[0-9a-f]{2}$/);
+    // Black at this opacity over pure white, the worst case for white text.
+    const alpha = parseInt(scrim.slice(7), 16) / 255;
+    const worst: Rgb = [1 - alpha, 1 - alpha, 1 - alpha];
+    for (const fg of ['--color-on-art', '--color-on-art-muted', '--color-on-art-subtle']) {
+      const ratio = contrast(resolve(`var(${fg})`, rootVars), worst);
+      expect(ratio, `${fg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
+
   it.each(FIXED_PAIRS)('%s on %s', (fg, bg, min) => {
     const ratio = contrast(resolve(`var(${fg})`, rootVars), resolve(`var(${bg})`, rootVars));
     expect(ratio, ratio.toFixed(2)).toBeGreaterThanOrEqual(min);

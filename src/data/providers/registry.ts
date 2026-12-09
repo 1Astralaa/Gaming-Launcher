@@ -4,7 +4,9 @@ import itchData from '../mock/itch.json';
 import steamData from '../mock/steam.json';
 import xboxData from '../mock/xbox.json';
 import type { PurchaseTarget, StoreId } from '../types';
+import { steamBridge, type SteamBridge } from '@/platform/steam';
 import { MockStoreProvider, type MockProviderOptions } from './MockStoreProvider';
+import { SteamProvider } from './SteamProvider';
 import type { StoreProvider } from './StoreProvider';
 
 export type ProviderMap = Readonly<Record<StoreId, StoreProvider>>;
@@ -31,18 +33,21 @@ export const PURCHASE_TARGETS: Readonly<Record<StoreId, (productId: string) => P
   gog: (id) => ({ webUrl: `https://www.gog.com/game/${encodeURIComponent(id)}` }),
 };
 
-type SharedOptions = Omit<MockProviderOptions, 'purchaseTarget' | 'capabilities'>;
+type SharedOptions = Omit<MockProviderOptions, 'purchaseTarget' | 'capabilities'> & {
+  /** The desktop shell's Steam client; tests pass recorded responses. */
+  steam?: SteamBridge;
+};
 
 /**
- * Builds the provider for every store. Today all of them are mocks; swapping
- * one for a real adapter means returning a different StoreProvider here.
+ * Builds the provider for every store. Steam uses the Steam Web API once an
+ * account is linked and sample data until then; the others are sample data.
  */
-export function createProviders(options: SharedOptions = {}): ProviderMap {
+export function createProviders({ steam = steamBridge, ...options }: SharedOptions = {}): ProviderMap {
   const mock = (id: StoreId, data: unknown, extra: Partial<MockProviderOptions> = {}) =>
     new MockStoreProvider(id, data, { ...options, purchaseTarget: PURCHASE_TARGETS[id], ...extra });
 
   return {
-    steam: mock('steam', steamData),
+    steam: new SteamProvider(mock('steam', steamData), steam),
     epic: mock('epic', epicData),
     // itch.io has no achievement system.
     itch: mock('itch', itchData, { capabilities: { achievements: false } }),

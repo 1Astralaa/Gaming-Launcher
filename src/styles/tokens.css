@@ -95,6 +95,9 @@
   --color-on-art-subtle: #d6dae4;
   --color-art-chip: #0e1014;
 
+  /* Laid over cover images so on-art text passes AA even on a white image (checked in contrast.test.ts) */
+  --color-art-scrim: #000000a6;
+
   /* Cover for installed games that have no store artwork yet */
   --color-art-local: #3b4254;
   --color-hero-button: #fff;

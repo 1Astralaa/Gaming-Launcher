@@ -10,6 +10,8 @@ interface Entry {
   listeners: Set<() => void>;
   inFlight: boolean;
   started: boolean;
+  /** Last loader used, so the entry can be refreshed from outside a component. */
+  load?: () => Promise<unknown>;
 }
 
 /**
@@ -41,6 +43,7 @@ function start(key: string, load: () => Promise<unknown>) {
   if (entry.inFlight) return;
   entry.inFlight = true;
   entry.started = true;
+  entry.load = load;
   const previous = 'data' in entry.state ? entry.state.data : undefined;
   if (entry.state.status !== 'loading') {
     setState(entry, previous === undefined ? { status: 'loading' } : { status: 'loading', data: previous });
@@ -92,6 +95,18 @@ export function useResource<T>(
   }, [key]);
 
   return { ...state, reload };
+}
+
+/**
+ * Loads matching entries again (for example every library after linking an
+ * account). Entries nobody is showing are dropped and load when next used.
+ */
+export function refreshResources(matches: (key: string) => boolean) {
+  for (const [key, entry] of cache) {
+    if (!matches(key)) continue;
+    if (entry.listeners.size > 0 && entry.load) start(key, entry.load);
+    else cache.delete(key);
+  }
 }
 
 /** Empties the cache. For tests. */

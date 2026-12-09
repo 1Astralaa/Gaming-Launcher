@@ -18,7 +18,10 @@ export function GameArt({ art, height, children, align = 'top', className }: Gam
   const style: CSSProperties = {
     height,
     backgroundColor: art.placeholderColor,
-    backgroundImage: art.coverUrl ? `url(${JSON.stringify(art.coverUrl)})` : undefined,
+    // The scrim keeps text on the art readable whatever the image looks like.
+    backgroundImage: art.coverUrl
+      ? `linear-gradient(var(--color-art-scrim), var(--color-art-scrim)), url(${JSON.stringify(art.coverUrl)})`
+      : undefined,
   };
   return (
     <div className={`${styles.art} ${className ?? ''}`} style={style} data-align={align}>

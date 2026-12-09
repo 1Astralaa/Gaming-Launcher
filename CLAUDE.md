@@ -37,16 +37,18 @@ src/
     installed.ts    mergeInstalled: install state on store games, plus installed games no store reported
     owned.ts        OwnedGame: store copies of one game grouped by canonicalId; which copy Play uses; stats
     offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
-    providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
+    providers/      StoreProvider interface, MockStoreProvider, SteamProvider (Web API when linked, else sample),
+                    registry (createProviders, purchase links)
     mock/           One JSON fixture per store, validated by providers/mockSchema.ts
     index.ts        App-wide `providers` singleton
-    useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
+    useResource.ts  Keyed async cache shared across screens (loading / success / error, reload, refreshResources)
     hooks.ts        useOwnedGames (one entry per game), useLibrary (store copies, merged with install scan),
                     useInstalled, useAchievements, useCatalog, useOfferComparison, storeIsLive
     player.ts       Nexus-level mock data (player level) and greeting
     social.ts       Friends list (mock/friends.json) and presence labels
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
-                  games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated)
+                  games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
+                  steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements)
   state/          Zustand store (settings, profile, connections, playWith, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store (plus StoreGameScreen at /store/game/:gameId), Library,
                   Settings, Profile
@@ -57,6 +59,8 @@ public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), gen
 src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
   src/games/        Installed-game detection and launch: one module per store (steam, epic, gog, itch, xbox),
                     vdf.rs (Valve text format), windows.rs (registry and folder locations), mod.rs (commands)
+  src/steam/        Steam Web API client: api.rs (pure response parsing, recorded-response tests),
+                    mod.rs (key in OS credential store via keyring, reqwest calls, Tauri commands)
 docs/             Screenshot and app icon source
 ```
 
@@ -111,7 +115,7 @@ docs/             Screenshot and app icon source
 - Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
 - Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
 - "Buy" opens the store's web page (always works); the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
-- The opener capability allows only the five store domains and the Steam, Epic and Microsoft Store schemes.
+- The opener capability allows only the five store domains, Steam's API key page, and the Steam, Epic and Microsoft Store schemes.
 - The cart opens as an inline panel under the header (disclosure pattern), not a modal: no focus trap to manage and nothing hidden behind it.
 - Store tabs are pressed-state buttons (`ChipGroup`), not ARIA tabs: they filter one grid rather than switch panels.
 - The "All" grid shows each game once at its cheapest offer; per-store tabs show that store's own listing.
@@ -143,15 +147,19 @@ docs/             Screenshot and app icon source
 - Fixtures include games owned twice (Hollow Tide on Steam and Epic, Moss & Mortar on GOG and Steam) and sold on several stores, so the grouping is visible with mock data.
 - `?game=` in Library takes a canonical id; an older store-copy id (`steam:123`) still selects the game.
 - Planned purchase flow: the store's own checkout in a Nexus window; payment stays on the store's site.
+- Steam Web API key: entered in Settings, sent once to the shell, checked with Steam, stored in the OS credential store (`keyring`, service "Nexus"). The UI only gets `SteamStatus` (linked, SteamID, name), never the key. All Steam requests are made in Rust.
+- Linked Steam replaces the Steam sample library; Connect/Disconnect still only hide or show Steam. Unlink deletes the key. After link/unlink, `refreshResources` reloads library, achievements and account entries.
+- Steam achievement counts are fetched only for played games with stats, 8 at a time, and cached in the shell until play time changes.
+- Steam cover art loads from `cdn.cloudflare.steamstatic.com` (allowed in the CSP `img-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
 
 ## Limitations and rules
 
 - No real payment handling. "Buy" must open the store's own page or client.
-- All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
+- All store data except a linked Steam library is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
 - Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
-- Connecting an account is simulated: mock providers do not sign in anywhere.
+- Connecting an account is simulated: mock providers do not sign in anywhere. Linking Steam (Settings, Steam account) is the only real sign-in.
 - Install detection and launching run only in the desktop app on Windows; elsewhere Play explains this. Not yet tested on a real Windows PC; the Windows code is type-checked here and built and tested by the Windows CI job (runs on pull requests and main).
 - Older UWP Xbox/Microsoft Store games outside an XboxGames folder are not detected.
 - Player level and friends are fixed mock data.
 - Only Ember Atlas has a trailer, and it is a generated placeholder.
-- Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.
+- Steam adapter built against Valve's documented responses (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`, `ISteamUser/GetPlayerSummaries`, `ResolveVanityURL`) with recorded samples; not yet tried with a live key (owner tests on their PC). Needs a user-supplied key and public game details. Prices stay mocked: Steam has no price API for other apps.

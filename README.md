@@ -7,7 +7,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Store libraries, prices and accounts are mock data. On Windows, the desktop app finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Prices and most store data are mock data; Steam can use your real library once you link it with your own Steam Web API key. On Windows, the desktop app finds the games you have installed and starts them through their store. "Nexus" is a working name.
 
 ## Features
 
@@ -22,27 +22,40 @@ A desktop game launcher that shows your games from several stores in one library
 - Options to turn off hover animations and reduce motion (or follow the system setting)
 - Keyboard use throughout: a skip link, arrow keys in the side menu and button rows, visible focus, and focus moved to the page title after navigating
 - Text and controls meet WCAG AA contrast in every theme and accent, checked by an automated test
+- Link a Steam account (with your own Web API key) to see your real Steam library, play time, achievements and cover art
 - Settings, profile and connected accounts are saved between launches
 
-Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores.
+Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores (plus Steam's API key page).
 
 Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
 
 ## Supported stores
 
-None of the stores are connected to real accounts yet. Each one sits behind a common provider interface, and the first version ships with mock providers that read local JSON.
+Each store sits behind a common provider interface. Steam can use the real Steam Web API once you link an account; everything else, including all prices, comes from sample data in local JSON files.
 
 Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
 
-| Store      | Library | Achievements           | Prices | Purchase         | Installed games (Windows)                                         |
-| ---------- | ------- | ---------------------- | ------ | ---------------- | ----------------------------------------------------------------- |
-| Steam      | Mocked  | Mocked                 | Mocked | Opens store page | Found from Steam's library folders, started through Steam         |
-| Epic Games | Mocked  | Mocked                 | Mocked | Opens store page | Found from the launcher's manifests, started through the launcher |
-| itch.io    | Mocked  | Not offered by itch.io | Mocked | Opens store page | Found from the itch app's database, started through the itch app  |
-| Xbox       | Mocked  | Mocked                 | Mocked | Opens store page | Found in XboxGames folders, started through Windows               |
-| GOG        | Mocked  | Mocked                 | Mocked | Opens store page | Found in the registry, started through GOG Galaxy (or directly)   |
+| Store      | Library                            | Achievements                       | Prices | Purchase         | Installed games (Windows)                                         |
+| ---------- | ---------------------------------- | ---------------------------------- | ------ | ---------------- | ----------------------------------------------------------------- |
+| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Opens store page | Found from Steam's library folders, started through Steam         |
+| Epic Games | Mocked                             | Mocked                             | Mocked | Opens store page | Found from the launcher's manifests, started through the launcher |
+| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Opens store page | Found from the itch app's database, started through the itch app  |
+| Xbox       | Mocked                             | Mocked                             | Mocked | Opens store page | Found in XboxGames folders, started through Windows               |
+| GOG        | Mocked                             | Mocked                             | Mocked | Opens store page | Found in the registry, started through GOG Galaxy (or directly)   |
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
+
+### Linking Steam
+
+The Steam link has been written against Valve's documented API responses and tested with recorded examples. It has not yet been tried against a live account.
+
+1. Get a Web API key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (Valve's own page; any domain name works for the form).
+2. In your Steam privacy settings, set **Game details** to Public. Steam returns nothing for private libraries.
+3. In Nexus, open Settings, then Steam account. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
+
+The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app. Steam does not offer prices to other apps, so prices stay sample data.
+
+Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/doc/webapi_overview), [IPlayerService](https://partner.steamgames.com/doc/webapi/IPlayerService), [ISteamUserStats](https://partner.steamgames.com/doc/webapi/ISteamUserStats). Valve's [API terms](https://steamcommunity.com/dev/apiterms) limit use of a key to your own account and rate.
 
 ## Getting started
 
@@ -116,7 +129,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 
 ### Candidate real adapters
 
-- **Steam**: the [Steam Web API](https://partner.steamgames.com/doc/webapi_overview) offers owned games, play time and achievements for public profiles with a user-supplied API key.
+- **Steam**: built (see Linking Steam above).
 - **Others**: Epic Games and GOG have no official public library APIs, the itch.io API covers owned keys only, and Xbox data needs Microsoft partner access. These stay mocked.
 
 ## Roadmap
@@ -129,7 +142,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 6. Polish: loading, empty and error states, keyboard navigation, reduced motion, contrast checks, tests (done)
 7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
 8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
-9. A real Steam adapter using the Steam Web API, with real cover art
+9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
 10. Store checkout in a Nexus window (you still sign in and pay on the store's own site)
 
 ## License

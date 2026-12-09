@@ -7,7 +7,8 @@ export function AccountsSection() {
   return (
     <Card title="Connected accounts">
       <p className={styles.note}>
-        Store data is simulated in this build. Connecting does not sign in to a real account.
+        Store data is sample data unless an account is linked below (Steam only for now). Connect and
+        Disconnect choose which stores Nexus shows; they do not sign in anywhere.
       </p>
       <ul className={styles.list}>
         {STORE_IDS.map((id) => (
