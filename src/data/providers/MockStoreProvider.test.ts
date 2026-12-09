@@ -27,10 +27,11 @@ describe('mock fixtures', () => {
     }
   });
 
-  it('matches the prototype library: 8 games, 341 hours', async () => {
+  it('matches the prototype library: 8 games (2 owned twice), 341 hours plus 3 on the extra copy', async () => {
     const all = (await Promise.all(STORE_IDS.map((id) => providers[id].getLibrary()))).flat();
-    expect(all).toHaveLength(8);
-    expect(all.reduce((sum, g) => sum + g.playtimeMinutes, 0) / 60).toBe(341);
+    expect(all).toHaveLength(10);
+    expect(new Set(all.map((g) => g.canonicalId)).size).toBe(8);
+    expect(all.reduce((sum, g) => sum + g.playtimeMinutes, 0) / 60).toBe(344);
   });
 });
 

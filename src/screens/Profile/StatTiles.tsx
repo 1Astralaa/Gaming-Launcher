@@ -1,7 +1,7 @@
-import type { LibraryStats } from '@/data/library';
+import type { OwnedStats } from '@/data/owned';
 import styles from './StatTiles.module.css';
 
-export function StatTiles({ stats }: { stats: LibraryStats }) {
+export function StatTiles({ stats }: { stats: OwnedStats }) {
   const tiles = [
     { label: 'Games owned', value: stats.games },
     { label: 'Hours played', value: Math.floor(stats.playtimeMinutes / 60) },

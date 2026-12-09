@@ -1,3 +1,4 @@
+import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { getFriends, presenceLabel } from '@/data/social';
@@ -19,9 +20,14 @@ export function FriendsList() {
           ))}
         </>
       ) : friends.status === 'error' ? (
-        <p className={styles.muted} role="alert">
-          Friends could not be loaded.
-        </p>
+        <div className={styles.failed}>
+          <p className={styles.muted} role="alert">
+            Friends could not be loaded.
+          </p>
+          <Button size="sm" onClick={friends.reload}>
+            Try again
+          </Button>
+        </div>
       ) : (friends.data ?? []).length === 0 ? (
         <p className={styles.muted}>No friends yet.</p>
       ) : (

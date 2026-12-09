@@ -12,7 +12,9 @@ describe('cheapestPerGame', () => {
     const ember = offers.filter((o) => o.canonicalId === 'ember-atlas');
     expect(ember).toHaveLength(1);
     expect(ember[0]?.store).toBe('steam');
-    expect(offers).toHaveLength(11);
+    // 12 games on sale; several are sold on more than one store.
+    expect(offers).toHaveLength(12);
+    expect(offers.find((o) => o.canonicalId === 'glass-harbor')?.store).toBe('epic');
   });
 });
 

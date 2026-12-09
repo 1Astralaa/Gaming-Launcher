@@ -65,3 +65,37 @@ describe('app shell navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome back, Kestrel' })).toBeInTheDocument();
   });
 });
+
+describe('keyboard', () => {
+  it('leaves focus alone on first load', () => {
+    renderAt('/settings');
+    expect(document.body).toHaveFocus();
+  });
+
+  it('moves focus to the new page title after navigating', async () => {
+    const user = userEvent.setup();
+    renderAt('/settings');
+    await user.click(screen.getByRole('link', { name: 'Library' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toHaveFocus();
+  });
+
+  it('skips past the side menu to the page title', async () => {
+    const user = userEvent.setup();
+    renderAt('/settings');
+    await user.tab();
+    const skip = screen.getByRole('button', { name: 'Skip to content' });
+    expect(skip).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toHaveFocus();
+  });
+
+  it('moves between side menu items with the arrow keys', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    screen.getByRole('link', { name: 'Home' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('link', { name: 'Store' })).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveFocus();
+  });
+});

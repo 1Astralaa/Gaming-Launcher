@@ -2,7 +2,10 @@
   "currency": "GBP",
   "account": {
     "username": "Kestrel4021",
-    "membership": { "name": "Game Pass Essential (formerly Xbox Live Gold)", "active": true }
+    "membership": {
+      "name": "Game Pass Essential (formerly Xbox Live Gold)",
+      "active": true
+    }
   },
   "library": [
     {
@@ -46,7 +49,8 @@
       "genre": "Strategy",
       "color": "#3B4A7A",
       "pricePence": 3999,
-      "inSubscription": true
+      "inSubscription": true,
+      "description": "Lay track across a frozen continent and keep the towns along it supplied through the long winter."
     },
     {
       "productId": "9NX4RIDGEBACK",

@@ -48,7 +48,7 @@ describe('Home screen', () => {
     expect(
       within(shortcuts).getByRole('link', { name: /8 games across 5 connected accounts/ }),
     ).toBeInTheDocument();
-    expect(within(shortcuts).getByRole('link', { name: /161 achievements unlocked/ })).toBeInTheDocument();
+    expect(within(shortcuts).getByRole('link', { name: /165 achievements unlocked/ })).toBeInTheDocument();
   });
 
   it('opens the featured game in the Library', async () => {
@@ -62,13 +62,13 @@ describe('Home screen', () => {
     ).toBeInTheDocument();
   });
 
-  it('explains that launching is not connected yet', async () => {
+  it('explains that playing needs the desktop app when run in a browser', async () => {
     const user = userEvent.setup();
     renderApp('/');
     const card = await hero();
     await user.click(within(card).getByRole('button', { name: 'Play Hollow Tide' }));
     expect(within(card).getByRole('status')).toHaveTextContent(
-      'Launching through Steam is not connected yet.',
+      'Playing games works in the Nexus desktop app on Windows.',
     );
   });
 
@@ -79,5 +79,14 @@ describe('Home screen', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Search your library' }), 'racing{Enter}');
     expect(await screen.findByText('Showing games matching “racing”')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /Driftwake.*achievements/ })).toBeInTheDocument();
+  });
+
+  it('points to Settings when nothing is connected', async () => {
+    renderApp('/');
+    for (const id of ['steam', 'epic', 'itch', 'xbox', 'gog'] as const) {
+      useAppStore.getState().setConnection(id, 'disconnected');
+    }
+    expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('region', { name: 'Continue playing' })).not.toBeInTheDocument();
   });
 });

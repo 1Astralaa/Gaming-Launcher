@@ -10,6 +10,7 @@ export function applySettingsToDocument(settings: Settings, root: HTMLElement = 
   root.dataset.theme = settings.theme;
   root.dataset.accent = settings.accent;
   root.dataset.hover = settings.hoverAnimations ? 'on' : 'off';
+  root.dataset.motion = settings.motion;
 }
 
 /** Applies settings now and whenever they change. Returns an unsubscribe function. */

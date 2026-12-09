@@ -81,10 +81,10 @@
   --hover-brightness: brightness(1.15);
 
   /* Accent palette (selectable in Settings) */
-  --accent-violet: #7c5cff;
-  --accent-blue: #2f6feb;
-  --accent-teal: #0f8a7e;
-  --accent-orange: #c2541a;
+  --accent-violet: #7758f5;
+  --accent-blue: #2f6ee9;
+  --accent-teal: #0e8378;
+  --accent-orange: #c0531a;
   --accent-pink: #c23a7a;
   --color-accent: var(--accent-violet);
   --color-on-accent: #fff;
@@ -94,6 +94,12 @@
   --color-on-art-muted: #f0f0f5;
   --color-on-art-subtle: #d6dae4;
   --color-art-chip: #0e1014;
+
+  /* Laid over cover images so on-art text passes AA even on a white image (checked in contrast.test.ts) */
+  --color-art-scrim: #000000a6;
+
+  /* Cover for installed games that have no store artwork yet */
+  --color-art-local: #3b4254;
   --color-hero-button: #fff;
   --color-hero-button-text: #0e1014;
 

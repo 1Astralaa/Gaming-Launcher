@@ -13,7 +13,9 @@ export function ProfileHeader() {
     <section className={styles.header} aria-label="Player">
       <Avatar size="lg" />
       <div className={styles.text}>
-        <h1 className={styles.name}>{displayName}</h1>
+        <h1 className={styles.name} tabIndex={-1}>
+          {displayName}
+        </h1>
         {bio && <p className={styles.bio}>{bio}</p>}
         <p className={styles.status}>Online · Level {PLAYER_LEVEL}</p>
       </div>

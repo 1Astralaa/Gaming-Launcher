@@ -1,0 +1,32 @@
+.back,
+.libraryLink {
+  font-size: var(--text-md);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-height: 260px;
+  padding: var(--space-7);
+  border-radius: var(--radius-4xl);
+  color: var(--color-on-art);
+}
+
+.aboutTitle {
+  font-size: var(--text-5xl);
+}
+
+.description {
+  max-width: 52ch;
+  color: var(--color-on-art-muted);
+  font-size: var(--text-base);
+}

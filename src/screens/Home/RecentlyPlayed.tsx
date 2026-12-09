@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { GameArt } from '@/components/GameArt/GameArt';
 import { playtimeHours } from '@/data/format';
+import type { OwnedGame } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
 import styles from './RecentlyPlayed.module.css';
 
 interface RecentlyPlayedProps {
-  games: readonly Game[];
+  games: readonly OwnedGame[];
   activeIndex: number;
   /** Shows the game in the Continue playing card. */
   onPick: (index: number) => void;
@@ -30,7 +30,7 @@ export function RecentlyPlayed({ games, activeIndex, onPick }: RecentlyPlayedPro
               type="button"
               className={styles.card}
               aria-pressed={i === activeIndex}
-              aria-label={`${game.title}, ${playtimeHours(game.playtimeMinutes)} hours, ${STORE_META[game.store].name}. Show in Continue playing`}
+              aria-label={`${game.title}, ${playtimeHours(game.playtimeMinutes)} hours, ${STORE_META[game.primary.store].name}. Show in Continue playing`}
               onClick={() => {
                 onPick(i);
               }}
@@ -40,7 +40,7 @@ export function RecentlyPlayed({ games, activeIndex, onPick }: RecentlyPlayedPro
               </GameArt>
               <span className={styles.meta}>
                 <span>{playtimeHours(game.playtimeMinutes)} h</span>
-                <span>{STORE_META[game.store].shortName}</span>
+                <span>{STORE_META[game.primary.store].shortName}</span>
               </span>
             </button>
           </li>

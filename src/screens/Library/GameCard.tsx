@@ -2,18 +2,22 @@ import { GameArt } from '@/components/GameArt/GameArt';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Tag } from '@/components/Tag/Tag';
 import { playtimeHours } from '@/data/format';
+import { progressCopy, type OwnedGame } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
 import styles from './GameCard.module.css';
 
 interface GameCardProps {
-  game: Game;
+  game: OwnedGame;
   selected: boolean;
-  onSelect: (game: Game) => void;
+  onSelect: (game: OwnedGame) => void;
 }
 
+/** One card per game, with a tag for each store it is owned on. */
 export function GameCard({ game, selected, onSelect }: GameCardProps) {
-  const hasAchievements = game.achievementsTotal > 0;
+  const progress = progressCopy(game);
+  const hasAchievements = progress.achievementsTotal > 0;
+  const onlyOnDisk = game.copies.every((c) => c.source === 'local');
+  const installed = game.copies.some((c) => c.install === 'installed');
   return (
     <button
       type="button"
@@ -24,21 +28,31 @@ export function GameCard({ game, selected, onSelect }: GameCardProps) {
       }}
     >
       <GameArt art={game.art} height={100}>
-        <Tag variant="store">{STORE_META[game.store].shortName}</Tag>
+        <span className={styles.tags}>
+          {game.copies.map((c) => (
+            <Tag key={c.id} variant="store">
+              {STORE_META[c.store].shortName}
+            </Tag>
+          ))}
+          {installed && <Tag variant="store">Installed</Tag>}
+        </span>
       </GameArt>
       <span className={styles.body}>
         <span className={styles.title}>{game.title}</span>
         <span className={styles.meta}>
-          {playtimeHours(game.playtimeMinutes)} h ·{' '}
-          {hasAchievements
-            ? `${game.achievementsUnlocked}/${game.achievementsTotal} achievements`
-            : 'No achievements'}
+          {onlyOnDisk
+            ? 'Found on this PC'
+            : `${playtimeHours(game.playtimeMinutes)} h · ${
+                hasAchievements
+                  ? `${progress.achievementsUnlocked}/${progress.achievementsTotal} achievements`
+                  : 'No achievements'
+              }`}
         </span>
-        {game.viaSubscription && <Tag variant="subscription">Game Pass</Tag>}
+        {game.copies.some((c) => c.viaSubscription) && <Tag variant="subscription">Game Pass</Tag>}
         {hasAchievements && (
           <ProgressBar
-            value={game.achievementsUnlocked}
-            max={game.achievementsTotal}
+            value={progress.achievementsUnlocked}
+            max={progress.achievementsTotal}
             label={`${game.title} achievements`}
           />
         )}

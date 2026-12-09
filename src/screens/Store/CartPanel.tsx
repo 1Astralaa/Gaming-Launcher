@@ -1,12 +1,11 @@
 import { Button } from '@/components/Button/Button';
 import { cartTotals } from '@/data/offers';
 import { formatMoney } from '@/data/format';
-import { providers } from '@/data';
 import { STORE_META } from '@/data/stores';
 import type { Offer } from '@/data/types';
-import { openExternal } from '@/platform/openExternal';
 import { useAppStore } from '@/state/appStore';
 import styles from './CartPanel.module.css';
+import { buyOnStore } from './purchase';
 
 interface CartPanelProps {
   id: string;
@@ -60,7 +59,7 @@ export function CartPanel({ id, items }: CartPanelProps) {
                     size="sm"
                     variant="accent"
                     onClick={() => {
-                      void openExternal(providers[offer.store].getPurchaseTarget(offer.productId).webUrl);
+                      void buyOnStore(offer);
                     }}
                   >
                     Buy on {store}

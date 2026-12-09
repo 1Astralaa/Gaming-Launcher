@@ -1,4 +1,5 @@
 import { Card } from '@/components/Card/Card';
+import { moveFocusWithArrows } from '@/components/keyboard/arrowFocus';
 import { useAppStore } from '@/state/appStore';
 import { ACCENTS, THEMES, type Accent, type Theme } from '@/state/settings';
 import styles from './ThemeSection.module.css';
@@ -20,7 +21,8 @@ export function ThemeSection() {
 
   return (
     <Card title="Theme">
-      <div role="group" aria-label="Theme" className={styles.modes}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys bubble up from the buttons inside */}
+      <div role="group" aria-label="Theme" className={styles.modes} onKeyDown={moveFocusWithArrows}>
         {THEMES.map((t) => (
           <button
             key={t}
@@ -40,7 +42,13 @@ export function ThemeSection() {
       <span className={styles.label} id="accent-label">
         Accent colour
       </span>
-      <div role="group" aria-labelledby="accent-label" className={styles.accents}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys bubble up from the buttons inside */}
+      <div
+        role="group"
+        aria-labelledby="accent-label"
+        className={styles.accents}
+        onKeyDown={moveFocusWithArrows}
+      >
         {ACCENTS.map((a) => (
           <button
             key={a}

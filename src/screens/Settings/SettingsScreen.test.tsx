@@ -170,4 +170,16 @@ describe('Settings: theme, sound and interface', () => {
     await user.click(toggle);
     expect(useAppStore.getState().settings.hoverAnimations).toBe(false);
   });
+
+  it('reduces motion app-wide', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const group = within(section('Interface')).getByRole('group', { name: 'Motion' });
+    expect(within(group).getByRole('button', { name: 'Follow system' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(within(group).getByRole('button', { name: 'Reduce' }));
+    expect(useAppStore.getState().settings.motion).toBe('reduce');
+  });
 });

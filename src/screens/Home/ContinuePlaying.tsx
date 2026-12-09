@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { PlayButton } from '@/components/PlayButton/PlayButton';
 import { formatLastPlayed, playtimeHours } from '@/data/format';
+import { progressCopy, type OwnedGame } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
 import styles from './ContinuePlaying.module.css';
 
 interface ContinuePlayingProps {
-  games: readonly Game[];
+  games: readonly OwnedGame[];
   index: number;
   onIndexChange: (index: number) => void;
 }
@@ -19,9 +19,10 @@ export function ContinuePlaying({ games, index, onIndexChange }: ContinuePlaying
   const [announce, setAnnounce] = useState(false);
   if (!game) return null;
 
+  const progress = progressCopy(game);
   const achievements =
-    game.achievementsTotal > 0
-      ? ` · ${game.achievementsUnlocked}/${game.achievementsTotal} achievements`
+    progress.achievementsTotal > 0
+      ? ` · ${progress.achievementsUnlocked}/${progress.achievementsTotal} achievements`
       : '';
 
   return (
@@ -32,7 +33,7 @@ export function ContinuePlaying({ games, index, onIndexChange }: ContinuePlaying
       aria-label="Continue playing"
     >
       <div aria-live={announce ? 'polite' : 'off'} className={styles.content}>
-        <span className={styles.badge}>Continue playing · {STORE_META[game.store].name}</span>
+        <span className={styles.badge}>Continue playing · {STORE_META[game.primary.store].name}</span>
         <h2 className={styles.title}>{game.title}</h2>
         <p className={styles.meta}>
           {playtimeHours(game.playtimeMinutes)} hours played{achievements} · Last played{' '}
@@ -40,7 +41,7 @@ export function ContinuePlaying({ games, index, onIndexChange }: ContinuePlaying
         </p>
       </div>
       <div className={styles.actions}>
-        <PlayButton game={game} variant="onArt" />
+        <PlayButton game={game.primary} variant="onArt" />
         <Link to={`/library?game=${encodeURIComponent(game.id)}`} className={styles.secondary}>
           View in Library
         </Link>

@@ -15,8 +15,9 @@ describe('Profile screen', () => {
     expect(screen.getByText('Online · Level 24')).toBeInTheDocument();
     await screen.findByText('Games owned');
     expect(tile('Games owned')).toBe('8');
-    expect(tile('Hours played')).toBe('341');
-    expect(tile('Achievements')).toBe('161');
+    // 8 games, two of them owned on two stores; hours and achievements count every copy.
+    expect(tile('Hours played')).toBe('344');
+    expect(tile('Achievements')).toBe('165');
     expect(tile('Perfect games')).toBe('1');
   });
 

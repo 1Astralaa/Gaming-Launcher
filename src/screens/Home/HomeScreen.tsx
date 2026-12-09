@@ -4,8 +4,9 @@ import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
 import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
-import { useLibrary } from '@/data/hooks';
-import { libraryStats, sortGames } from '@/data/library';
+import { useOwnedGames } from '@/data/hooks';
+import { sortGames } from '@/data/library';
+import { ownedStats } from '@/data/owned';
 import { greetingFor, PLAYER_LEVEL } from '@/data/player';
 import { useAppStore } from '@/state/appStore';
 import { ContinuePlaying } from './ContinuePlaying';
@@ -17,15 +18,15 @@ const RECENT_COUNT = 4;
 
 export function HomeScreen() {
   const displayName = useAppStore((s) => s.profile.displayName);
-  const library = useLibrary();
+  const library = useOwnedGames();
   const [heroIndex, setHeroIndex] = useState(0);
 
-  const games = library.data?.items ?? [];
+  const games = library.games;
   const recent = sortGames(
     games.filter((g) => g.lastPlayedAt !== null),
     'recent',
   ).slice(0, RECENT_COUNT);
-  const stats = libraryStats(games);
+  const stats = ownedStats(games);
   const loading = library.status === 'loading' && !library.data;
 
   return (

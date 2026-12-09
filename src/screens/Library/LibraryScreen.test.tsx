@@ -14,7 +14,7 @@ function cardTitles() {
   return screen
     .getAllByRole('button', { pressed: undefined })
     .filter((b) => b.closest('[class*="grid"]') && b.hasAttribute('aria-pressed'))
-    .map((b) => within(b).getAllByText(/./)[1]?.textContent);
+    .map((b) => b.querySelector('.title')?.textContent);
 }
 
 async function ready() {
@@ -26,7 +26,7 @@ describe('Library screen', () => {
     renderApp('/library');
     expect(screen.getAllByText('Loading your games').length).toBeGreaterThan(0);
     await ready();
-    expect(screen.getByText('8 games · 341 hours played')).toBeInTheDocument();
+    expect(screen.getByText('8 games · 344 hours played')).toBeInTheDocument();
     expect(cardTitles().slice(0, 3)).toEqual(['Hollow Tide', 'Starfall Couriers', 'Moss & Mortar']);
   });
 
@@ -36,8 +36,9 @@ describe('Library screen', () => {
     await ready();
 
     await user.click(within(screen.getByRole('group', { name: 'Filter by store' })).getByText('Steam'));
-    expect(cardTitles()).toEqual(['Hollow Tide', 'Lantern Keep']);
-    expect(screen.getByText('2 games · 108 hours played')).toBeInTheDocument();
+    // Moss & Mortar is owned on GOG and Steam, so it shows under Steam too.
+    expect(cardTitles()).toEqual(['Hollow Tide', 'Moss & Mortar', 'Lantern Keep']);
+    expect(screen.getByText('3 games · 231 hours played')).toBeInTheDocument();
 
     await user.click(within(screen.getByRole('group', { name: 'Filter by store' })).getByText('All'));
     await user.click(within(screen.getByRole('group', { name: 'Sort by' })).getByText('Play time'));
@@ -95,7 +96,11 @@ describe('Library screen', () => {
     renderApp('/library');
     useAppStore.getState().setConnection('steam', 'disconnected');
     await ready();
-    expect(screen.queryByRole('button', { name: /Hollow Tide.*achievements/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Lantern Keep.*achievements/ })).not.toBeInTheDocument();
+    // Also owned on Epic, so it stays, now with only the Epic copy.
+    const hollowTide = screen.getByRole('button', { name: /Hollow Tide.*achievements/ });
+    expect(hollowTide).toHaveTextContent('Epic');
+    expect(hollowTide).not.toHaveTextContent('Steam');
     const filters = within(screen.getByRole('group', { name: 'Filter by store' }));
     expect(filters.queryByText('Steam')).not.toBeInTheDocument();
   });
@@ -123,5 +128,39 @@ describe('Library screen', () => {
       useAppStore.getState().setConnection(id, 'disconnected');
     }
     expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
+  });
+
+  it('shows one card for a game owned on two stores and lets you pick the copy Play uses', async () => {
+    const user = userEvent.setup();
+    renderApp('/library');
+    await ready();
+    expect(screen.getAllByRole('button', { name: /Hollow Tide.*achievements/ })).toHaveLength(1);
+
+    const panel = screen.getByRole('complementary', { name: 'Hollow Tide details' });
+    const copies = within(panel).getByRole('region', { name: 'Your copies' });
+    expect(within(copies).getByText(/own this game on 2 stores/)).toBeInTheDocument();
+    expect(within(copies).getByText('86 h · 41/60 achievements')).toBeInTheDocument();
+    expect(within(copies).getByText('3 h · 4/60 achievements')).toBeInTheDocument();
+    expect(within(panel).getByText('89 h')).toBeInTheDocument();
+
+    const playWith = within(copies).getByRole('group', { name: 'Play with' });
+    expect(within(playWith).getByRole('button', { name: 'Steam' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(playWith).getByRole('button', { name: 'Epic Games' }));
+    expect(useAppStore.getState().playWith).toEqual({ 'hollow-tide': 'epic' });
+    expect(within(playWith).getByRole('button', { name: 'Epic Games' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(panel).getByText('4 / 60')).toBeInTheDocument();
+  });
+
+  it('links to the game on every store', async () => {
+    renderApp('/library?game=hollow-tide');
+    const panel = await screen.findByRole('complementary', { name: 'Hollow Tide details' });
+    expect(within(panel).getByRole('link', { name: 'Prices on every store' })).toHaveAttribute(
+      'href',
+      '/store/game/hollow-tide',
+    );
+    expect(within(panel).queryByRole('region', { name: 'Your copies' })).toBeInTheDocument();
   });
 });

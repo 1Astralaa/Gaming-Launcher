@@ -5,8 +5,8 @@ import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
 import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
-import { useCatalog } from '@/data/hooks';
-import { filterByStore, type StoreFilter } from '@/data/library';
+import { useCatalog, useOwnedGames } from '@/data/hooks';
+import { emptyBecauseOfFailures, filterByStore, type StoreFilter } from '@/data/library';
 import { cartTotals, cheapestPerGame } from '@/data/offers';
 import { formatMoney } from '@/data/format';
 import { STORE_META } from '@/data/stores';
@@ -32,6 +32,9 @@ export function StoreScreen() {
   const [cartOpen, setCartOpen] = useState(false);
 
   const offers = catalog.data?.items ?? [];
+  const ownedIds = new Set(useOwnedGames().games.map((g) => g.id));
+  const storeCounts = new Map<string, number>();
+  for (const o of offers) storeCounts.set(o.canonicalId, (storeCounts.get(o.canonicalId) ?? 0) + 1);
   const featured = offers.find((o) => o.featured);
   const visible = filter === 'all' ? cheapestPerGame(offers) : filterByStore(offers, filter);
   const cartItems = cart.flatMap((id) => offers.filter((o) => o.id === id));
@@ -39,6 +42,8 @@ export function StoreScreen() {
     .map((m) => formatMoney(m, { zero: 'amount' }))
     .join(' + ');
   const loading = catalog.status === 'loading' && !catalog.data;
+  // When the stores in view failed to load, the error above already explains the empty grid.
+  const emptyFromFailure = emptyBecauseOfFailures(catalog.data, filter, STORE_IDS);
 
   return (
     <>
@@ -91,11 +96,17 @@ export function StoreScreen() {
             ))}
           </div>
         ) : visible.length === 0 ? (
-          catalog.status === 'success' && <Notice>Nothing listed on this store right now.</Notice>
+          catalog.status === 'success' &&
+          !emptyFromFailure && <Notice>Nothing listed on this store right now.</Notice>
         ) : (
           <div className={styles.grid}>
             {visible.map((offer) => (
-              <OfferCard key={offer.id} offer={offer} />
+              <OfferCard
+                key={offer.id}
+                offer={offer}
+                storeCount={storeCounts.get(offer.canonicalId)}
+                owned={ownedIds.has(offer.canonicalId)}
+              />
             ))}
           </div>
         )}

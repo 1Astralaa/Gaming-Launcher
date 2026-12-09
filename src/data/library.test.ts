@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { compareOffers, filterByStore, libraryStats, loadCatalog, loadLibrary, sortGames } from './library';
+import {
+  compareOffers,
+  emptyBecauseOfFailures,
+  filterByStore,
+  loadCatalog,
+  loadLibrary,
+  sortGames,
+} from './library';
 import { createProviders, type ProviderMap } from './providers/registry';
 import { ProviderError } from './providers/StoreProvider';
 import { STORE_IDS } from './types';
@@ -18,12 +25,19 @@ describe('loadLibrary', () => {
   it('combines games from the requested stores only', async () => {
     const { items, failures } = await loadLibrary(providers, ['steam', 'gog']);
     expect(failures).toEqual([]);
-    expect(items.map((g) => g.title).sort()).toEqual(['Hollow Tide', 'Lantern Keep', 'Moss & Mortar']);
+    // Moss & Mortar is owned on both Steam and GOG: each store copy is its own item.
+    expect(items.map((g) => g.id).sort()).toEqual([
+      'gog:moss_and_mortar',
+      'steam:1834120',
+      'steam:1987650',
+      'steam:2310540',
+    ]);
   });
 
   it('keeps other stores when one fails', async () => {
     const { items, failures } = await loadLibrary(withFailingStore('epic'), STORE_IDS);
-    expect(items).toHaveLength(6);
+    // 10 store copies, 3 of them on Epic.
+    expect(items).toHaveLength(7);
     expect(failures).toHaveLength(1);
     expect(failures[0]?.store).toBe('epic');
   });
@@ -42,13 +56,13 @@ describe('sortGames', () => {
       'Moss & Mortar',
       'Pixel Pilgrim',
     ]);
-    expect(sorted.at(-1)).toBe('Unplayed');
+    expect(sorted.slice(-2).sort()).toEqual(['Moss & Mortar', 'Unplayed']);
   });
 
   it('sorts by play time and alphabetically', async () => {
     const { items } = await loadLibrary(providers, STORE_IDS);
     expect(sortGames(items, 'playtime')[0]?.title).toBe('Moss & Mortar');
-    expect(sortGames(items, 'alpha').map((g) => g.title)).toEqual([
+    expect([...new Set(sortGames(items, 'alpha').map((g) => g.title))]).toEqual([
       'Driftwake',
       'Hollow Tide',
       'Iron Verge',
@@ -71,7 +85,7 @@ describe('sortGames', () => {
 describe('filterByStore', () => {
   it('returns everything for "all" and matching items otherwise', async () => {
     const { items } = await loadLibrary(providers, STORE_IDS);
-    expect(filterByStore(items, 'all')).toHaveLength(8);
+    expect(filterByStore(items, 'all')).toHaveLength(10);
     expect(filterByStore(items, 'itch').map((g) => g.title)).toEqual(['Pixel Pilgrim', 'Quiet Orbit']);
   });
 });
@@ -99,18 +113,18 @@ describe('loadCatalog', () => {
   });
 });
 
-describe('libraryStats', () => {
-  it('totals games, play time, achievements and perfect games', async () => {
-    const { items } = await loadLibrary(providers, STORE_IDS);
-    expect(libraryStats(items)).toEqual({
-      games: 8,
-      playtimeMinutes: 341 * 60,
-      achievementsUnlocked: 161,
-      perfectGames: 1,
-    });
+describe('emptyBecauseOfFailures', () => {
+  const failures = [{ store: 'epic' as const, error: new Error('down') }];
+
+  it('blames a failed store only when it is the one being shown', () => {
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'epic', STORE_IDS)).toBe(true);
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'gog', STORE_IDS)).toBe(false);
   });
 
-  it('does not count games without achievements as perfect', () => {
-    expect(libraryStats([]).perfectGames).toBe(0);
+  it('blames failures under "All" only when every requested store failed', () => {
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'all', STORE_IDS)).toBe(false);
+    expect(emptyBecauseOfFailures({ items: [], failures }, 'all', ['epic'])).toBe(true);
+    expect(emptyBecauseOfFailures({ items: [], failures: [] }, 'all', [])).toBe(false);
+    expect(emptyBecauseOfFailures(undefined, 'epic', STORE_IDS)).toBe(false);
   });
 });

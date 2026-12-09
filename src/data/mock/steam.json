@@ -77,6 +77,17 @@
           "unlockedDaysAgo": 90
         }
       ]
+    },
+    {
+      "productId": "1834120",
+      "canonicalId": "moss-and-mortar",
+      "title": "Moss & Mortar",
+      "genre": "City builder",
+      "color": "#3E6B3A",
+      "playtimeMinutes": 0,
+      "lastPlayedDaysAgo": null,
+      "achievementsUnlocked": 0,
+      "achievementsTotal": 52
     }
   ],
   "catalog": [
@@ -112,6 +123,42 @@
       "genre": "Racing",
       "color": "#1F5C70",
       "pricePence": 2499
+    },
+    {
+      "productId": "2390110",
+      "canonicalId": "glass-harbor",
+      "title": "Glass Harbor",
+      "genre": "Mystery",
+      "color": "#5C3A6B",
+      "pricePence": 2299,
+      "description": "A lighthouse keeper's notebooks, a drowned town and one week to find out who rang the harbour bell."
+    },
+    {
+      "productId": "2410870",
+      "canonicalId": "northline",
+      "title": "Northline",
+      "genre": "Strategy",
+      "color": "#3B4A7A",
+      "pricePence": 3999,
+      "description": "Lay track across a frozen continent and keep the towns along it supplied through the long winter."
+    },
+    {
+      "productId": "2534410",
+      "canonicalId": "paper-comets",
+      "title": "Paper Comets",
+      "genre": "Arcade",
+      "color": "#7A2F45",
+      "pricePence": 599,
+      "description": "Fold, throw and steer paper comets through a city of rooftops. One button, endless score chasing."
+    },
+    {
+      "productId": "2310540",
+      "canonicalId": "hollow-tide",
+      "title": "Hollow Tide",
+      "genre": "Action RPG",
+      "color": "#2B4C7E",
+      "pricePence": 2499,
+      "description": "Dive through a drowned city that floods and drains with the tide, and find out what pulled it under."
     }
   ]
 }

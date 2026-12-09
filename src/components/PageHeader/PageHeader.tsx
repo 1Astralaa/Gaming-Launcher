@@ -15,7 +15,9 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: PageHeaderProp
     <header className={styles.header}>
       <div>
         {eyebrow !== undefined && <p className={styles.eyebrow}>{eyebrow}</p>}
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title} tabIndex={-1}>
+          {title}
+        </h1>
         {subtitle !== undefined && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
       {actions}

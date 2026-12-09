@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { GameArt } from '@/components/GameArt/GameArt';
 import { Tag } from '@/components/Tag/Tag';
 import { offerTag } from '@/data/offers';
@@ -7,7 +8,15 @@ import { CartToggle } from './CartToggle';
 import styles from './OfferCard.module.css';
 import { Price } from './Price';
 
-export function OfferCard({ offer }: { offer: Offer }) {
+interface OfferCardProps {
+  offer: Offer;
+  /** How many stores sell this game. */
+  storeCount?: number;
+  /** The user already owns a copy on some store. */
+  owned?: boolean;
+}
+
+export function OfferCard({ offer, storeCount = 1, owned = false }: OfferCardProps) {
   const tag = offerTag(offer);
   return (
     <article className={styles.card} aria-label={`${offer.title} on ${STORE_META[offer.store].name}`}>
@@ -16,8 +25,16 @@ export function OfferCard({ offer }: { offer: Offer }) {
         {tag && <Tag variant={offer.inSubscription ? 'subscription' : 'sale'}>{tag}</Tag>}
       </GameArt>
       <div className={styles.body}>
-        <h3 className={styles.title}>{offer.title}</h3>
-        <span className={styles.genre}>{offer.genre}</span>
+        <h3 className={styles.title}>
+          <Link to={`/store/game/${encodeURIComponent(offer.canonicalId)}`} className={styles.titleLink}>
+            {offer.title}
+          </Link>
+        </h3>
+        <span className={styles.genre}>
+          {[offer.genre, storeCount > 1 ? `${String(storeCount)} stores` : '', owned ? 'Owned' : '']
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
         <div className={styles.footer}>
           <Price offer={offer} />
           <CartToggle offer={offer} />
