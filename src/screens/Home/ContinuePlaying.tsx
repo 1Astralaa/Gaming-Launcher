@@ -3,11 +3,11 @@ import { Link } from 'react-router';
 import { PlayButton } from '@/components/PlayButton/PlayButton';
 import { formatLastPlayed, playtimeHours } from '@/data/format';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
+import type { LibraryGame } from '@/data/types';
 import styles from './ContinuePlaying.module.css';
 
 interface ContinuePlayingProps {
-  games: readonly Game[];
+  games: readonly LibraryGame[];
   index: number;
   onIndexChange: (index: number) => void;
 }

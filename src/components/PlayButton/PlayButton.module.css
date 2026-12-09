@@ -5,6 +5,8 @@
 
 .wrap[data-wide='true'] {
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .play {
@@ -47,4 +49,11 @@
   border-radius: var(--radius-sm);
   background: var(--color-art-chip);
   color: var(--color-on-art);
+}
+
+/* In a panel there is room below, so the message takes its own line instead of covering what follows. */
+.wrap[data-wide='true'] .message {
+  position: static;
+  width: auto;
+  max-width: none;
 }

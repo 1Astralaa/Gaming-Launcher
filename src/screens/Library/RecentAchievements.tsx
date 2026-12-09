@@ -4,18 +4,26 @@ import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { storeHasAchievements, useAchievements } from '@/data/hooks';
 import { formatLastPlayed } from '@/data/format';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
+import type { LibraryGame } from '@/data/types';
 import styles from './RecentAchievements.module.css';
 
 const SHOWN = 3;
 
-export function RecentAchievements({ game }: { game: Game }) {
+export function RecentAchievements({ game }: { game: LibraryGame }) {
+  const local = game.source === 'local';
   const supported = storeHasAchievements(game);
-  const result = useAchievements(supported ? game : undefined);
+  const result = useAchievements(supported && !local ? game : undefined);
   const unlocked = (result.data ?? []).filter((a) => a.unlockedAt !== null).slice(0, SHOWN);
 
   let body;
-  if (!supported) {
+  if (local) {
+    body = (
+      <p className={styles.empty}>
+        Nexus found this game on your PC. Play time and achievements show up once your{' '}
+        {STORE_META[game.store].name} account is linked.
+      </p>
+    );
+  } else if (!supported) {
     body = <p className={styles.empty}>{STORE_META[game.store].name} games do not have achievements.</p>;
   } else if (result.status === 'error') {
     body = (

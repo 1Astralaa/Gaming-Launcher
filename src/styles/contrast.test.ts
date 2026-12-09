@@ -130,6 +130,8 @@ const THEME_PAIRS: [string, string, number][] = [
 /** Pairs that sit on fixed colours, the same in every theme. */
 const FIXED_PAIRS: [string, string, number][] = [
   ['--color-on-art', '--color-art-chip', AA_TEXT],
+  ['--color-on-art', '--color-art-local', AA_TEXT],
+  ['--color-on-art-subtle', '--color-art-local', AA_TEXT],
   ['--color-hero-button-text', '--color-hero-button', AA_TEXT],
   ['--color-on-gamepass', '--color-gamepass', AA_TEXT],
   ['--color-on-sale', '--color-sale', AA_TEXT],

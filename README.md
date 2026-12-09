@@ -7,12 +7,13 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Every screen works, using mock store data. Launching games and signing in to real store accounts are not connected yet. "Nexus" is a working name.
+> Early development. Store libraries, prices and accounts are mock data. On Windows, the desktop app finds the games you have installed and starts them through their store. "Nexus" is a working name.
 
 ## Features
 
 - Home screen with a "continue playing" hero and recently played games
 - One library across Steam, Epic Games, itch.io, Xbox and GOG, with filters, sorting and achievement progress
+- Finds games installed on your PC (Windows) and starts them through their store; games not on the PC get an Install button that opens the store's app
 - Store browser with price comparison across stores and a cart
 - Profile page with stats, an achievement showcase and a friends list (friends are mock data)
 - Dark, Midnight and Light themes with five accent colours
@@ -28,13 +29,17 @@ Purchases are never processed in the app. "Buy" opens the store's own page, and 
 
 None of the stores are connected to real accounts yet. Each one sits behind a common provider interface, and the first version ships with mock providers that read local JSON.
 
-| Store      | Library | Achievements           | Prices | Purchase         | Status                                          |
-| ---------- | ------- | ---------------------- | ------ | ---------------- | ----------------------------------------------- |
-| Steam      | Mocked  | Mocked                 | Mocked | Opens store page | Steam Web API is a candidate for a real adapter |
-| Epic Games | Mocked  | Mocked                 | Mocked | Opens store page | No public library API                           |
-| itch.io    | Mocked  | Not offered by itch.io | Mocked | Opens store page | Has a limited API for owned keys                |
-| Xbox       | Mocked  | Mocked                 | Mocked | Opens store page | Game Pass tags are mocked                       |
-| GOG        | Mocked  | Mocked                 | Mocked | Opens store page | No official public library API                  |
+Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
+
+| Store      | Library | Achievements           | Prices | Purchase         | Installed games (Windows)                                         |
+| ---------- | ------- | ---------------------- | ------ | ---------------- | ----------------------------------------------------------------- |
+| Steam      | Mocked  | Mocked                 | Mocked | Opens store page | Found from Steam's library folders, started through Steam         |
+| Epic Games | Mocked  | Mocked                 | Mocked | Opens store page | Found from the launcher's manifests, started through the launcher |
+| itch.io    | Mocked  | Not offered by itch.io | Mocked | Opens store page | Found from the itch app's database, started through the itch app  |
+| Xbox       | Mocked  | Mocked                 | Mocked | Opens store page | Found in XboxGames folders, started through Windows               |
+| GOG        | Mocked  | Mocked                 | Mocked | Opens store page | Found in the registry, started through GOG Galaxy (or directly)   |
+
+Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
 ## Getting started
 
@@ -60,6 +65,7 @@ npm run dev        # UI only, in a browser at http://localhost:1420
 
 ```bash
 npm run check      # type check, lint, format check and tests
+cd src-tauri && cargo test   # installed-game detection
 ```
 
 ### Build
@@ -75,11 +81,12 @@ src/
   app/          router, app shell, menu entries
   components/   shared components (sidebar, page header, icons)
   data/         shared types, store providers, mock store data
+  platform/     links out, avatar images, installed games bridge
   screens/      one folder per screen
   state/        app state: settings, profile, connected accounts, cart
   styles/       design tokens, global styles, contrast test
   test/         test setup and helpers
-src-tauri/      native shell (Rust): window, permissions, icons
+src-tauri/      native shell (Rust): window, permissions, installed-game detection (src/games), icons
 docs/           screenshot and icon source
 ```
 
@@ -117,12 +124,10 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 4. Store screen: price comparison, cart, trailers (done)
 5. Settings and Profile screens (done)
 6. Polish: loading, empty and error states, keyboard navigation, reduced motion, contrast checks, tests (done)
-
-Next:
-
-- A real Steam adapter using the Steam Web API
-- Launching installed games through each store's client
-- Real cover art in place of the colour blocks
+7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
+8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store
+9. A real Steam adapter using the Steam Web API, with real cover art
+10. Store checkout in a Nexus window (you still sign in and pay on the store's own site)
 
 ## License
 

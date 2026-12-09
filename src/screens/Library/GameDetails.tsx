@@ -2,21 +2,30 @@ import { GameArt } from '@/components/GameArt/GameArt';
 import { PlayButton } from '@/components/PlayButton/PlayButton';
 import { formatLastPlayed, playtimeHours } from '@/data/format';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
+import type { LibraryGame } from '@/data/types';
 import styles from './GameDetails.module.css';
 import { GameOptions } from './GameOptions';
 import { RecentAchievements } from './RecentAchievements';
 
-export function GameDetails({ game }: { game: Game }) {
-  const stats = [
-    { label: 'Play time', value: `${playtimeHours(game.playtimeMinutes)} h` },
-    { label: 'Last played', value: formatLastPlayed(game.lastPlayedAt) },
-    {
-      label: 'Achievements',
-      value: game.achievementsTotal > 0 ? `${game.achievementsUnlocked} / ${game.achievementsTotal}` : 'None',
-    },
-    { label: 'From', value: STORE_META[game.store].name },
-  ];
+export function GameDetails({ game }: { game: LibraryGame }) {
+  const local = game.source === 'local';
+  const stats = local
+    ? [
+        { label: 'Play time', value: 'Not tracked' },
+        { label: 'Last played', value: 'Not tracked' },
+        { label: 'Achievements', value: 'Not linked' },
+        { label: 'From', value: STORE_META[game.store].name },
+      ]
+    : [
+        { label: 'Play time', value: `${playtimeHours(game.playtimeMinutes)} h` },
+        { label: 'Last played', value: formatLastPlayed(game.lastPlayedAt) },
+        {
+          label: 'Achievements',
+          value:
+            game.achievementsTotal > 0 ? `${game.achievementsUnlocked} / ${game.achievementsTotal}` : 'None',
+        },
+        { label: 'From', value: STORE_META[game.store].name },
+      ];
 
   return (
     <aside className={styles.panel} aria-label={`${game.title} details`}>
@@ -26,7 +35,7 @@ export function GameDetails({ game }: { game: Game }) {
       <div className={styles.body}>
         <div className={styles.actions}>
           <PlayButton game={game} variant="accent" wide />
-          <GameOptions game={game} />
+          {!local && <GameOptions game={game} />}
         </div>
         <dl className={styles.stats}>
           {stats.map((s) => (

@@ -3,13 +3,13 @@ import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Tag } from '@/components/Tag/Tag';
 import { playtimeHours } from '@/data/format';
 import { STORE_META } from '@/data/stores';
-import type { Game } from '@/data/types';
+import type { LibraryGame } from '@/data/types';
 import styles from './GameCard.module.css';
 
 interface GameCardProps {
-  game: Game;
+  game: LibraryGame;
   selected: boolean;
-  onSelect: (game: Game) => void;
+  onSelect: (game: LibraryGame) => void;
 }
 
 export function GameCard({ game, selected, onSelect }: GameCardProps) {
@@ -24,15 +24,21 @@ export function GameCard({ game, selected, onSelect }: GameCardProps) {
       }}
     >
       <GameArt art={game.art} height={100}>
-        <Tag variant="store">{STORE_META[game.store].shortName}</Tag>
+        <span className={styles.tags}>
+          <Tag variant="store">{STORE_META[game.store].shortName}</Tag>
+          {game.install === 'installed' && <Tag variant="store">Installed</Tag>}
+        </span>
       </GameArt>
       <span className={styles.body}>
         <span className={styles.title}>{game.title}</span>
         <span className={styles.meta}>
-          {playtimeHours(game.playtimeMinutes)} h ·{' '}
-          {hasAchievements
-            ? `${game.achievementsUnlocked}/${game.achievementsTotal} achievements`
-            : 'No achievements'}
+          {game.source === 'local'
+            ? 'Found on this PC'
+            : `${playtimeHours(game.playtimeMinutes)} h · ${
+                hasAchievements
+                  ? `${game.achievementsUnlocked}/${game.achievementsTotal} achievements`
+                  : 'No achievements'
+              }`}
         </span>
         {game.viaSubscription && <Tag variant="subscription">Game Pass</Tag>}
         {hasAchievements && (

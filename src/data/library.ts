@@ -75,7 +75,7 @@ export function filterByStore<T extends { store: StoreId }>(items: readonly T[],
 }
 
 /** Never-played games sort last under "recent". */
-export function sortGames(games: readonly Game[], sort: LibrarySort): Game[] {
+export function sortGames<T extends Game>(games: readonly T[], sort: LibrarySort): T[] {
   const sorted = [...games];
   switch (sort) {
     case 'recent':

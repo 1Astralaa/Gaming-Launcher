@@ -18,6 +18,8 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 | Test (Vitest)             | `npm test`                                                                                |
 | All checks                | `npm run check`                                                                           |
 | Rust checks               | `cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings`          |
+| Rust tests                | `cd src-tauri && cargo test`                                                              |
+| Windows compile check     | `cd src-tauri && cargo clippy --target x86_64-pc-windows-msvc --no-default-features`      |
 
 ## Structure
 
@@ -32,15 +34,18 @@ src/
     stores.ts       Display names and initials per store
     format.ts       Money, discount, "last played" and hours formatting
     library.ts      Cross-store loading (partial failures allowed), sort, filter, price comparison, stats
+    installed.ts    mergeInstalled: install state on store games, plus installed games no store reported
     offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
     providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
     mock/           One JSON fixture per store, validated by providers/mockSchema.ts
     index.ts        App-wide `providers` singleton
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
-    hooks.ts        useLibrary (connected stores only), useAchievements, useCatalog, useOfferComparison
+    hooks.ts        useLibrary (connected stores only, merged with install scan), useInstalled, useAchievements,
+                    useCatalog, useOfferComparison, storeIsLive
     player.ts       Nexus-level mock data (player level) and greeting
     social.ts       Friends list (mock/friends.json) and presence labels
-  platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG)
+  platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
+                  games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated)
   state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store, Library, Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base, hover-lift, reduced-motion rules),
@@ -48,6 +53,8 @@ src/
   test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter), media play() stub
 public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), generated with ffmpeg
 src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
+  src/games/        Installed-game detection and launch: one module per store (steam, epic, gog, itch, xbox),
+                    vdf.rs (Valve text format), windows.rs (registry and folder locations), mod.rs (commands)
 docs/             Screenshot and app icon source
 ```
 
@@ -74,6 +81,9 @@ docs/             Screenshot and app icon source
 - Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
 - Anything that leaves the app goes through `openExternal`. A new store domain or client scheme must also be added to the `opener:allow-open-url` list in `src-tauri/capabilities/default.json`, or the desktop app will refuse it.
 - Media elements need a captions `<track>`; the trailer player reads volume and mute from settings on mount and on change.
+- Screens get install state from `LibraryGame.install` (`installed` / `notInstalled` / `unknown`) and `source` (`store` / `local`); never call the Tauri commands directly, use `src/platform/games.ts`.
+- Rust store readers are pure: they take a folder, file or registry record and return `Found`. Only `games/windows.rs` touches the registry and drive letters. Test readers with `tempfile` fixtures.
+- Launch details never cross to the UI. `launch_game` takes an id from the last scan; `install_game` builds the link from a validated product id. A new launch method needs input validation in Rust.
 - Prices are integers in minor units (`Money.amountMinor`); format with `formatMoney`.
 - Fixture dates are "days ago" so they never go stale; providers turn them into ISO timestamps with an injectable clock.
 
@@ -97,7 +107,6 @@ docs/             Screenshot and app icon source
 - Data caching uses a small `useResource` hook instead of a query library: one data source, few calls, and it keeps Zustand the only state store.
 - Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
 - Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
-- Play does not launch anything yet; it says launching through the store is not connected. The opener plugin is now present, but launch URIs need real product ids.
 - "Buy" opens the store's web page (always works); the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
 - The opener capability allows only the five store domains and the Steam, Epic and Microsoft Store schemes.
 - The cart opens as an inline panel under the header (disclosure pattern), not a modal: no focus trap to manage and nothing hidden behind it.
@@ -120,12 +129,22 @@ docs/             Screenshot and app icon source
 - Arrow keys only move focus in button rows; every button stays in the Tab order (no roving tabindex), so Tab users lose nothing.
 - An error boundary around each screen keeps the side menu usable if a screen throws; it resets on navigation.
 
+- Installed games: detection is Windows only (owner's choice). Each store's own install records are read, never written. Games start through the store's client (Steam, Epic, itch app, Windows for Xbox, GOG Galaxy) so DRM, updates and cloud saves keep working; GOG falls back to the game's own exe without Galaxy.
+- Installing always happens in the store's app; Install opens the store client at the game. Mock games have fictional ids, so their Install explains that instead.
+- Installed games that no store reported appear as "local" cards (no play time or achievements until a real adapter links them).
+- Xbox package family names are computed from MicrosoftGame.config (publisher hash) rather than by running PowerShell.
+- itch.io reading needs SQLite: bundled through rusqlite behind the default `itch` feature, so the Windows target can be type-checked from Linux with `--no-default-features`.
+- A game licence belongs to one store; Nexus cannot merge licences. Planned: one card per game listing each store copy, and a Buy button per store (owner confirmed).
+- Planned purchase flow: the store's own checkout in a Nexus window; payment stays on the store's site.
+
 ## Limitations and rules
 
 - No real payment handling. "Buy" must open the store's own page or client.
 - All store data is mocked from `src/data/mock`. Do not claim a store integration works unless it calls a real API.
 - Mock store pages and product ids are fictional, so purchase links point at real store domains but not real games.
 - Connecting an account is simulated: mock providers do not sign in anywhere.
+- Install detection and launching run only in the desktop app on Windows; elsewhere Play explains this. Not yet tested on a real Windows PC; the Windows code is type-checked here and built and tested by the Windows CI job (runs on pull requests and main).
+- Older UWP Xbox/Microsoft Store games outside an XboxGames folder are not detected.
 - Player level and friends are fixed mock data.
 - Only Ember Atlas has a trailer, and it is a generated placeholder.
 - Future real adapter: Steam Web API (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`) needs a user-supplied API key and a public profile. Not built.

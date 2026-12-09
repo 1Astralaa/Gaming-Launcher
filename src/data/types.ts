@@ -102,3 +102,36 @@ export interface Account {
   /** Subscription such as Game Pass, when the store reports one. */
   membership?: Membership;
 }
+
+/** A game found installed on this PC by the desktop app. */
+export interface InstalledGame {
+  /** `${store}:${productId}`, the same form as Game.id. */
+  id: string;
+  store: StoreId;
+  productId: string;
+  title: string;
+  installDir: string | null;
+}
+
+/** Result of looking for installed games. */
+export interface InstallScan {
+  /** False in the browser and on systems where detection is not built (anything but Windows). */
+  supported: boolean;
+  games: InstalledGame[];
+  /** Stores whose install records could not be read. */
+  problems: string[];
+}
+
+/**
+ * - installed: found on this PC, Play starts it through the store
+ * - notInstalled: detection ran and did not find it
+ * - unknown: detection is not available here
+ */
+export type InstallState = 'installed' | 'notInstalled' | 'unknown';
+
+/** A game as the screens show it: store data plus where it stands on this PC. */
+export interface LibraryGame extends Game {
+  install: InstallState;
+  /** "store" for games from a store library; "local" for installed games no store reported. */
+  source: 'store' | 'local';
+}

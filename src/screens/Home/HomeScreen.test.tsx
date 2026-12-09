@@ -62,13 +62,13 @@ describe('Home screen', () => {
     ).toBeInTheDocument();
   });
 
-  it('explains that launching is not connected yet', async () => {
+  it('explains that playing needs the desktop app when run in a browser', async () => {
     const user = userEvent.setup();
     renderApp('/');
     const card = await hero();
     await user.click(within(card).getByRole('button', { name: 'Play Hollow Tide' }));
     expect(within(card).getByRole('status')).toHaveTextContent(
-      'Launching through Steam is not connected yet.',
+      'Playing games works in the Nexus desktop app on Windows.',
     );
   });
 

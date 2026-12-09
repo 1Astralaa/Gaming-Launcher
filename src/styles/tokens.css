@@ -94,6 +94,9 @@
   --color-on-art-muted: #f0f0f5;
   --color-on-art-subtle: #d6dae4;
   --color-art-chip: #0e1014;
+
+  /* Cover for installed games that have no store artwork yet */
+  --color-art-local: #3b4254;
   --color-hero-button: #fff;
   --color-hero-button-text: #0e1014;
 
