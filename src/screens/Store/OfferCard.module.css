@@ -38,3 +38,13 @@
   align-items: center;
   margin-top: var(--space-2);
 }
+
+/* The title reads as a heading; the link is shown on hover and focus. */
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+}

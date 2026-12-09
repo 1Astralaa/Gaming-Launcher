@@ -48,7 +48,7 @@ describe('Home screen', () => {
     expect(
       within(shortcuts).getByRole('link', { name: /8 games across 5 connected accounts/ }),
     ).toBeInTheDocument();
-    expect(within(shortcuts).getByRole('link', { name: /161 achievements unlocked/ })).toBeInTheDocument();
+    expect(within(shortcuts).getByRole('link', { name: /165 achievements unlocked/ })).toBeInTheDocument();
   });
 
   it('opens the featured game in the Library', async () => {

@@ -75,7 +75,10 @@ export function filterByStore<T extends { store: StoreId }>(items: readonly T[],
 }
 
 /** Never-played games sort last under "recent". */
-export function sortGames<T extends Game>(games: readonly T[], sort: LibrarySort): T[] {
+export function sortGames<T extends Pick<Game, 'title' | 'playtimeMinutes' | 'lastPlayedAt'>>(
+  games: readonly T[],
+  sort: LibrarySort,
+): T[] {
   const sorted = [...games];
   switch (sort) {
     case 'recent':
@@ -89,26 +92,4 @@ export function sortGames<T extends Game>(games: readonly T[], sort: LibrarySort
 
 function timeOf(iso: string | null): number {
   return iso === null ? Number.NEGATIVE_INFINITY : Date.parse(iso);
-}
-
-export interface LibraryStats {
-  games: number;
-  playtimeMinutes: number;
-  achievementsUnlocked: number;
-  /** Games with every achievement unlocked (and at least one to unlock). */
-  perfectGames: number;
-}
-
-export function libraryStats(games: readonly Game[]): LibraryStats {
-  return games.reduce<LibraryStats>(
-    (acc, g) => ({
-      games: acc.games + 1,
-      playtimeMinutes: acc.playtimeMinutes + g.playtimeMinutes,
-      achievementsUnlocked: acc.achievementsUnlocked + g.achievementsUnlocked,
-      perfectGames:
-        acc.perfectGames +
-        (g.achievementsTotal > 0 && g.achievementsUnlocked === g.achievementsTotal ? 1 : 0),
-    }),
-    { games: 0, playtimeMinutes: 0, achievementsUnlocked: 0, perfectGames: 0 },
-  );
 }

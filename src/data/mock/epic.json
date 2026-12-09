@@ -1,6 +1,8 @@
 {
   "currency": "GBP",
-  "account": { "username": "Kestrel" },
+  "account": {
+    "username": "Kestrel"
+  },
   "library": [
     {
       "productId": "starfall-couriers",
@@ -57,6 +59,25 @@
           "unlockedDaysAgo": 44
         }
       ]
+    },
+    {
+      "productId": "hollow-tide",
+      "canonicalId": "hollow-tide",
+      "title": "Hollow Tide",
+      "genre": "Action RPG",
+      "color": "#2B4C7E",
+      "playtimeMinutes": 180,
+      "lastPlayedDaysAgo": 60,
+      "achievementsUnlocked": 4,
+      "achievementsTotal": 60,
+      "achievements": [
+        {
+          "id": "ht-epic-first-dive",
+          "name": "First dive",
+          "description": "Reach the flooded quarter",
+          "unlockedDaysAgo": 60
+        }
+      ]
     }
   ],
   "catalog": [
@@ -84,6 +105,16 @@
       "genre": "Survival",
       "color": "#22304A",
       "pricePence": 2999
+    },
+    {
+      "productId": "glass-harbor",
+      "canonicalId": "glass-harbor",
+      "title": "Glass Harbor",
+      "genre": "Mystery",
+      "color": "#5C3A6B",
+      "pricePence": 1839,
+      "regularPricePence": 2299,
+      "description": "A lighthouse keeper's notebooks, a drowned town and one week to find out who rang the harbour bell."
     }
   ]
 }

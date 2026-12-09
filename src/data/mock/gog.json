@@ -1,6 +1,8 @@
 {
   "currency": "GBP",
-  "account": { "username": "kestrel" },
+  "account": {
+    "username": "kestrel"
+  },
   "library": [
     {
       "productId": "moss_and_mortar",
@@ -41,7 +43,8 @@
       "title": "Glass Harbor",
       "genre": "Mystery",
       "color": "#5C3A6B",
-      "pricePence": 1999
+      "pricePence": 1999,
+      "description": "A lighthouse keeper's notebooks, a drowned town and one week to find out who rang the harbour bell."
     },
     {
       "productId": "saltmarch",
@@ -50,7 +53,8 @@
       "genre": "Adventure",
       "color": "#4F5B33",
       "pricePence": 1499,
-      "regularPricePence": 2999
+      "regularPricePence": 2999,
+      "description": "Wade through a tidal marsh that rewrites itself every time the water comes in."
     },
     {
       "productId": "ember_atlas",
@@ -59,6 +63,25 @@
       "genre": "Survival",
       "color": "#22304A",
       "pricePence": 2849
+    },
+    {
+      "productId": "northline",
+      "canonicalId": "northline",
+      "title": "Northline",
+      "genre": "Strategy",
+      "color": "#3B4A7A",
+      "pricePence": 3599,
+      "regularPricePence": 3999,
+      "description": "Lay track across a frozen continent and keep the towns along it supplied through the long winter."
+    },
+    {
+      "productId": "hollow_tide",
+      "canonicalId": "hollow-tide",
+      "title": "Hollow Tide",
+      "genre": "Action RPG",
+      "color": "#2B4C7E",
+      "pricePence": 1874,
+      "regularPricePence": 2499
     }
   ]
 }

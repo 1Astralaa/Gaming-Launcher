@@ -38,8 +38,17 @@ describe('Store screen', () => {
     renderApp('/store');
     const grid = await ready();
     const list = cards(grid);
-    expect(list).toHaveLength(11);
+    expect(list).toHaveLength(12);
     expect(list.filter((l) => l?.startsWith('Ember Atlas'))).toEqual(['Ember Atlas on Steam']);
+  });
+
+  it('says how many stores sell a game and whether it is owned', async () => {
+    renderApp('/store');
+    const grid = await ready();
+    const card = (name: string) => within(grid).getByRole('article', { name });
+    expect(card('Ember Atlas on Steam')).toHaveTextContent('Survival · 4 stores');
+    expect(card('Hollow Tide on GOG')).toHaveTextContent('Action RPG · 2 stores · Owned');
+    expect(card('Overclock 99 on Steam')).not.toHaveTextContent('stores');
   });
 
   it('filters by store and tags Game Pass and sales', async () => {

@@ -6,14 +6,9 @@ import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
 import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
-import { useLibrary } from '@/data/hooks';
-import {
-  emptyBecauseOfFailures,
-  filterByStore,
-  sortGames,
-  type LibrarySort,
-  type StoreFilter,
-} from '@/data/library';
+import { useOwnedGames } from '@/data/hooks';
+import { emptyBecauseOfFailures, sortGames, type LibrarySort, type StoreFilter } from '@/data/library';
+import { ownedOnStore } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
 import { useAppStore } from '@/state/appStore';
 import { GameCard } from './GameCard';
@@ -28,7 +23,7 @@ const SORT_OPTIONS: readonly ChipOption<LibrarySort>[] = [
 ];
 
 export function LibraryScreen() {
-  const library = useLibrary();
+  const library = useOwnedGames();
   const view = useAppStore((s) => s.library);
   const setLibraryView = useAppStore((s) => s.setLibraryView);
   const [params, setParams] = useSearchParams();
@@ -42,9 +37,10 @@ export function LibraryScreen() {
     ...library.connected.map((id) => ({ value: id, label: STORE_META[id].shortName })),
   ];
 
-  const games = library.data?.items ?? [];
-  const visible = sortGames(filterByStore(searchGames(games, query), filter), view.sort);
-  const selected = visible.find((g) => g.id === selectedId) ?? visible[0];
+  const visible = sortGames(ownedOnStore(searchGames(library.games, query), filter), view.sort);
+  // Older links name one store copy (steam:123); those still select the game.
+  const selected =
+    visible.find((g) => g.id === selectedId || g.copies.some((c) => c.id === selectedId)) ?? visible[0];
   const hours = Math.floor(visible.reduce((sum, g) => sum + g.playtimeMinutes, 0) / 60);
   const loading = library.status === 'loading' && !library.data;
   // When the stores in view failed to load, the error above already explains the empty grid.

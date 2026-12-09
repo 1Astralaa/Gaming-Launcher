@@ -13,8 +13,9 @@ A desktop game launcher that shows your games from several stores in one library
 
 - Home screen with a "continue playing" hero and recently played games
 - One library across Steam, Epic Games, itch.io, Xbox and GOG, with filters, sorting and achievement progress
+- One card per game even when you own it on several stores; you choose which store's copy Play uses
 - Finds games installed on your PC (Windows) and starts them through their store; games not on the PC get an Install button that opens the store's app
-- Store browser with price comparison across stores and a cart
+- Store browser with a page per game: every store's price, a Buy button for each, and a cart
 - Profile page with stats, an achievement showcase and a friends list (friends are mock data)
 - Dark, Midnight and Light themes with five accent colours
 - Trailer volume, mute and autoplay settings
@@ -24,6 +25,8 @@ A desktop game launcher that shows your games from several stores in one library
 - Settings, profile and connected accounts are saved between launches
 
 Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores.
+
+Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
 
 ## Supported stores
 
@@ -125,7 +128,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 5. Settings and Profile screens (done)
 6. Polish: loading, empty and error states, keyboard navigation, reduced motion, contrast checks, tests (done)
 7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
-8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store
+8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
 9. A real Steam adapter using the Steam Web API, with real cover art
 10. Store checkout in a Nexus window (you still sign in and pay on the store's own site)
 

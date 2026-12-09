@@ -14,3 +14,13 @@
   background: var(--color-in-cart);
   color: var(--color-on-accent);
 }
+
+.toggle[data-variant='full'] {
+  background: var(--color-control);
+  color: var(--color-text);
+}
+
+.toggle[data-variant='full'][aria-pressed='true'] {
+  background: var(--color-in-cart);
+  color: var(--color-on-accent);
+}

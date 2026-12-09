@@ -3,6 +3,7 @@ import { selectConnectedStores, useAppStore } from '@/state/appStore';
 import { providers } from '.';
 import { scanInstalledGames } from '@/platform/games';
 import { mergeInstalled } from './installed';
+import { groupCopies, type OwnedGame } from './owned';
 import { compareOffers, loadCatalog, loadLibrary, type Loaded } from './library';
 import { STORE_IDS, type Achievement, type Game, type LibraryGame, type StoreId } from './types';
 import { useResource, type ResourceState } from './useResource';
@@ -36,6 +37,18 @@ export function useLibrary(): ResourceState<Loaded<LibraryGame>> & {
           ? { status: 'loading', data: merge(library.data) }
           : { status: 'loading' };
   return { ...state, connected, reload: library.reload };
+}
+
+/**
+ * The library as one entry per game: copies of the same game on several
+ * stores are grouped, and Play uses the copy chosen in `playWith`.
+ * Loading state, failures and reload are the library's.
+ */
+export function useOwnedGames() {
+  const library = useLibrary();
+  const playWith = useAppStore((s) => s.playWith);
+  const games: OwnedGame[] = library.data ? groupCopies(library.data.items, playWith) : [];
+  return { ...library, games };
 }
 
 /** Achievements for one game, newest unlock first, locked ones last. */

@@ -35,19 +35,21 @@ src/
     format.ts       Money, discount, "last played" and hours formatting
     library.ts      Cross-store loading (partial failures allowed), sort, filter, price comparison, stats
     installed.ts    mergeInstalled: install state on store games, plus installed games no store reported
+    owned.ts        OwnedGame: store copies of one game grouped by canonicalId; which copy Play uses; stats
     offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
     providers/      StoreProvider interface, MockStoreProvider, registry (createProviders, purchase links)
     mock/           One JSON fixture per store, validated by providers/mockSchema.ts
     index.ts        App-wide `providers` singleton
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload)
-    hooks.ts        useLibrary (connected stores only, merged with install scan), useInstalled, useAchievements,
-                    useCatalog, useOfferComparison, storeIsLive
+    hooks.ts        useOwnedGames (one entry per game), useLibrary (store copies, merged with install scan),
+                    useInstalled, useAchievements, useCatalog, useOfferComparison, storeIsLive
     player.ts       Nexus-level mock data (player level) and greeting
     social.ts       Friends list (mock/friends.json) and presence labels
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated)
-  state/          Zustand store (settings, profile, connections, cart), persisted schema, <html> binding
-  screens/        One folder per screen: Home, Store, Library, Settings, Profile
+  state/          Zustand store (settings, profile, connections, playWith, cart), persisted schema, <html> binding
+  screens/        One folder per screen: Home, Store (plus StoreGameScreen at /store/game/:gameId), Library,
+                  Settings, Profile
   styles/         tokens.css (all design tokens), global.css (base, hover-lift, reduced-motion rules),
                   contrast.test.ts (WCAG AA check of token pairs in every theme and accent)
   test/           Vitest setup, renderApp() helper (fresh store + cache, MemoryRouter), media play() stub
@@ -81,6 +83,7 @@ docs/             Screenshot and app icon source
 - Anything added to the persisted slice needs a field in `persistedSchema` (with `.catch(default)`) and, if the shape changes, a `STORAGE_VERSION` bump plus a `migrate` step.
 - Anything that leaves the app goes through `openExternal`. A new store domain or client scheme must also be added to the `opener:allow-open-url` list in `src-tauri/capabilities/default.json`, or the desktop app will refuse it.
 - Media elements need a captions `<track>`; the trailer player reads volume and mute from settings on mount and on change.
+- Screens show games through `useOwnedGames()` (one `OwnedGame` per canonicalId). Play, install and store links act on a copy (`game.primary` or one of `game.copies`), never on the group. Achievements shown for a game come from `progressCopy(game)`.
 - Screens get install state from `LibraryGame.install` (`installed` / `notInstalled` / `unknown`) and `source` (`store` / `local`); never call the Tauri commands directly, use `src/platform/games.ts`.
 - Rust store readers are pure: they take a folder, file or registry record and return `Found`. Only `games/windows.rs` touches the registry and drive letters. Test readers with `tempfile` fixtures.
 - Launch details never cross to the UI. `launch_game` takes an id from the last scan; `install_game` builds the link from a validated product id. A new launch method needs input validation in Rust.
@@ -134,7 +137,11 @@ docs/             Screenshot and app icon source
 - Installed games that no store reported appear as "local" cards (no play time or achievements until a real adapter links them).
 - Xbox package family names are computed from MicrosoftGame.config (publisher hash) rather than by running PowerShell.
 - itch.io reading needs SQLite: bundled through rusqlite behind the default `itch` feature, so the Windows target can be type-checked from Linux with `--no-default-features`.
-- A game licence belongs to one store; Nexus cannot merge licences. Planned: one card per game listing each store copy, and a Buy button per store (owner confirmed).
+- A game licence belongs to one store; Nexus cannot merge licences. One card per game lists each store copy, and the Store has a page per game with a Buy button per store (owner confirmed).
+- Which copy Play uses: the user's choice (persisted `playWith`, keyed by canonicalId), else an installed copy, else the most recently played, then most played, then store order.
+- Game stats count each game once; hours and achievements add up every copy, since each store tracks its own.
+- Fixtures include games owned twice (Hollow Tide on Steam and Epic, Moss & Mortar on GOG and Steam) and sold on several stores, so the grouping is visible with mock data.
+- `?game=` in Library takes a canonical id; an older store-copy id (`steam:123`) still selects the game.
 - Planned purchase flow: the store's own checkout in a Nexus window; payment stays on the store's site.
 
 ## Limitations and rules

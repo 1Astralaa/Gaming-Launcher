@@ -1,20 +1,24 @@
+import { Link } from 'react-router';
 import { GameArt } from '@/components/GameArt/GameArt';
 import { PlayButton } from '@/components/PlayButton/PlayButton';
 import { formatLastPlayed, playtimeHours } from '@/data/format';
+import { progressCopy, type OwnedGame } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
-import type { LibraryGame } from '@/data/types';
+import { CopyPicker } from './CopyPicker';
 import styles from './GameDetails.module.css';
 import { GameOptions } from './GameOptions';
 import { RecentAchievements } from './RecentAchievements';
 
-export function GameDetails({ game }: { game: LibraryGame }) {
-  const local = game.source === 'local';
-  const stats = local
+export function GameDetails({ game }: { game: OwnedGame }) {
+  const copy = game.primary;
+  const progress = progressCopy(game);
+  const onlyOnDisk = game.copies.every((c) => c.source === 'local');
+  const stats = onlyOnDisk
     ? [
         { label: 'Play time', value: 'Not tracked' },
         { label: 'Last played', value: 'Not tracked' },
         { label: 'Achievements', value: 'Not linked' },
-        { label: 'From', value: STORE_META[game.store].name },
+        { label: 'Plays with', value: STORE_META[copy.store].name },
       ]
     : [
         { label: 'Play time', value: `${playtimeHours(game.playtimeMinutes)} h` },
@@ -22,9 +26,11 @@ export function GameDetails({ game }: { game: LibraryGame }) {
         {
           label: 'Achievements',
           value:
-            game.achievementsTotal > 0 ? `${game.achievementsUnlocked} / ${game.achievementsTotal}` : 'None',
+            progress.achievementsTotal > 0
+              ? `${progress.achievementsUnlocked} / ${progress.achievementsTotal}`
+              : 'None',
         },
-        { label: 'From', value: STORE_META[game.store].name },
+        { label: 'Plays with', value: STORE_META[copy.store].name },
       ];
 
   return (
@@ -34,8 +40,8 @@ export function GameDetails({ game }: { game: LibraryGame }) {
       </GameArt>
       <div className={styles.body}>
         <div className={styles.actions}>
-          <PlayButton game={game} variant="accent" wide />
-          {!local && <GameOptions game={game} />}
+          <PlayButton game={copy} variant="accent" wide />
+          {copy.source === 'store' && <GameOptions game={copy} />}
         </div>
         <dl className={styles.stats}>
           {stats.map((s) => (
@@ -45,7 +51,11 @@ export function GameDetails({ game }: { game: LibraryGame }) {
             </div>
           ))}
         </dl>
-        <RecentAchievements game={game} />
+        {game.copies.length > 1 && <CopyPicker game={game} />}
+        <RecentAchievements game={progress} />
+        <Link to={`/store/game/${encodeURIComponent(game.id)}`} className={styles.storeLink}>
+          Prices on every store
+        </Link>
       </div>
     </aside>
   );

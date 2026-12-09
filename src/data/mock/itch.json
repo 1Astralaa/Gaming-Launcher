@@ -1,6 +1,8 @@
 {
   "currency": "GBP",
-  "account": { "username": "kestrel" },
+  "account": {
+    "username": "kestrel"
+  },
   "library": [
     {
       "productId": "lumenforge/pixel-pilgrim",
@@ -40,7 +42,8 @@
       "title": "Paper Comets",
       "genre": "Arcade",
       "color": "#7A2F45",
-      "pricePence": 499
+      "pricePence": 499,
+      "description": "Fold, throw and steer paper comets through a city of rooftops. One button, endless score chasing."
     }
   ]
 }

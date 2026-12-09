@@ -96,7 +96,7 @@ describe('app store defaults and actions', () => {
 });
 
 describe('persistence', () => {
-  it('saves settings, profile and connections but not the cart', () => {
+  it('saves settings, profile, connections and copy choices but not the cart', () => {
     const storage = memoryStorage();
     const store = createAppStore(storage);
     store.getState().updateSettings({ theme: 'midnight' });
@@ -106,7 +106,7 @@ describe('persistence', () => {
     expect(raw).toBeDefined();
     const persisted = JSON.parse(raw ?? '{}') as { state: Record<string, unknown>; version: number };
     expect(persisted.version).toBe(STORAGE_VERSION);
-    expect(Object.keys(persisted.state).sort()).toEqual(['connections', 'profile', 'settings']);
+    expect(Object.keys(persisted.state).sort()).toEqual(['connections', 'playWith', 'profile', 'settings']);
   });
 
   it('restores saved values on the next launch', () => {
@@ -150,6 +150,17 @@ describe('persistence', () => {
     delete older.motion;
     const store = createAppStore(memoryStorage(saved({ settings: older })));
     expect(store.getState().settings).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
+  });
+
+  it('remembers which copy Play uses and drops invalid choices', () => {
+    const storage = memoryStorage();
+    createAppStore(storage).getState().setPlayWith('hollow-tide', 'epic');
+    expect(createAppStore(storage).getState().playWith).toEqual({ 'hollow-tide': 'epic' });
+
+    const bad = createAppStore(
+      memoryStorage(saved({ playWith: { 'hollow-tide': 'epic', '../x': 'steam', saltmarch: 'origin' } })),
+    );
+    expect(bad.getState().playWith).toEqual({ 'hollow-tide': 'epic' });
   });
 
   it('falls back to defaults when storage holds garbage', () => {

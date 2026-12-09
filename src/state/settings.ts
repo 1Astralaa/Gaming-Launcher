@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sanitizePlayWith } from '@/data/owned';
 import { STORE_IDS, type ConnectionStatus, type StoreId } from '@/data/types';
 
 export const THEMES = ['dark', 'midnight', 'light'] as const;
@@ -110,6 +111,8 @@ export const persistedSchema = z.object({
       >,
     )
     .catch(DEFAULT_CONNECTIONS),
+  /** Which store copy Play uses, per game. Invalid entries are dropped one by one. */
+  playWith: z.unknown().transform(sanitizePlayWith).catch({}),
 });
 
 export type PersistedState = z.infer<typeof persistedSchema>;

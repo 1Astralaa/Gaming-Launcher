@@ -23,6 +23,8 @@ interface PersistedSlice {
   settings: Settings;
   profile: Profile;
   connections: Connections;
+  /** Which store copy Play uses for games owned on several stores. Keyed by canonical id. */
+  playWith: Record<string, StoreId>;
 }
 
 interface SessionSlice {
@@ -45,6 +47,7 @@ interface Actions {
   updateProfile: (patch: ProfilePatch) => void;
 
   setConnection: (store: StoreId, status: ConnectionStatus) => void;
+  setPlayWith: (gameId: string, store: StoreId) => void;
 
   toggleCartItem: (offerId: string) => void;
   removeFromCart: (offerId: string) => void;
@@ -60,6 +63,7 @@ const initialState: PersistedSlice & SessionSlice = {
   settings: DEFAULT_SETTINGS,
   profile: DEFAULT_PROFILE,
   connections: DEFAULT_CONNECTIONS,
+  playWith: {},
   cart: [],
   library: { filter: 'all', sort: 'recent' },
   storeFilter: 'all',
@@ -106,6 +110,10 @@ export function createAppStore(storage: StateStorage = localStorage) {
           set((s) => ({ connections: { ...s.connections, [store]: status } }));
         },
 
+        setPlayWith: (gameId, store) => {
+          set((s) => ({ playWith: { ...s.playWith, [gameId]: store } }));
+        },
+
         toggleCartItem: (offerId) => {
           set((s) => ({
             cart: s.cart.includes(offerId) ? s.cart.filter((id) => id !== offerId) : [...s.cart, offerId],
@@ -133,6 +141,7 @@ export function createAppStore(storage: StateStorage = localStorage) {
           settings: s.settings,
           profile: s.profile,
           connections: s.connections,
+          playWith: s.playWith,
         }),
         // Saved data is untrusted: validate it, keeping valid fields and defaulting the rest.
         merge: (persisted, current) => ({ ...current, ...persistedSchema.parse(persisted ?? {}) }),
