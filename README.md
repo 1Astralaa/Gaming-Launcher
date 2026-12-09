@@ -25,7 +25,7 @@ A desktop game launcher that shows your games from several stores in one library
 - Link a Steam account (with your own Web API key) to see your real Steam library, play time, achievements and cover art
 - Settings, profile and connected accounts are saved between launches
 
-Purchases are never processed in the app. "Buy" opens the store's own page, and the desktop app can only open links to the five stores (plus Steam's API key page).
+Purchases are never processed by Nexus. In the desktop app, "Buy" opens the store's own page in a separate Nexus window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. Settings can send Buy to your browser instead, and Nexus falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
 
 Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
 
@@ -35,13 +35,13 @@ Each store sits behind a common provider interface. Steam can use the real Steam
 
 Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
 
-| Store      | Library                            | Achievements                       | Prices | Purchase         | Installed games (Windows)                                         |
-| ---------- | ---------------------------------- | ---------------------------------- | ------ | ---------------- | ----------------------------------------------------------------- |
-| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Opens store page | Found from Steam's library folders, started through Steam         |
-| Epic Games | Mocked                             | Mocked                             | Mocked | Opens store page | Found from the launcher's manifests, started through the launcher |
-| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Opens store page | Found from the itch app's database, started through the itch app  |
-| Xbox       | Mocked                             | Mocked                             | Mocked | Opens store page | Found in XboxGames folders, started through Windows               |
-| GOG        | Mocked                             | Mocked                             | Mocked | Opens store page | Found in the registry, started through GOG Galaxy (or directly)   |
+| Store      | Library                            | Achievements                       | Prices | Purchase                     | Installed games (Windows)                                         |
+| ---------- | ---------------------------------- | ---------------------------------- | ------ | ---------------------------- | ----------------------------------------------------------------- |
+| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Store page in a Nexus window | Found from Steam's library folders, started through Steam         |
+| Epic Games | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found from the launcher's manifests, started through the launcher |
+| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Store page in a Nexus window | Found from the itch app's database, started through the itch app  |
+| Xbox       | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in XboxGames folders, started through Windows               |
+| GOG        | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in the registry, started through GOG Galaxy (or directly)   |
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -143,7 +143,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
 8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
 9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
-10. Store checkout in a Nexus window (you still sign in and pay on the store's own site)
+10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
 
 ## License
 

@@ -48,7 +48,8 @@ src/
     social.ts       Friends list (mock/friends.json) and presence labels
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
-                  steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements)
+                  steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements),
+                  checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app)
   state/          Zustand store (settings, profile, connections, playWith, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store (plus StoreGameScreen at /store/game/:gameId), Library,
                   Settings, Profile
@@ -59,6 +60,7 @@ public/trailers/  Placeholder trailer (WebM + MP4, poster, WebVTT captions), gen
 src-tauri/        Rust shell: window config, opener plugin, capabilities (store-only URL scope), icons
   src/games/        Installed-game detection and launch: one module per store (steam, epic, gog, itch, xbox),
                     vdf.rs (Valve text format), windows.rs (registry and folder locations), mod.rs (commands)
+  src/checkout.rs   Store checkout window (store page from a validated product id, HTTPS only)
   src/steam/        Steam Web API client: api.rs (pure response parsing, recorded-response tests),
                     mod.rs (key in OS credential store via keyring, reqwest calls, Tauri commands)
 docs/             Screenshot and app icon source
@@ -77,7 +79,7 @@ docs/             Screenshot and app icon source
 - Hover lift applies automatically to `button` and `a` inside `<main>`; add class `lift` to opt in elsewhere.
 - Side menu entries live in `src/app/routes.ts`. The highlight position is `--nav-index` times item height plus gap.
 - No `any` without a comment explaining why.
-- Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`. Set `capabilities` honestly (`live: true` only for real APIs).
+- Adding or replacing a store provider: implement `StoreProvider` (`src/data/providers/StoreProvider.ts`), then return it from `createProviders` in `registry.ts`. Add the id to `STORE_IDS`, `STORE_META`, `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`, and its page link to `store_page` in `src-tauri/src/checkout.rs` (keep it in step with `PURCHASE_TARGETS`). Set `capabilities` honestly (`live: true` only for real APIs).
 - Screens read data through hooks in `src/data/hooks.ts` (or `providers` + `src/data/library.ts`), never a provider's JSON directly. Each screen handles loading (Skeleton + visually hidden status), empty (Notice) and partial failure (LoadFailures). Skip the empty Notice when `emptyBecauseOfFailures` says the error already explains it.
 - Screen-only components live in the screen's folder; anything used by two screens moves to `src/components`.
 - Use `Button` for ordinary buttons, `ChipGroup` for single-choice pill rows (`aria-pressed`), `Switch` for on/off settings (`role="switch"`; its accessible name never includes the state), and `Card` for titled sections.
@@ -114,7 +116,7 @@ docs/             Screenshot and app icon source
 - Data caching uses a small `useResource` hook instead of a query library: one data source, few calls, and it keeps Zustand the only state store.
 - Library filter and sort live in the store's session slice, so they survive navigation but not restarts.
 - Home search opens Library with `?q=` (title or genre) and resets the store filter; `?game=` preselects a game.
-- "Buy" opens the store's web page (always works); the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
+- "Buy" opens the store's web page in the checkout window (desktop) or a browser tab; the Library "more" menu also offers the store app link where one exists. A missing client would otherwise show an OS error.
 - The opener capability allows only the five store domains, Steam's API key page, and the Steam, Epic and Microsoft Store schemes.
 - The cart opens as an inline panel under the header (disclosure pattern), not a modal: no focus trap to manage and nothing hidden behind it.
 - Store tabs are pressed-state buttons (`ChipGroup`), not ARIA tabs: they filter one grid rather than switch panels.
@@ -146,7 +148,8 @@ docs/             Screenshot and app icon source
 - Game stats count each game once; hours and achievements add up every copy, since each store tracks its own.
 - Fixtures include games owned twice (Hollow Tide on Steam and Epic, Moss & Mortar on GOG and Steam) and sold on several stores, so the grouping is visible with mock data.
 - `?game=` in Library takes a canonical id; an older store-copy id (`steam:123`) still selects the game.
-- Planned purchase flow: the store's own checkout in a Nexus window; payment stays on the store's site.
+- Checkout window (`src-tauri/src/checkout.rs`, owner confirmed): one reused window labelled "checkout" showing the store's own page; the user signs in and pays there. Rust builds the page URL from a validated product id (`store_page`). No IPC: capabilities name only "main" and grant no remote URLs. Navigation and pop-ups are HTTPS only (payment partners vary too much to list); the title always shows "Store · host" because there is no address bar.
+- `settings.checkoutIn` (`nexus` / `browser`) chooses where Buy goes; if the window fails to open, Buy falls back to the browser. Browser is the escape hatch for sign-ins (such as Google) that refuse embedded webviews.
 - Steam Web API key: entered in Settings, sent once to the shell, checked with Steam, stored in the OS credential store (`keyring`, service "Nexus"). The UI only gets `SteamStatus` (linked, SteamID, name), never the key. All Steam requests are made in Rust.
 - Linked Steam replaces the Steam sample library; Connect/Disconnect still only hide or show Steam. Unlink deletes the key. After link/unlink, `refreshResources` reloads library, achievements and account entries.
 - Steam achievement counts are fetched only for played games with stats, 8 at a time, and cached in the shell until play time changes.

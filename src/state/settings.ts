@@ -12,6 +12,10 @@ export const MOTION = ['system', 'reduce', 'full'] as const;
 /** "system" follows the operating system's reduced-motion preference. */
 export type Motion = (typeof MOTION)[number];
 
+export const CHECKOUT_IN = ['nexus', 'browser'] as const;
+/** Where Buy opens the store's page: a Nexus window, or the default browser. */
+export type CheckoutIn = (typeof CHECKOUT_IN)[number];
+
 export interface Settings {
   theme: Theme;
   accent: Accent;
@@ -23,6 +27,7 @@ export interface Settings {
   hoverAnimations: boolean;
   /** Slides, fades and pulses. */
   motion: Motion;
+  checkoutIn: CheckoutIn;
 }
 
 export interface Profile {
@@ -45,6 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoplayTrailers: true,
   hoverAnimations: true,
   motion: 'system',
+  checkoutIn: 'nexus',
 };
 
 export const DEFAULT_PROFILE: Profile = {
@@ -89,6 +95,7 @@ export const persistedSchema = z.object({
       autoplayTrailers: z.boolean().catch(DEFAULT_SETTINGS.autoplayTrailers),
       hoverAnimations: z.boolean().catch(DEFAULT_SETTINGS.hoverAnimations),
       motion: z.enum(MOTION).catch(DEFAULT_SETTINGS.motion),
+      checkoutIn: z.enum(CHECKOUT_IN).catch(DEFAULT_SETTINGS.checkoutIn),
     })
     .catch(DEFAULT_SETTINGS),
   profile: z

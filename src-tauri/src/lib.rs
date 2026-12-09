@@ -1,8 +1,10 @@
 //! Native shell for Nexus. The UI lives in the web frontend (`src/`); this
 //! crate creates the window, registers plugins, finds installed games
-//! (`games/`) and talks to the Steam Web API (`steam/`). Opening store pages goes through the opener plugin, limited to
-//! store URLs in `capabilities/`.
+//! (`games/`), talks to the Steam Web API (`steam/`) and opens store pages in
+//! a checkout window (`checkout.rs`). Other links go through the opener
+//! plugin, limited to store URLs in `capabilities/`.
 
+mod checkout;
 mod games;
 mod steam;
 
@@ -20,7 +22,8 @@ pub fn run() {
             steam::steam_link,
             steam::steam_unlink,
             steam::steam_library,
-            steam::steam_achievements
+            steam::steam_achievements,
+            checkout::open_checkout
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nexus");

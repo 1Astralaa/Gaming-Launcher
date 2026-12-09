@@ -33,7 +33,7 @@ pub enum Store {
 }
 
 impl Store {
-    fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             Store::Steam => "steam",
             Store::Epic => "epic",
@@ -209,7 +209,7 @@ fn store_client(store: Store) -> String {
     }
 }
 
-fn parse_store(id: &str) -> Option<Store> {
+pub(crate) fn parse_store(id: &str) -> Option<Store> {
     [
         Store::Steam,
         Store::Epic,

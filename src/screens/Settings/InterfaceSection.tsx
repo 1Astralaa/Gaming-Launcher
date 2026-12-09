@@ -2,7 +2,7 @@ import { Card } from '@/components/Card/Card';
 import { ChipGroup, type ChipOption } from '@/components/ChipGroup/ChipGroup';
 import { Switch } from '@/components/Switch/Switch';
 import { useAppStore } from '@/state/appStore';
-import type { Motion } from '@/state/settings';
+import type { CheckoutIn, Motion } from '@/state/settings';
 import styles from './InterfaceSection.module.css';
 
 const MOTION_OPTIONS: readonly ChipOption<Motion>[] = [
@@ -11,9 +11,15 @@ const MOTION_OPTIONS: readonly ChipOption<Motion>[] = [
   { value: 'full', label: 'Full' },
 ];
 
+const CHECKOUT_OPTIONS: readonly ChipOption<CheckoutIn>[] = [
+  { value: 'nexus', label: 'Nexus window' },
+  { value: 'browser', label: 'Browser' },
+];
+
 export function InterfaceSection() {
   const hoverAnimations = useAppStore((s) => s.settings.hoverAnimations);
   const motion = useAppStore((s) => s.settings.motion);
+  const checkoutIn = useAppStore((s) => s.settings.checkoutIn);
   const updateSettings = useAppStore((s) => s.updateSettings);
 
   return (
@@ -48,6 +54,23 @@ export function InterfaceSection() {
           value={motion}
           onChange={(value) => {
             updateSettings({ motion: value });
+          }}
+        />
+      </div>
+      <div className={styles.stack}>
+        <div>
+          <div className={styles.title}>Open store checkout in</div>
+          <div className={styles.description}>
+            Where Buy opens the store&apos;s page. Either way you sign in and pay on the store&apos;s own
+            site. Use Browser if a sign-in (such as Google) refuses to work in the Nexus window.
+          </div>
+        </div>
+        <ChipGroup
+          label="Open store checkout in"
+          options={CHECKOUT_OPTIONS}
+          value={checkoutIn}
+          onChange={(value) => {
+            updateSettings({ checkoutIn: value });
           }}
         />
       </div>

@@ -2,6 +2,8 @@ import { Button } from '@/components/Button/Button';
 import { Tag } from '@/components/Tag/Tag';
 import { STORE_META } from '@/data/stores';
 import type { Offer, StoreId } from '@/data/types';
+import { hasCheckoutWindow } from '@/platform/checkout';
+import { useAppStore } from '@/state/appStore';
 import styles from './BuyOptions.module.css';
 import { CartToggle } from './CartToggle';
 import { Price } from './Price';
@@ -18,6 +20,7 @@ interface BuyOptionsProps {
 /** One row per store selling the game: price, Buy and Add to cart, or "In your library". */
 export function BuyOptions({ title, offers, ownedOn }: BuyOptionsProps) {
   const cheapest = offers[0]?.price.amountMinor;
+  const inBrowser = useAppStore((s) => s.settings.checkoutIn === 'browser') || !hasCheckoutWindow();
   return (
     <section className={styles.panel} aria-labelledby="buy-options">
       <h2 id="buy-options" className={styles.heading}>
@@ -57,7 +60,10 @@ export function BuyOptions({ title, offers, ownedOn }: BuyOptionsProps) {
           );
         })}
       </ul>
-      <p className={styles.note}>Buy opens the store&apos;s own page. Nexus never takes payment.</p>
+      <p className={styles.note}>
+        Buy opens the store&apos;s own page {inBrowser ? 'in your browser' : 'in a Nexus window'}. You sign in
+        and pay on the store&apos;s site; Nexus never sees your payment details.
+      </p>
     </section>
   );
 }
