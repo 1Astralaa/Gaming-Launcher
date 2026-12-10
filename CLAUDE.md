@@ -11,7 +11,7 @@ Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec 
 | Run in browser (UI only)  | `npm run dev` then open http://localhost:1420                                             |
 | Run desktop app           | `npm run app:dev`                                                                         |
 | Build frontend            | `npm run build`                                                                           |
-| Build installers          | `npm run app:build`                                                                       |
+| Build Windows installer   | `npm run app:build` (NSIS, `src-tauri/target/release/bundle/nsis`)                        |
 | Type check                | `npm run typecheck`                                                                       |
 | Lint (ESLint + Stylelint) | `npm run lint`                                                                            |
 | Format                    | `npm run format` / `npm run format:check`                                                 |
@@ -43,13 +43,14 @@ src/
     index.ts        App-wide `providers` singleton
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload, refreshResources)
     hooks.ts        useOwnedGames (one entry per game), useLibrary (store copies, merged with install scan),
-                    useInstalled, useAchievements, useCatalog, useOfferComparison, storeIsLive
+                    useInstalled, useAchievements, useCatalog, useOfferComparison, storeIsLive, useUpdate
     player.ts       Nexus-level mock data (player level) and greeting
     social.ts       Friends list (mock/friends.json) and presence labels
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
                   steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements),
-                  checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app)
+                  checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app),
+                  updates.ts (checkForUpdate, installUpdate: updater plugin, then relaunch)
   state/          Zustand store (settings, profile, connections, playWith, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store (plus StoreGameScreen at /store/game/:gameId), Library,
                   Settings, Profile
@@ -64,6 +65,7 @@ src-tauri/        Rust shell: window config, opener plugin, capabilities (store-
   src/steam/        Steam Web API client: api.rs (pure response parsing, recorded-response tests),
                     mod.rs (key in OS credential store via keyring, reqwest calls, Tauri commands)
 docs/             Screenshot and app icon source
+.github/workflows ci.yml (checks on PRs and main), release.yml (installer on PRs; signed GitHub Release on v* tags)
 ```
 
 ## Conventions
@@ -153,6 +155,9 @@ docs/             Screenshot and app icon source
 - Steam Web API key: entered in Settings, sent once to the shell, checked with Steam, stored in the OS credential store (`keyring`, service "Nexus"). The UI only gets `SteamStatus` (linked, SteamID, name), never the key. All Steam requests are made in Rust.
 - Linked Steam replaces the Steam sample library; Connect/Disconnect still only hide or show Steam. Unlink deletes the key. After link/unlink, `refreshResources` reloads library, achievements and account entries.
 - Steam achievement counts are fetched only for played games with stats, 8 at a time, and cached in the shell until play time changes.
+- Distribution (owner confirmed): one NSIS installer (`bundle.targets: ["nsis"]`), per-user install (no admin), WebView2 bootstrapper if missing. Not code-signed for now, so SmartScreen warns; signing can be added later.
+- Updates (owner confirmed): tauri-plugin-updater reads `latest.json` from the latest GitHub Release (public repo). Release builds (`release.yml`, on `v*` tags) turn on `createUpdaterArtifacts` and inject the public key from the `TAURI_UPDATER_PUBKEY` variable; the private key and password are repo secrets the owner created on their PC. Local builds have an empty pubkey, so they refuse every update. Version lives in `package.json` (tauri.conf reads it) and must match `Cargo.toml` and the tag.
+- Nexus checks for an update once per session at start; the side menu links to Settings, About Nexus, which installs (passive NSIS) and relaunches.
 - Steam cover art loads from `cdn.cloudflare.steamstatic.com` (allowed in the CSP `img-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
 
 ## Limitations and rules

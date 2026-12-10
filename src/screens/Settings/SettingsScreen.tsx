@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { AboutSection } from './AboutSection';
 import { AccountsSection } from './AccountsSection';
 import { InstalledGamesSection } from './InstalledGamesSection';
 import { InterfaceSection } from './InterfaceSection';
@@ -24,6 +25,7 @@ export function SettingsScreen() {
           <ThemeSection />
           <SoundSection />
           <InterfaceSection />
+          <AboutSection />
         </div>
       </div>
     </>

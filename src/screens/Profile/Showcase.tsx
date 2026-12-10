@@ -4,7 +4,7 @@ import { ChipGroup, type ChipOption } from '@/components/ChipGroup/ChipGroup';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import type { Game } from '@/data/types';
 import styles from './Showcase.module.css';
-import { showcaseRows, type ShowcaseMode } from './showcase';
+import { showcaseRows, type ShowcaseMode } from './showcaseRows';
 
 const MODES: readonly ChipOption<ShowcaseMode>[] = [
   { value: 'achievements', label: 'Achievements' },

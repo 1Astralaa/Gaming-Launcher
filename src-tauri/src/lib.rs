@@ -1,7 +1,8 @@
 //! Native shell for Nexus. The UI lives in the web frontend (`src/`); this
 //! crate creates the window, registers plugins, finds installed games
 //! (`games/`), talks to the Steam Web API (`steam/`) and opens store pages in
-//! a checkout window (`checkout.rs`). Other links go through the opener
+//! a checkout window (`checkout.rs`). Updates come from GitHub Releases
+//! through the updater plugin. Other links go through the opener
 //! plugin, limited to store URLs in `capabilities/`.
 
 mod checkout;
@@ -12,6 +13,8 @@ mod steam;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(games::Installed::default())
         .manage(steam::Steam::default())
         .invoke_handler(tauri::generate_handler![

@@ -107,6 +107,21 @@
   min-height: var(--space-6);
 }
 
+.update {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.update:hover {
+  color: var(--color-on-accent);
+}
+
 .me {
   display: flex;
   align-items: center;

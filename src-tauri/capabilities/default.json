@@ -1,22 +1,42 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for the main window. External links are limited to store pages, store clients and the Steam Web API key page.",
+  "description": "Permissions for the main window: updates, restart after an update, and external links limited to store pages, store clients and the Steam Web API key page.",
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "updater:default",
+    "process:allow-restart",
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://store.steampowered.com/*" },
-        { "url": "https://steamcommunity.com/dev/apikey" },
-        { "url": "https://store.epicgames.com/*" },
-        { "url": "https://*.itch.io/*" },
-        { "url": "https://www.xbox.com/*" },
-        { "url": "https://www.gog.com/*" },
-        { "url": "steam://*" },
-        { "url": "com.epicgames.launcher://*" },
-        { "url": "ms-windows-store://*" }
+        {
+          "url": "https://store.steampowered.com/*"
+        },
+        {
+          "url": "https://steamcommunity.com/dev/apikey"
+        },
+        {
+          "url": "https://store.epicgames.com/*"
+        },
+        {
+          "url": "https://*.itch.io/*"
+        },
+        {
+          "url": "https://www.xbox.com/*"
+        },
+        {
+          "url": "https://www.gog.com/*"
+        },
+        {
+          "url": "steam://*"
+        },
+        {
+          "url": "com.epicgames.launcher://*"
+        },
+        {
+          "url": "ms-windows-store://*"
+        }
       ]
     }
   ]
