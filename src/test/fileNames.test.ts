@@ -1,5 +1,3 @@
-import { readdirSync } from 'node:fs';
-import { join, parse } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -7,26 +5,33 @@ import { describe, expect, it } from 'vitest';
  * `showcase.ts` there. Imports leave out the extension, so two files in one
  * folder must not share a name that differs only in case.
  */
-function clashes(dir: string): string[] {
-  const entries = readdirSync(dir, { withFileTypes: true });
+const FILES = Object.keys(import.meta.glob('/src/**/*.{ts,tsx,css}'));
+
+function clashes(paths: readonly string[]): string[] {
   const seen = new Map<string, string>();
   const found: string[] = [];
-  for (const entry of entries) {
-    if (entry.isDirectory()) {
-      found.push(...clashes(join(dir, entry.name)));
-      continue;
-    }
-    const name = parse(entry.name).name.replace(/\.(test|module)$/, '');
-    const key = name.toLowerCase();
+  for (const path of paths) {
+    const stem = path.replace(/(\.test|\.module)?\.(ts|tsx|css)$/, '');
+    const key = stem.toLowerCase();
     const other = seen.get(key);
-    if (other !== undefined && other !== name) found.push(`${join(dir, other)} / ${join(dir, name)}`);
-    seen.set(key, name);
+    if (other !== undefined && other !== stem) found.push(`${other} / ${stem}`);
+    seen.set(key, stem);
   }
   return found;
 }
 
 describe('file names', () => {
+  it('finds the source files', () => {
+    expect(FILES).toContain('/src/main.tsx');
+  });
+
   it('never differ only in letter case (Windows would mix them up)', () => {
-    expect(clashes('src')).toEqual([]);
+    expect(clashes(FILES)).toEqual([]);
+  });
+
+  it('spots a clash', () => {
+    expect(clashes(['/src/a/Showcase.tsx', '/src/a/showcase.ts'])).toEqual([
+      '/src/a/Showcase / /src/a/showcase',
+    ]);
   });
 });
