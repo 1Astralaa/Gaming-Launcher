@@ -2,6 +2,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { selectConnectedStores, useAppStore } from '@/state/appStore';
 import { providers } from '.';
 import { scanInstalledGames } from '@/platform/games';
+import { checkForUpdate } from '@/platform/updates';
 import { mergeInstalled } from './installed';
 import { groupCopies, type OwnedGame } from './owned';
 import { compareOffers, loadCatalog, loadLibrary, type Loaded } from './library';
@@ -80,4 +81,9 @@ export function useOfferComparison(canonicalId: string | undefined) {
   return useResource(`offers:${canonicalId ?? 'none'}`, async () =>
     canonicalId ? compareOffers(providers, STORE_IDS, canonicalId) : { items: [], failures: [] },
   );
+}
+
+/** The update check, run once per session and shared by the side menu and Settings. */
+export function useUpdate() {
+  return useResource('update', checkForUpdate);
 }

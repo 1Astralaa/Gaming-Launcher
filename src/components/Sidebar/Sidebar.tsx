@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router';
 import { NAV_ENTRIES, PROFILE_PATH, navIndexForPath } from '@/app/routes';
 import { Avatar } from '@/components/Avatar/Avatar';
 import { moveFocusWithArrows } from '@/components/keyboard/arrowFocus';
+import { useUpdate } from '@/data/hooks';
 import { useAppStore } from '@/state/appStore';
 import styles from './Sidebar.module.css';
 
@@ -14,6 +15,7 @@ export function Sidebar() {
   const { pathname } = useLocation();
   const activeIndex = navIndexForPath(pathname);
   const displayName = useAppStore((s) => s.profile.displayName);
+  const update = useUpdate();
 
   // Remember the last menu position so the highlight fades in place rather than jumping.
   const [indicatorIndex, setIndicatorIndex] = useState(Math.max(activeIndex, 0));
@@ -53,6 +55,12 @@ export function Sidebar() {
       </div>
 
       <div className={styles.spacer} />
+
+      {update.data?.update && (
+        <NavLink to="/settings" className={`${styles.update} lift`}>
+          Update available: {update.data.update.version}
+        </NavLink>
+      )}
 
       <NavLink to={PROFILE_PATH} className={`${styles.me} lift`}>
         <Avatar size="sm" />

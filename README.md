@@ -57,6 +57,14 @@ The desktop app checks the key with Steam and stores it in the operating system'
 
 Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/doc/webapi_overview), [IPlayerService](https://partner.steamgames.com/doc/webapi/IPlayerService), [ISteamUserStats](https://partner.steamgames.com/doc/webapi/ISteamUserStats). Valve's [API terms](https://steamcommunity.com/dev/apiterms) limit use of a key to your own account and rate.
 
+## Download (Windows)
+
+1. Open the [latest release](https://github.com/1Astralaa/Gaming-Launcher/releases/latest) and download `Nexus_<version>_x64-setup.exe`.
+2. Run it. Nexus installs for your Windows account only, so it needs no administrator rights, and adds a Start menu shortcut. If Windows' WebView2 runtime is missing (it ships with Windows 10 and 11), the installer fetches it.
+3. The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**. See Microsoft's page on [SmartScreen](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
+
+Nexus checks for a newer release each time it starts. When there is one, the side menu shows "Update available" and Settings, About Nexus installs it and restarts. Updates are signed with the project's update key, and Nexus refuses any update that key did not sign. Uninstall from Windows Settings, Apps. Your settings are kept in your Windows profile and survive updates.
+
 ## Getting started
 
 ### Prerequisites
@@ -87,8 +95,30 @@ cd src-tauri && cargo test   # installed-game detection
 ### Build
 
 ```bash
-npm run app:build  # installers in src-tauri/target/release/bundle
+npm run app:build  # Windows installer in src-tauri/target/release/bundle/nsis
 ```
+
+Local builds cannot install updates: only release builds carry the update key.
+
+### Releasing
+
+Releases are built by `.github/workflows/release.yml` on GitHub's Windows runners. Every pull request also builds the installer and attaches it to the workflow run.
+
+One-time setup, on your own PC (the private key never leaves it except into GitHub's encrypted secrets):
+
+1. Run `npx tauri signer generate -w nexus-update.key` and choose a password. It writes `nexus-update.key` (private) and `nexus-update.key.pub` (public). Keep both somewhere safe: without the private key, installed copies can't receive updates and would need reinstalling.
+2. In the GitHub repository, open Settings, Secrets and variables, Actions:
+   - Secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of `nexus-update.key`
+   - Secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password
+   - Variable `TAURI_UPDATER_PUBKEY`: the contents of `nexus-update.key.pub`
+
+Each release:
+
+1. Set the same new version in `package.json` and `src-tauri/Cargo.toml` (for example `0.2.0`) and merge it to `main`.
+2. Push a tag for it: `git tag v0.2.0` then `git push origin v0.2.0`.
+3. The workflow checks the tag matches the version, builds the installer, signs the update files and publishes the release with `latest.json`, which installed copies read.
+
+See Tauri's guides on the [updater](https://v2.tauri.app/plugin/updater/) and the [Windows installer](https://v2.tauri.app/distribute/windows-installer/).
 
 ## Project structure
 
@@ -144,6 +174,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
 9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
 10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
+11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
 
 ## License
 
