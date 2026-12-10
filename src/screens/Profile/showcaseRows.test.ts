@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '@/data/types';
-import { showcaseRows } from './showcase';
+import { showcaseRows } from './showcaseRows';
 
 const game = (id: string, unlocked: number, total: number, minutes: number) =>
   ({
