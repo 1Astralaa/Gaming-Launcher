@@ -1,9 +1,12 @@
 # Nexus
 
 [![CI](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/1Astralaa/Gaming-Launcher)](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A desktop game launcher that shows your games from several stores in one library.
+
+**[Download Nexus for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Nexus_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Nexus updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
 
 ![Nexus home screen](docs/screenshot.png)
 
@@ -106,17 +109,19 @@ Releases are built by `.github/workflows/release.yml` on GitHub's Windows runner
 
 One-time setup, on your own PC (the private key never leaves it except into GitHub's encrypted secrets):
 
-1. Run `npx tauri signer generate -w nexus-update.key` and choose a password. It writes `nexus-update.key` (private) and `nexus-update.key.pub` (public). Keep both somewhere safe: without the private key, installed copies can't receive updates and would need reinstalling.
-2. In the GitHub repository, open Settings, Secrets and variables, Actions:
-   - Secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of `nexus-update.key`
-   - Secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password
-   - Variable `TAURI_UPDATER_PUBKEY`: the contents of `nexus-update.key.pub`
+1. In PowerShell, run `npx.cmd @tauri-apps/cli@2 signer generate -w "$env:USERPROFILE\nexus-update.key" --ci`. It writes `nexus-update.key` (private) and `nexus-update.key.pub` (public) with no password. Keep both somewhere safe: without the private key, installed copies can't receive updates and would need reinstalling. (Use `npx.cmd`, not `npx`: PowerShell's default script policy blocks `npx.ps1`.)
+2. In the GitHub repository, open Settings, Secrets and variables, Actions. Names must match exactly; GitHub can't rename an entry, so delete and re-add a wrong one.
+   - **Secrets** tab, Repository secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of `nexus-update.key`. Copy them with `Get-Content "$env:USERPROFILE\nexus-update.key" -Raw | Set-Clipboard`, not the file's path.
+   - **Variables** tab, Repository variable `TAURI_UPDATER_PUBKEY`: the contents of `nexus-update.key.pub`, copied the same way.
+   - Only if the key has a password: secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
 Each release:
 
 1. Set the same new version in `package.json` and `src-tauri/Cargo.toml` (for example `0.2.0`) and merge it to `main`.
-2. Push a tag for it: `git tag v0.2.0` then `git push origin v0.2.0`.
-3. The workflow checks the tag matches the version, builds the installer, signs the update files and publishes the release with `latest.json`, which installed copies read.
+2. Create the tag: on GitHub, Releases, Draft a new release, tag `v0.2.0` (it must start with `v` and match the version), target `main`, Publish. Or from a clone: `git tag v0.2.0` then `git push origin v0.2.0`.
+3. The workflow checks the tag matches the version, builds the installer, signs the update files and attaches them and `latest.json`, which installed copies read, to the release.
+
+If the build fails, the log says why: a missing secret or variable stops it at "Check the tag, version and update key"; "Wrong password" or "failed to decode secret key" at signing means the secret doesn't match the key file. Fix the setting, then use Re-run failed jobs on that run; no new tag is needed.
 
 See Tauri's guides on the [updater](https://v2.tauri.app/plugin/updater/) and the [Windows installer](https://v2.tauri.app/distribute/windows-installer/).
 

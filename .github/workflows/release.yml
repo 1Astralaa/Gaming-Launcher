@@ -48,7 +48,9 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1
           fi
           if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$UPDATER_PUBKEY" ]; then
-            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret and TAURI_UPDATER_PUBKEY variable (see README, Releasing)"; exit 1
+            [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] && echo "::error::Repository secret TAURI_SIGNING_PRIVATE_KEY is missing or empty (see README, Releasing)"
+            [ -z "$UPDATER_PUBKEY" ] && echo "::error::Repository variable TAURI_UPDATER_PUBKEY is missing or empty (see README, Releasing)"
+            exit 1
           fi
           # Release builds make signed update files and trust the project's update key.
           node -e "require('fs').writeFileSync('src-tauri/tauri.release.json', JSON.stringify({bundle:{createUpdaterArtifacts:true},plugins:{updater:{pubkey:process.env.UPDATER_PUBKEY}}}))"
@@ -59,6 +61,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          # Empty when the key has no password (the default here).
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
