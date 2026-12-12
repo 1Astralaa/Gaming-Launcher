@@ -10,7 +10,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam for now, with your own Steam Web API key), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam, GOG or itch.io for now), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
 
 ## Features
 
@@ -42,9 +42,11 @@ Installed games are real: on Windows the desktop app reads each store's own inst
 | ---------- | --------------------- | ---------------------- | ----------------------------- | ----------------------------------------------------------------- |
 | Steam      | Real once linked      | Real once linked       | Real (Steam store API)        | Found from Steam's library folders, started through Steam         |
 | Epic Games | Not connectable yet   | Not connectable yet    | Search opens Epic's own site  | Found from the launcher's manifests, started through the launcher |
-| itch.io    | Not connectable yet   | Not offered by itch.io | Search opens itch.io's site   | Found from the itch app's database, started through the itch app  |
+| itch.io    | Games once connected  | Not offered by itch.io | Search opens itch.io's site   | Found from the itch app's database, started through the itch app  |
 | Xbox       | Not connectable yet   | Not connectable yet    | Search opens xbox.com         | Found in XboxGames folders, started through Windows               |
-| GOG        | Not connectable yet   | Not connectable yet    | Real (GOG catalog API)        | Found in the registry, started through GOG Galaxy (or directly)   |
+| GOG        | Games once connected  | Not read yet           | Real (GOG catalog API)        | Found in the registry, started through GOG Galaxy (or directly)   |
+
+GOG and itch.io do not give other apps your play time, so those games show none.
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -59,6 +61,25 @@ The Steam link has been written against Valve's documented API responses and tes
 The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app.
 
 Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/doc/webapi_overview), [IPlayerService](https://partner.steamgames.com/doc/webapi/IPlayerService), [ISteamUserStats](https://partner.steamgames.com/doc/webapi/ISteamUserStats). Valve's [API terms](https://steamcommunity.com/dev/apiterms) limit use of a key to your own account and rate.
+
+### Connecting GOG
+
+GOG has no public API for other apps. Nexus uses the same sign-in that GOG Galaxy and open-source launchers such as [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) and [Lutris](https://github.com/lutris/lutris) use; the community documents it at [gogapidocs.readthedocs.io](https://gogapidocs.readthedocs.io/en/latest/auth.html). GOG could change or block it without notice.
+
+1. In Nexus, open Settings, Store accounts, choose GOG, then Sign in with GOG.
+2. A window shows GOG's own sign-in page. Sign in there; Nexus never sees your password.
+3. The window closes and your GOG games appear in the Library.
+
+Nexus keeps only GOG's sign-in token, in Windows Credential Manager. Disconnect GOG deletes it.
+
+### Connecting itch.io
+
+itch.io has an [official API](https://itch.io/docs/api/serverside) that lists the games you own.
+
+1. Create an API key on itch.io at [Settings, API keys](https://itch.io/user/settings/api-keys).
+2. In Nexus, open Settings, Store accounts, choose itch.io, paste the key and choose Connect itch.io.
+
+The key is checked with itch.io and kept in Windows Credential Manager, like the Steam key. Only games are listed (not books, tools or soundtracks).
 
 ## Download (Windows)
 
@@ -166,7 +187,8 @@ Games are matched across stores by `canonicalId`, a slug of the title such as `e
 ### Candidate real adapters
 
 - **Steam**: built (see Linking Steam above).
-- **GOG, itch.io, Epic Games, Xbox**: planned next (stages 13 and 14).
+- **GOG, itch.io**: built (owned games only; see above). Not yet tried against live accounts.
+- **Epic Games, Xbox**: planned next (stage 14).
 
 ## Roadmap
 
@@ -182,6 +204,8 @@ Games are matched across stores by `canonicalId`, a slug of the title such as `e
 10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
 11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
 12. No sample data: the app starts empty, the Store shows real Steam and GOG games and prices, and Settings has one Store accounts card with a store picker (done)
+13. Connect GOG (its own sign-in page) and itch.io (API key) (done; not yet tried with live accounts)
+14. Connect Epic Games and Xbox
 
 ## License
 

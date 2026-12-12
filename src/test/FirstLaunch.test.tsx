@@ -10,6 +10,8 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: vi.fn(() => t
 
 /** A stand-in for the desktop shell, answering in the shapes the Rust commands send. */
 let linked = false;
+let gogLinked = false;
+let itchLinked = false;
 function shell(command: string, args?: Record<string, unknown>): Promise<unknown> {
   const status = () =>
     linked
@@ -62,6 +64,41 @@ function shell(command: string, args?: Record<string, unknown>): Promise<unknown
               },
             ],
       );
+    case 'gog_status':
+      return Promise.resolve(
+        gogLinked ? { linked: true, username: 'Astrala' } : { linked: false, username: null },
+      );
+    case 'gog_link':
+      gogLinked = true;
+      return Promise.resolve({ linked: true, username: 'Astrala' });
+    case 'gog_unlink':
+      gogLinked = false;
+      return Promise.resolve(null);
+    case 'gog_library':
+      return Promise.resolve([
+        {
+          productId: '1207658924',
+          pageId: 'unreal_gold',
+          title: 'Unreal Gold',
+          coverUrl: 'https://images-2.gog-statics.com/abc_392.jpg',
+        },
+      ]);
+    case 'itch_status':
+      return Promise.resolve(
+        itchLinked ? { linked: true, username: 'leafo' } : { linked: false, username: null },
+      );
+    case 'itch_link':
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- mirrors Tauri, which rejects with the string
+      if (args?.key !== 'ITCHKEY') return Promise.reject('itch.io did not accept the API key.');
+      itchLinked = true;
+      return Promise.resolve({ linked: true, username: 'leafo' });
+    case 'itch_unlink':
+      itchLinked = false;
+      return Promise.resolve(null);
+    case 'itch_library':
+      return Promise.resolve([
+        { productId: '101', pageId: 'halfmoon/paper-comets', title: 'Paper Comets', coverUrl: null },
+      ]);
     case 'store_details':
       return Promise.resolve(null);
     default:
@@ -71,6 +108,8 @@ function shell(command: string, args?: Record<string, unknown>): Promise<unknown
 
 beforeEach(() => {
   linked = false;
+  gogLinked = false;
+  itchLinked = false;
   vi.mocked(isTauri).mockReturnValue(true);
   vi.mocked(invoke)
     .mockReset()
@@ -161,5 +200,45 @@ describe('Steam account', () => {
     expect(
       await screen.findByText('Linking a Steam account works in the Nexus desktop app.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('GOG and itch.io accounts', () => {
+  it('signs in to GOG through its own page and shows the GOG library', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'GOG' }));
+    await user.click(await card.findByRole('button', { name: 'Sign in with GOG' }));
+    expect(invoke).toHaveBeenCalledWith('gog_link', undefined);
+    expect(await card.findByText('Astrala')).toBeInTheDocument();
+    expect(await card.findByText('Connected: GOG.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Library/ }));
+    expect(await screen.findByLabelText('Unreal Gold details')).toHaveTextContent('GOG');
+    expect(screen.getByRole('button', { name: 'Install Unreal Gold' })).toBeInTheDocument();
+  });
+
+  it('connects itch.io with an API key, and disconnects', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'itch.io' }));
+    const key = await card.findByLabelText('itch.io API key');
+    expect(key).toHaveAttribute('type', 'password');
+
+    await user.type(key, 'WRONG');
+    await user.click(card.getByRole('button', { name: 'Connect itch.io' }));
+    expect(await card.findByText('itch.io did not accept the API key.')).toBeInTheDocument();
+
+    await user.clear(card.getByLabelText('itch.io API key'));
+    await user.type(card.getByLabelText('itch.io API key'), 'ITCHKEY');
+    await user.click(card.getByRole('button', { name: 'Connect itch.io' }));
+    expect(await card.findByText('leafo')).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('itch_link', { key: 'ITCHKEY' });
+
+    await user.click(card.getByRole('button', { name: 'Disconnect itch.io' }));
+    expect(await card.findByLabelText('itch.io API key')).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('itch_unlink', undefined);
   });
 });

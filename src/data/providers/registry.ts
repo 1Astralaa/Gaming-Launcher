@@ -1,6 +1,8 @@
 import type { PurchaseTarget, StoreId } from '../types';
+import { gogBridge, itchBridge, type AccountBridge } from '@/platform/accounts';
 import { steamBridge, type SteamBridge } from '@/platform/steam';
 import { NotConnectedProvider } from './NotConnectedProvider';
+import { ShellAccountProvider } from './ShellAccountProvider';
 import { SteamProvider } from './SteamProvider';
 import type { StoreProvider } from './StoreProvider';
 
@@ -31,15 +33,21 @@ export const PURCHASE_TARGETS: Readonly<Record<StoreId, (productId: string) => P
 export interface ProviderBridges {
   /** The desktop shell's Steam client; tests pass recorded responses. */
   steam?: SteamBridge;
+  gog?: AccountBridge;
+  itch?: AccountBridge;
 }
 
 /** Builds the provider for every store. Stores with no sign-in yet are never connected. */
-export function createProviders({ steam = steamBridge }: ProviderBridges = {}): ProviderMap {
+export function createProviders({
+  steam = steamBridge,
+  gog = gogBridge,
+  itch = itchBridge,
+}: ProviderBridges = {}): ProviderMap {
   return {
     steam: new SteamProvider(steam),
     epic: new NotConnectedProvider('epic'),
-    itch: new NotConnectedProvider('itch'),
+    itch: new ShellAccountProvider('itch', itch),
     xbox: new NotConnectedProvider('xbox'),
-    gog: new NotConnectedProvider('gog'),
+    gog: new ShellAccountProvider('gog', gog),
   };
 }

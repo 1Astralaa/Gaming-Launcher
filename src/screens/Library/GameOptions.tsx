@@ -12,7 +12,7 @@ export function GameOptions({ game }: { game: Game }) {
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const store = STORE_META[game.store].name;
-  const target = PURCHASE_TARGETS[game.store](game.productId);
+  const target = PURCHASE_TARGETS[game.store](game.pageId ?? game.productId);
 
   useEffect(() => {
     if (!open) return;

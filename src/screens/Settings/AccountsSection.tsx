@@ -6,6 +6,8 @@ import { STORE_META } from '@/data/stores';
 import { STORE_IDS, type StoreId } from '@/data/types';
 import styles from './AccountsSection.module.css';
 import { ConnectedAccount } from './ConnectedAccount';
+import { GogAccount } from './GogAccount';
+import { ItchAccount } from './ItchAccount';
 import { SteamAccount } from './SteamAccount';
 
 const OPTIONS: readonly ChipOption<StoreId>[] = STORE_IDS.map((id) => ({
@@ -22,6 +24,8 @@ function StoreAccount({ store }: { store: StoreId }) {
   const account = useAccounts().data?.find((a) => a.store === store);
   if (store === 'steam') return <SteamAccount />;
   if (account?.status === 'connected') return <ConnectedAccount account={account} />;
+  if (store === 'gog') return <GogAccount />;
+  if (store === 'itch') return <ItchAccount />;
   const name = STORE_META[store].name;
   return (
     <p className={styles.note}>
