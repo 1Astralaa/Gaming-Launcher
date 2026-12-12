@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { storeIsLive, useInstalled } from '@/data/hooks';
+import { useInstalled } from '@/data/hooks';
 import { STORE_META } from '@/data/stores';
 import type { LibraryGame } from '@/data/types';
 import { GameActionError, installGame, launchGame } from '@/platform/games';
@@ -57,11 +57,7 @@ export function PlayButton({ game, variant, wide = false }: PlayButtonProps) {
     if (game.install === 'installed') {
       void run(() => launchGame(game.id), `Starting ${game.title} through ${store}.`);
     } else if (game.install === 'notInstalled') {
-      if (storeIsLive(game.store)) {
-        void run(() => installGame(game.store, game.productId), `Opening ${store} to install ${game.title}.`);
-      } else {
-        setMessage(`${game.title} is sample data from a mock store, so there is nothing to install.`);
-      }
+      void run(() => installGame(game.store, game.productId), `Opening ${store} to install ${game.title}.`);
     } else if (scan.status === 'loading') {
       setMessage('Still looking for installed games. Try again in a moment.');
     } else if (scan.status === 'error') {

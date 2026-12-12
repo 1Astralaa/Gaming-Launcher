@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '@/test/renderApp';
 
+// The real providers and catalog, not the fixtures: this is what a new user sees.
+vi.unmock('@/data/index');
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: vi.fn(() => true) }));
 
 /** A stand-in for the desktop shell, answering in the shapes the Rust commands send. */
@@ -38,6 +40,30 @@ function shell(command: string, args?: Record<string, unknown>): Promise<unknown
           achievementsTotal: 51,
         },
       ]);
+    case 'store_featured':
+      return Promise.resolve(
+        args?.store === 'steam'
+          ? [
+              {
+                productId: '620',
+                title: 'Portal 2',
+                coverUrl: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/header.jpg',
+                genres: [],
+                price: { finalMinor: 79, initialMinor: 799, currency: 'GBP' },
+              },
+            ]
+          : [
+              {
+                productId: 'unreal_gold',
+                title: 'Unreal Gold',
+                coverUrl: null,
+                genres: ['Shooter'],
+                price: { finalMinor: 799, initialMinor: 799, currency: 'GBP' },
+              },
+            ],
+      );
+    case 'store_details':
+      return Promise.resolve(null);
     default:
       return Promise.reject(new Error(`Unexpected command ${command}`));
   }
@@ -51,18 +77,53 @@ beforeEach(() => {
     .mockImplementation((cmd, args) => shell(cmd, args as Record<string, unknown>));
 });
 
+function accountsCard() {
+  const card = screen.getByRole('heading', { name: 'Store accounts' }).closest('section');
+  if (!card) throw new Error('Store accounts card not found');
+  return within(card);
+}
+
+describe('first launch', () => {
+  it('shows no games, stats or friends until a store is connected', async () => {
+    renderApp('/library');
+    expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
+    expect(screen.queryAllByRole('button', { name: /achievements/ })).toEqual([]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeInTheDocument();
+    expect(screen.getByText('0 games · 0 hours played')).toBeInTheDocument();
+  });
+
+  it('greets a plain default profile with no level', async () => {
+    renderApp('/profile');
+    expect(screen.getByRole('heading', { level: 1, name: 'Player' })).toBeInTheDocument();
+    expect(screen.queryByText(/Level/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Friends' })).not.toBeInTheDocument();
+    await screen.findByText('Games owned');
+    expect(screen.getByText('Games owned', { selector: 'dt' }).nextElementSibling).toHaveTextContent('0');
+  });
+
+  it('lists real Steam and GOG games in the Store, with links to search the other stores', async () => {
+    renderApp('/store');
+    expect(await screen.findByRole('article', { name: 'Portal 2 on Steam' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Unreal Gold on GOG' })).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('store_featured', {
+      store: 'gog',
+      country: expect.any(String) as string,
+    });
+    const others = screen.getByRole('group', { name: 'Search other stores' });
+    expect(within(others).getByRole('button', { name: 'Browse Epic Games' })).toBeInTheDocument();
+  });
+});
+
 describe('Steam account', () => {
-  it('shows sample data until linked, then links with a key and profile', async () => {
+  it('links with a key and profile', async () => {
     const user = userEvent.setup();
     renderApp('/settings');
-    const card = (await screen.findByRole('heading', { name: 'Steam account' })).closest('section');
-    if (!card) throw new Error('Steam card not found');
-    const steam = within(card);
     expect(
-      await steam.findByText('Steam shows sample data until you link your account.'),
+      await screen.findByText('No stores connected yet. Choose a store to connect it.'),
     ).toBeInTheDocument();
+    const steam = accountsCard();
 
-    await user.click(steam.getByRole('button', { name: 'Link Steam' }));
+    await user.click(await steam.findByRole('button', { name: 'Link Steam' }));
     expect(steam.getByRole('alert')).toHaveTextContent('Enter your Web API key and your Steam profile.');
 
     await user.type(steam.getByLabelText('Web API key'), 'BADKEY');
@@ -76,28 +137,25 @@ describe('Steam account', () => {
     await user.click(steam.getByRole('button', { name: 'Link Steam' }));
     expect(await steam.findByText('Rabscuttle')).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith('steam_link', { key: 'GOODKEY', profile: 'rabscuttle' });
-
-    // The accounts list shows the Steam name too.
-    expect(await screen.findByText('Connected as Rabscuttle')).toBeInTheDocument();
+    expect(await steam.findByText('Connected: Steam.')).toBeInTheDocument();
   });
 
-  it('replaces the sample Steam library with the linked one, and back after unlinking', async () => {
+  it('shows the linked Steam library, and nothing again after unlinking', async () => {
     linked = true;
     const user = userEvent.setup();
     renderApp('/library');
-    expect(await screen.findByRole('button', { name: /Portal 2/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Lantern Keep/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Portal 2.*achievements/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Settings/ }));
     await user.click(await screen.findByRole('button', { name: 'Unlink Steam' }));
     expect(await screen.findByRole('button', { name: 'Link Steam' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Library/ }));
-    expect(await screen.findByRole('button', { name: /Lantern Keep/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Portal 2/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Connect a store' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Portal 2.*achievements/ })).not.toBeInTheDocument();
   });
 
-  it('explains that linking needs the desktop app in a browser', async () => {
+  it('explains that linking and the Store need the desktop app in a browser', async () => {
     vi.mocked(isTauri).mockReturnValue(false);
     renderApp('/settings');
     expect(

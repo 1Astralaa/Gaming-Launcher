@@ -1,11 +1,6 @@
-import epicData from '../mock/epic.json';
-import gogData from '../mock/gog.json';
-import itchData from '../mock/itch.json';
-import steamData from '../mock/steam.json';
-import xboxData from '../mock/xbox.json';
 import type { PurchaseTarget, StoreId } from '../types';
 import { steamBridge, type SteamBridge } from '@/platform/steam';
-import { MockStoreProvider, type MockProviderOptions } from './MockStoreProvider';
+import { NotConnectedProvider } from './NotConnectedProvider';
 import { SteamProvider } from './SteamProvider';
 import type { StoreProvider } from './StoreProvider';
 
@@ -33,25 +28,18 @@ export const PURCHASE_TARGETS: Readonly<Record<StoreId, (productId: string) => P
   gog: (id) => ({ webUrl: `https://www.gog.com/game/${encodeURIComponent(id)}` }),
 };
 
-type SharedOptions = Omit<MockProviderOptions, 'purchaseTarget' | 'capabilities'> & {
+export interface ProviderBridges {
   /** The desktop shell's Steam client; tests pass recorded responses. */
   steam?: SteamBridge;
-};
+}
 
-/**
- * Builds the provider for every store. Steam uses the Steam Web API once an
- * account is linked and sample data until then; the others are sample data.
- */
-export function createProviders({ steam = steamBridge, ...options }: SharedOptions = {}): ProviderMap {
-  const mock = (id: StoreId, data: unknown, extra: Partial<MockProviderOptions> = {}) =>
-    new MockStoreProvider(id, data, { ...options, purchaseTarget: PURCHASE_TARGETS[id], ...extra });
-
+/** Builds the provider for every store. Stores with no sign-in yet are never connected. */
+export function createProviders({ steam = steamBridge }: ProviderBridges = {}): ProviderMap {
   return {
-    steam: new SteamProvider(mock('steam', steamData), steam),
-    epic: mock('epic', epicData),
-    // itch.io has no achievement system.
-    itch: mock('itch', itchData, { capabilities: { achievements: false } }),
-    xbox: mock('xbox', xboxData),
-    gog: mock('gog', gogData),
+    steam: new SteamProvider(steam),
+    epic: new NotConnectedProvider('epic'),
+    itch: new NotConnectedProvider('itch'),
+    xbox: new NotConnectedProvider('xbox'),
+    gog: new NotConnectedProvider('gog'),
   };
 }

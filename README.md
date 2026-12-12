@@ -10,41 +10,41 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Prices and most store data are mock data; Steam can use your real library once you link it with your own Steam Web API key. On Windows, the desktop app finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam for now, with your own Steam Web API key), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
 
 ## Features
 
 - Home screen with a "continue playing" hero and recently played games
-- One library across Steam, Epic Games, itch.io, Xbox and GOG, with filters, sorting and achievement progress
+- One library across your connected store accounts, with filters, sorting and achievement progress
 - One card per game even when you own it on several stores; you choose which store's copy Play uses
 - Finds games installed on your PC (Windows) and starts them through their store; games not on the PC get an Install button that opens the store's app
-- Store browser with a page per game: every store's price, a Buy button for each, and a cart
-- Profile page with stats, an achievement showcase and a friends list (friends are mock data)
+- Store with real games and prices from Steam and GOG: featured sales, search, a page per game with both stores' prices and a Buy button for each, and a cart. Epic Games, itch.io and Xbox get a button that opens their own search
+- Profile page with stats and an achievement showcase from your connected accounts
 - Dark, Midnight and Light themes with five accent colours
 - Trailer volume, mute and autoplay settings
 - Options to turn off hover animations and reduce motion (or follow the system setting)
 - Keyboard use throughout: a skip link, arrow keys in the side menu and button rows, visible focus, and focus moved to the page title after navigating
 - Text and controls meet WCAG AA contrast in every theme and accent, checked by an automated test
-- Link a Steam account (with your own Web API key) to see your real Steam library, play time, achievements and cover art
-- Settings, profile and connected accounts are saved between launches
+- Store accounts in Settings: pick a store and connect it. Steam links with your own Web API key and brings in your real library, play time, achievements and cover art
+- Settings and profile are saved between launches; store sign-ins are kept in Windows Credential Manager
 
-Purchases are never processed by Nexus. In the desktop app, "Buy" opens the store's own page in a separate Nexus window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. Settings can send Buy to your browser instead, and Nexus falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
+Purchases are never processed by Nexus. In the desktop app, "Buy" opens the store's own page in a separate Nexus window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. The same window opens the store's own search for Epic Games, itch.io and Xbox. Settings can send Buy to your browser instead, and Nexus falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
 
 Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
 
 ## Supported stores
 
-Each store sits behind a common provider interface. Steam can use the real Steam Web API once you link an account; everything else, including all prices, comes from sample data in local JSON files.
+Each store sits behind a common provider interface. A store shows nothing until you connect it; there is no sample data. The Store's games and prices are read from Steam's store API and GOG's catalog API, the same public listings their own websites use, priced in your country's currency (from the system language). Neither API is formally documented for other apps, so a store change can break the Store until Nexus is updated.
 
 Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
 
-| Store      | Library                            | Achievements                       | Prices | Purchase                     | Installed games (Windows)                                         |
-| ---------- | ---------------------------------- | ---------------------------------- | ------ | ---------------------------- | ----------------------------------------------------------------- |
-| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Store page in a Nexus window | Found from Steam's library folders, started through Steam         |
-| Epic Games | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found from the launcher's manifests, started through the launcher |
-| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Store page in a Nexus window | Found from the itch app's database, started through the itch app  |
-| Xbox       | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in XboxGames folders, started through Windows               |
-| GOG        | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in the registry, started through GOG Galaxy (or directly)   |
+| Store      | Library and play time | Achievements           | Games and prices in the Store | Installed games (Windows)                                         |
+| ---------- | --------------------- | ---------------------- | ----------------------------- | ----------------------------------------------------------------- |
+| Steam      | Real once linked      | Real once linked       | Real (Steam store API)        | Found from Steam's library folders, started through Steam         |
+| Epic Games | Not connectable yet   | Not connectable yet    | Search opens Epic's own site  | Found from the launcher's manifests, started through the launcher |
+| itch.io    | Not connectable yet   | Not offered by itch.io | Search opens itch.io's site   | Found from the itch app's database, started through the itch app  |
+| Xbox       | Not connectable yet   | Not connectable yet    | Search opens xbox.com         | Found in XboxGames folders, started through Windows               |
+| GOG        | Not connectable yet   | Not connectable yet    | Real (GOG catalog API)        | Found in the registry, started through GOG Galaxy (or directly)   |
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -54,9 +54,9 @@ The Steam link has been written against Valve's documented API responses and tes
 
 1. Get a Web API key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (Valve's own page; any domain name works for the form).
 2. In your Steam privacy settings, set **Game details** to Public. Steam returns nothing for private libraries.
-3. In Nexus, open Settings, then Steam account. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
+3. In Nexus, open Settings, Store accounts, and choose Steam. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
 
-The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app. Steam does not offer prices to other apps, so prices stay sample data.
+The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app.
 
 Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/doc/webapi_overview), [IPlayerService](https://partner.steamgames.com/doc/webapi/IPlayerService), [ISteamUserStats](https://partner.steamgames.com/doc/webapi/ISteamUserStats). Valve's [API terms](https://steamcommunity.com/dev/apiterms) limit use of a key to your own account and rate.
 
@@ -131,13 +131,13 @@ See Tauri's guides on the [updater](https://v2.tauri.app/plugin/updater/) and th
 src/
   app/          router, app shell, menu entries
   components/   shared components (sidebar, page header, icons)
-  data/         shared types, store providers, mock store data
-  platform/     links out, avatar images, installed games bridge
+  data/         shared types, store providers, Steam and GOG catalog
+  platform/     links out, avatar images, bridges to the desktop shell (installed games, Steam, store catalogs)
   screens/      one folder per screen
-  state/        app state: settings, profile, connected accounts, cart
+  state/        app state: settings, profile, cart
   styles/       design tokens, global styles, contrast test
-  test/         test setup and helpers
-src-tauri/      native shell (Rust): window, permissions, installed-game detection (src/games), icons
+  test/         test setup, helpers and fixture store data (tests only)
+src-tauri/      native shell (Rust): window, permissions, installed-game detection (src/games), Steam (src/steam), store catalogs (src/storefront), icons
 docs/           screenshot and icon source
 ```
 
@@ -145,27 +145,28 @@ docs/           screenshot and icon source
 
 Every store sits behind the `StoreProvider` interface in `src/data/providers/StoreProvider.ts`:
 
-| Method                                | Returns                                               |
-| ------------------------------------- | ----------------------------------------------------- |
-| `getAccount`, `connect`, `disconnect` | Account status and membership (for example Game Pass) |
-| `getLibrary`                          | Owned games with play time and achievement counts     |
-| `getAchievements(productId)`          | Achievements for one game                             |
-| `getCatalog`, `getOffer(canonicalId)` | Games for sale and their prices                       |
-| `getPurchaseTarget(productId)`        | The store page or client link that "Buy" opens        |
+| Method                       | Returns                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `getAccount`                 | Whether an account is linked, its name and membership (for example Game Pass) |
+| `disconnect`                 | Forgets the saved sign-in                                                     |
+| `getLibrary`                 | Owned games with play time and achievement counts                             |
+| `getAchievements(productId)` | Achievements for one game                                                     |
 
-To add a store, or replace a mock with a real adapter:
+Signing in differs per store, so each store has its own form in Settings (`src/screens/Settings`) that links the account through the desktop shell. Store pages that Buy opens are in `PURCHASE_TARGETS` (`src/data/providers/registry.ts`).
+
+To add a store, or connect one that cannot be connected yet:
 
 1. Write a class that implements `StoreProvider`. Set `capabilities` to what the store really supports.
 2. Return it from `createProviders` in `src/data/providers/registry.ts`.
-3. For a new store, add its id to `STORE_IDS` (`src/data/types.ts`), `STORE_META` (`src/data/stores.ts`), `PURCHASE_TARGETS` and `DEFAULT_CONNECTIONS`.
-4. Add tests next to the provider. The existing tests in `MockStoreProvider.test.ts` are a good template.
+3. For a new store, add its id to `STORE_IDS` (`src/data/types.ts`), `STORE_META` (`src/data/stores.ts`) and `PURCHASE_TARGETS`.
+4. Add tests next to the provider. `SteamProvider.test.ts` is a good template.
 
-Games are matched across stores by `canonicalId`, a store-independent slug such as `ember-atlas`, which is how price comparison works.
+Games are matched across stores by `canonicalId`, a slug of the title such as `ember-atlas`, which is how one card per game and price comparison work. A game whose title differs between stores (an edition name, say) is not matched.
 
 ### Candidate real adapters
 
 - **Steam**: built (see Linking Steam above).
-- **Others**: Epic Games and GOG have no official public library APIs, the itch.io API covers owned keys only, and Xbox data needs Microsoft partner access. These stay mocked.
+- **GOG, itch.io, Epic Games, Xbox**: planned next (stages 13 and 14).
 
 ## Roadmap
 
@@ -180,6 +181,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
 10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
 11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
+12. No sample data: the app starts empty, the Store shows real Steam and GOG games and prices, and Settings has one Store accounts card with a store picker (done)
 
 ## License
 

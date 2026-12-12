@@ -66,7 +66,7 @@ export function Sidebar() {
         <Avatar size="sm" />
         <span className={styles.meText}>
           <span className={styles.meName}>{displayName}</span>
-          <span className={styles.meStatus}>Online</span>
+          <span className={styles.meStatus}>Your profile</span>
         </span>
       </NavLink>
     </nav>

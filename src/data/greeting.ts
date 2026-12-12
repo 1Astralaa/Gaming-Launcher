@@ -1,9 +1,3 @@
-/**
- * Nexus-level player data that no store provides. Mocked until there is a
- * Nexus account service.
- */
-export const PLAYER_LEVEL = 24;
-
 /** Greeting for the Home header based on local time. */
 export function greetingFor(date: Date = new Date()): string {
   const hour = date.getHours();

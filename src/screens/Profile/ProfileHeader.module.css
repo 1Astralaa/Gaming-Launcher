@@ -24,11 +24,6 @@
   color: var(--color-text-muted);
 }
 
-.status {
-  font-size: var(--text-base);
-  color: var(--color-positive);
-}
-
 .edit {
   display: inline-flex;
   align-items: center;

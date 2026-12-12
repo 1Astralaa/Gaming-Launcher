@@ -80,12 +80,14 @@ export async function steamAchievements(appId: string): Promise<SteamAchievement
 /** The functions SteamProvider needs, so tests can pass recorded responses. */
 export interface SteamBridge {
   status: () => Promise<SteamStatus>;
+  unlink: () => Promise<void>;
   library: () => Promise<SteamGame[]>;
   achievements: (appId: string) => Promise<SteamAchievement[]>;
 }
 
 export const steamBridge: SteamBridge = {
   status: steamStatus,
+  unlink: unlinkSteam,
   library: steamLibrary,
   achievements: steamAchievements,
 };

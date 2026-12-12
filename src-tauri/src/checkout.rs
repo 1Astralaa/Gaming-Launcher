@@ -73,12 +73,44 @@ fn title_for(store: Store, url: &Url) -> String {
     }
 }
 
-/// Opens (or reuses) the checkout window at the store's page for a game.
-#[tauri::command]
-pub fn open_checkout(app: AppHandle, store: String, product_id: String) -> Result<(), String> {
-    let store = parse_store(&store).ok_or("Unknown store.")?;
-    let url = store_page(store, &product_id).ok_or("This game has no store page.")?;
+/// A store's own search page for `query`, or its game listings when the
+/// query is empty. The query is URL-encoded, so it cannot change the link.
+pub fn store_search_page(store: Store, query: &str) -> Option<Url> {
+    let query = query.trim();
+    if query.chars().count() > 100 || query.chars().any(char::is_control) {
+        return None;
+    }
+    let (search, param, home) = match store {
+        Store::Steam => (
+            "https://store.steampowered.com/search/",
+            "term",
+            "https://store.steampowered.com/",
+        ),
+        Store::Epic => (
+            "https://store.epicgames.com/browse",
+            "q",
+            "https://store.epicgames.com/",
+        ),
+        Store::Gog => (
+            "https://www.gog.com/en/games",
+            "query",
+            "https://www.gog.com/en/games",
+        ),
+        Store::Itch => ("https://itch.io/search", "q", "https://itch.io/games"),
+        Store::Xbox => (
+            "https://www.xbox.com/search/results/games",
+            "q",
+            "https://www.xbox.com/games/all-games",
+        ),
+    };
+    if query.is_empty() {
+        return Url::parse(home).ok();
+    }
+    Url::parse_with_params(search, [(param, query)]).ok()
+}
 
+/// Shows `url` in the checkout window, creating it the first time.
+fn show(app: &AppHandle, store: Store, url: Url) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(LABEL) {
         window.navigate(url.clone()).map_err(|e| e.to_string())?;
         let _ = window.set_title(&title_for(store, &url));
@@ -87,7 +119,7 @@ pub fn open_checkout(app: AppHandle, store: String, product_id: String) -> Resul
         return Ok(());
     }
 
-    WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::External(url.clone()))
+    WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(url.clone()))
         .title(title_for(store, &url))
         .inner_size(1100.0, 820.0)
         .min_inner_size(480.0, 480.0)
@@ -107,6 +139,22 @@ pub fn open_checkout(app: AppHandle, store: String, product_id: String) -> Resul
         .build()
         .map_err(|e| format!("The store window could not open: {e}"))?;
     Ok(())
+}
+
+/// Opens (or reuses) the checkout window at the store's page for a game.
+#[tauri::command]
+pub fn open_checkout(app: AppHandle, store: String, product_id: String) -> Result<(), String> {
+    let store = parse_store(&store).ok_or("Unknown store.")?;
+    let url = store_page(store, &product_id).ok_or("This game has no store page.")?;
+    show(&app, store, url)
+}
+
+/// Opens the store's own search for `query` in the same window.
+#[tauri::command]
+pub fn open_store_search(app: AppHandle, store: String, query: String) -> Result<(), String> {
+    let store = parse_store(&store).ok_or("Unknown store.")?;
+    let url = store_search_page(store, &query).ok_or("Search for up to 100 characters.")?;
+    show(&app, store, url)
 }
 
 #[cfg(test)]
@@ -157,6 +205,25 @@ mod tests {
         ] {
             assert_eq!(page(store, id), None, "{id}");
         }
+    }
+
+    #[test]
+    fn builds_encoded_search_pages() {
+        let search = |store, q| store_search_page(store, q).map(|u| u.to_string());
+        assert_eq!(
+            search(Store::Epic, "hades & co").as_deref(),
+            Some("https://store.epicgames.com/browse?q=hades+%26+co")
+        );
+        assert_eq!(
+            search(Store::Itch, "a/../b?x=1#y").as_deref(),
+            Some("https://itch.io/search?q=a%2F..%2Fb%3Fx%3D1%23y")
+        );
+        assert_eq!(
+            search(Store::Xbox, "  ").as_deref(),
+            Some("https://www.xbox.com/games/all-games")
+        );
+        assert_eq!(search(Store::Steam, "a\nb"), None);
+        assert_eq!(search(Store::Gog, &"x".repeat(101)), None);
     }
 
     #[test]

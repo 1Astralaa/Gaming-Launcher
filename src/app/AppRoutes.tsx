@@ -13,7 +13,7 @@ export function AppRoutes() {
       <Route element={<AppShell />}>
         <Route index element={<HomeScreen />} />
         <Route path="store" element={<StoreScreen />} />
-        <Route path="store/game/:gameId" element={<StoreGameScreen />} />
+        <Route path="store/game/:title" element={<StoreGameScreen />} />
         <Route path="library" element={<LibraryScreen />} />
         <Route path="settings" element={<SettingsScreen />} />
         <Route path="profile" element={<ProfileScreen />} />

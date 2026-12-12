@@ -53,8 +53,8 @@ export function GameDetails({ game }: { game: OwnedGame }) {
         </dl>
         {game.copies.length > 1 && <CopyPicker game={game} />}
         <RecentAchievements game={progress} />
-        <Link to={`/store/game/${encodeURIComponent(game.id)}`} className={styles.storeLink}>
-          Prices on every store
+        <Link to={`/store/game/${encodeURIComponent(game.title)}`} className={styles.storeLink}>
+          Prices on Steam and GOG
         </Link>
       </div>
     </aside>

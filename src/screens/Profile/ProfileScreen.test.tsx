@@ -1,8 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { useAppStore } from '@/state/appStore';
-import { renderApp } from '@/test/renderApp';
+import { disconnectStores, renderApp } from '@/test/renderApp';
 
 function tile(label: string) {
   return screen.getByText(label, { selector: 'dt' }).nextElementSibling?.textContent;
@@ -11,8 +10,8 @@ function tile(label: string) {
 describe('Profile screen', () => {
   it('shows the player and their stats', async () => {
     renderApp('/profile');
-    expect(screen.getByRole('heading', { level: 1, name: 'Kestrel' })).toBeInTheDocument();
-    expect(screen.getByText('Online · Level 24')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Player' })).toBeInTheDocument();
+    expect(screen.queryByText(/Level/)).not.toBeInTheDocument();
     await screen.findByText('Games owned');
     expect(tile('Games owned')).toBe('8');
     // 8 games, two of them owned on two stores; hours and achievements count every copy.
@@ -23,7 +22,7 @@ describe('Profile screen', () => {
 
   it('only counts connected stores', async () => {
     renderApp('/profile');
-    useAppStore.getState().setConnection('epic', 'disconnected');
+    await disconnectStores(['epic']);
     await screen.findByText('Games owned');
     expect(tile('Games owned')).toBe('6');
   });
@@ -38,17 +37,5 @@ describe('Profile screen', () => {
     await user.click(within(showcase).getByRole('button', { name: 'Play time' }));
     expect(first()).toContain('Moss & Mortar120 h');
     expect(within(showcase).getAllByRole('listitem')).toHaveLength(5);
-  });
-
-  it('lists friends with their status, playing first', async () => {
-    renderApp('/profile');
-    const friends = screen.getByRole('region', { name: 'Friends' });
-    const rows = await within(friends).findAllByRole('listitem');
-    expect(rows.map((r) => r.textContent)).toEqual([
-      'RRowanPlaying Hollow Tide',
-      'MMikaOnline',
-      'JJulesAway',
-      'AAshOffline',
-    ]);
   });
 });

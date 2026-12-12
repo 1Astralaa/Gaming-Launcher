@@ -148,5 +148,5 @@
 
 .meStatus {
   font-size: var(--text-sm);
-  color: var(--color-positive);
+  color: var(--color-text-muted);
 }
