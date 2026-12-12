@@ -1,9 +1,12 @@
 # Nexus
 
 [![CI](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/1Astralaa/Gaming-Launcher)](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A desktop game launcher that shows your games from several stores in one library.
+
+**[Download Nexus for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Nexus_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Nexus updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
 
 ![Nexus home screen](docs/screenshot.png)
 
