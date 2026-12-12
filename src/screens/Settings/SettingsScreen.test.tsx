@@ -105,7 +105,9 @@ describe('Settings: store accounts', () => {
     const accounts = section('Store accounts');
     await user.click(within(accounts).getByRole('button', { name: 'Xbox' }));
     await user.click(await within(accounts).findByRole('button', { name: 'Disconnect Xbox' }));
-    expect(await within(accounts).findByText(/Connecting Xbox is coming/)).toBeInTheDocument();
+    expect(
+      await within(accounts).findByText('Connecting Xbox works in the Nexus desktop app.'),
+    ).toBeInTheDocument();
     expect(within(accounts).getByText('Connected: Steam, Epic Games, itch.io, GOG.')).toBeInTheDocument();
     expect(within(accounts).queryByText(/Game Pass Essential/)).not.toBeInTheDocument();
   });

@@ -2,6 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AccountBridge } from '@/platform/accounts';
 import { ShellAccountProvider } from './ShellAccountProvider';
 
+const NO_STATS = {
+  playtimeMinutes: 0,
+  lastPlayedAt: null,
+  achievementsUnlocked: 0,
+  achievementsTotal: 0,
+  viaSubscription: false,
+};
+
 function bridge(linked: boolean): AccountBridge {
   return {
     status: vi.fn(() => Promise.resolve({ available: true, linked, username: linked ? 'Astrala' : null })),
@@ -9,12 +17,24 @@ function bridge(linked: boolean): AccountBridge {
     library: vi.fn(() =>
       Promise.resolve([
         {
+          ...NO_STATS,
           productId: '1207658924',
           pageId: 'unreal_gold',
           title: 'Unreal Gold',
           coverUrl: 'https://images-2.gog-statics.com/abc_392.jpg',
         },
-        { productId: '7', pageId: null, title: 'Moss & Mortar', coverUrl: null },
+        { ...NO_STATS, productId: '7', pageId: null, title: 'Moss & Mortar', coverUrl: null },
+        {
+          productId: 'Microsoft.SunriseBaseGame',
+          pageId: '9P2N57MC619K',
+          title: 'Sea of Thieves',
+          coverUrl: null,
+          playtimeMinutes: 0,
+          lastPlayedAt: '2026-11-30T20:15:00.123Z',
+          achievementsUnlocked: 12,
+          achievementsTotal: 220,
+          viaSubscription: true,
+        },
       ]),
     ),
   };
@@ -47,6 +67,18 @@ describe('ShellAccountProvider', () => {
     expect(moss).toMatchObject({ canonicalId: 'moss-and-mortar' });
     expect(moss).not.toHaveProperty('pageId');
     expect(moss?.art).not.toHaveProperty('coverUrl');
+  });
+
+  it('keeps the play time, last played, achievement counts and Game Pass the store shares', async () => {
+    const games = await new ShellAccountProvider('xbox', bridge(true)).getLibrary();
+    expect(games[2]).toMatchObject({
+      id: 'xbox:Microsoft.SunriseBaseGame',
+      pageId: '9P2N57MC619K',
+      lastPlayedAt: '2026-11-30T20:15:00.123Z',
+      achievementsUnlocked: 12,
+      achievementsTotal: 220,
+      viaSubscription: true,
+    });
   });
 
   it('has no achievements and unlinks through the shell', async () => {

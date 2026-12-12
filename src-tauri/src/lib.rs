@@ -24,6 +24,8 @@ pub fn run() {
         .manage(storefront::Storefront::default())
         .manage(accounts::gog::Gog::default())
         .manage(accounts::itch::Itch::default())
+        .manage(accounts::epic::Epic::default())
+        .manage(accounts::xbox::Xbox::default())
         .invoke_handler(tauri::generate_handler![
             games::scan_installed_games,
             games::launch_game,
@@ -41,6 +43,17 @@ pub fn run() {
             accounts::itch::itch_link,
             accounts::itch::itch_unlink,
             accounts::itch::itch_library,
+            accounts::epic::epic_status,
+            accounts::epic::epic_link,
+            accounts::epic::epic_unlink,
+            accounts::epic::epic_library,
+            accounts::xbox::xbox_ready,
+            accounts::xbox::xbox_status,
+            accounts::xbox::xbox_link_start,
+            accounts::xbox::xbox_link_finish,
+            accounts::xbox::xbox_link_cancel,
+            accounts::xbox::xbox_unlink,
+            accounts::xbox::xbox_library,
             storefront::store_featured,
             storefront::store_search,
             storefront::store_details,

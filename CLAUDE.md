@@ -39,8 +39,7 @@ src/
     offers.ts       Cheapest offer per game, sale/Game Pass tag label, cart totals per currency
     catalog.ts      Steam and GOG catalogs as Offers: featured, search, compare one title, store page details
     providers/      StoreProvider interface (account + library), SteamProvider (Web API), ShellAccountProvider
-                    (GOG and itch.io owned games from the shell), NotConnectedProvider
-                    (stores with no sign-in yet), registry (createProviders, PURCHASE_TARGETS)
+                    (GOG, itch.io, Epic, Xbox games from the shell), registry (createProviders, PURCHASE_TARGETS)
     index.ts        App-wide `providers` and `catalog` singletons (replaced by fixtures in tests)
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload, refreshResources)
     hooks.ts        useAccounts, useConnectedStores, useOwnedGames (one entry per game), useLibrary (store copies,
@@ -50,7 +49,7 @@ src/
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
                   steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements),
-                  accounts.ts (gogBridge, itchBridge, linkGog, linkItch),
+                  accounts.ts (bridge per store, linkGog, linkEpic, linkItch, Xbox start/finish/cancel),
                   checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app),
                   storefront.ts (storeFeatured, storeSearch, storeDetails, openStoreSearch, storeCountry),
                   updates.ts (checkForUpdate, installUpdate: updater plugin, then relaunch)
@@ -68,8 +67,9 @@ src-tauri/        Rust shell: window config, opener plugin, capabilities (store-
   src/checkout.rs   Store checkout window (store page from a validated product id, HTTPS only)
   src/steam/        Steam Web API client: api.rs (pure response parsing, recorded-response tests),
                     mod.rs (key in OS credential store via keyring, reqwest calls, Tauri commands)
-  src/accounts/     GOG and itch.io accounts: mod.rs (credential vault, AccountStatus, LibraryGame), gog.rs
-                    (sign-in window, token refresh, owned games), itch.rs (API key, owned keys); pure parsing tested
+  src/accounts/     GOG, itch.io, Epic and Xbox accounts: mod.rs (credential vault, AccountStatus, LibraryGame),
+                    login.rs (store sign-in window), gog.rs, epic.rs, xbox.rs (device code), itch.rs (API key);
+                    pure parsing tested with recorded responses
 docs/             Screenshot and app icon source
 .github/workflows ci.yml (checks on PRs and main), release.yml (installer on PRs; signed GitHub Release on v* tags)
 ```
@@ -163,19 +163,22 @@ docs/             Screenshot and app icon source
 - Distribution (owner confirmed): one NSIS installer (`bundle.targets: ["nsis"]`), per-user install (no admin), WebView2 bootstrapper if missing. Not code-signed for now, so SmartScreen warns; signing can be added later.
 - Updates (owner confirmed): tauri-plugin-updater reads `latest.json` from the latest GitHub Release (public repo). Release builds (`release.yml`, on `v*` tags) turn on `createUpdaterArtifacts` and inject the public key from the `TAURI_UPDATER_PUBKEY` variable; the private key (no password, made with `signer generate --ci`) is the `TAURI_SIGNING_PRIVATE_KEY` repo secret the owner created on their PC; `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is passed only if set. Claude cannot push tags or read Actions secrets from its session; the owner creates release tags on GitHub, and failed runs can be re-run with `rerun-failed-jobs`. Local builds have an empty pubkey, so they refuse every update. Version lives in `package.json` (tauri.conf reads it) and must match `Cargo.toml` and the tag.
 - Nexus checks for an update once per session at start; the side menu links to Settings, About Nexus, which installs (passive NSIS) and relaunches.
-- Store images load from `*.steamstatic.com`, `*.gog-statics.com` and `img.itch.zone`, Steam trailers from `*.steamstatic.com` (CSP `img-src` and `media-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
+- Store images load from `*.steamstatic.com`, `*.gog-statics.com`, `img.itch.zone`, `cdn1.epicgames.com`, `cdn2.unrealengine.com` and `store-images.s-microsoft.com`, Steam trailers from `*.steamstatic.com` (CSP `img-src` and `media-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
 - Store catalog requests are made in Rust (`src-tauri/src/storefront`), cached 15 minutes; neither store allows requests from another site's page. The store page route is `/store/game/:title`: prices are found by searching both stores for the title.
 - GOG account (owner chose all stores): GOG has no public API, so Nexus uses the Galaxy client sign-in (client id/secret public in Heroic, Lutris, Minigalaxy). `gog_link` opens a "gog-login" window on auth.gog.com; the code is taken from the `embed.gog.com/on_login_success` redirect (HTTPS only), exchanged in Rust, and only the rotating refresh token and username are kept (keyring account "gog"). Library: `embed.gog.com/account/getFilteredProducts`. No play time or achievements yet.
+- Sign-in windows (`accounts/login.rs`, labels "gog-login", "epic-login", "xbox-login"): HTTPS only, no IPC, title shows the host. A code is read only from a validated address.
+- Epic account: launcher client (public id/secret, as Legendary and Heroic). Sign-in ends on `www.epicgames.com/id/api/redirect`, which shows the code as JSON; an injected script moves the window to `https://nexus.invalid/epic-signed-in?code=` (blocked, read in `on_navigation`). Library: library-service items (no `ue` assets), catalog bulk items (no DLC), playtime. Keyring account "epic".
+- Xbox account (owner confirmed all stores): Microsoft device code flow, client id from `NEXUS_XBOX_CLIENT_ID` at build time (`option_env!`, repo variable in release.yml); without it Settings says Xbox is not set up. Then XBL, XSTS, titlehub title history (PC games with `type` Game). Product id is the package name, so installed Xbox games match. Keyring account "xbox".
 - itch.io account: official server-side API with a user API key (keyring account "itch", `Authorization: KEY`). Library is `/profile/owned-keys`, games only. `Game.pageId` ("creator/game") is used for store links where the product id is not the page.
 - The Store's search for Epic, itch.io and Xbox opens in the checkout window via `open_store_search` (URL built and encoded in Rust).
 
 ## Limitations and rules
 
 - No real payment handling. "Buy" must open the store's own page or client.
-- Steam, GOG and itch.io can be connected; Epic and Xbox show "coming in a later Nexus update" in Settings. Their installed games still appear as local cards. Do not claim a store integration works unless it calls a real API.
+- All five stores can be connected. Only Steam gives an achievement list; Epic adds play time, Xbox achievement counts and last played. Their installed games still appear as local cards. Do not claim a store integration works unless it calls a real API.
 - The Store reads Steam's store API (`featuredcategories`, `storesearch`, `appdetails`) and GOG's catalog API (`catalog.gog.com/v1/catalog`). Neither is formally documented for third parties; parsing is tested against recorded responses, not yet against the live services (this sandbox cannot reach them). Prices use the country from the system language. Epic, itch.io and Xbox have no usable catalog API, so Nexus opens their own search in the store window.
 - Cross-store matching is by title slug: editions with different titles do not match.
 - Install detection and launching run only in the desktop app on Windows; elsewhere Play explains this. Not yet tested on a real Windows PC; the Windows code is type-checked here and built and tested by the Windows CI job (runs on pull requests and main).
 - Older UWP Xbox/Microsoft Store games outside an XboxGames folder are not detected.
 - Steam adapter built against Valve's documented responses (`IPlayerService/GetOwnedGames`, `ISteamUserStats/GetPlayerAchievements`, `ISteamUser/GetPlayerSummaries`, `ResolveVanityURL`) with recorded samples; not yet tried with a live key (owner tests on their PC). Needs a user-supplied key and public game details.
-- GOG and itch.io adapters are tested against recorded and documented responses only; not yet tried with live accounts. The GOG sign-in is unofficial and could be blocked by GOG.
+- GOG, itch.io, Epic and Xbox adapters are tested against recorded and documented responses only; not yet tried with live accounts. The GOG and Epic sign-ins are unofficial and could be blocked. Xbox needs the owner's Microsoft app registration id (`NEXUS_XBOX_CLIENT_ID` repo variable) before it can sign in.

@@ -1,5 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '@/test/renderApp';
@@ -12,6 +12,11 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: vi.fn(() => t
 let linked = false;
 let gogLinked = false;
 let itchLinked = false;
+let epicLinked = false;
+let xboxLinked = false;
+let xboxIsReady = true;
+/** Settles the pending Xbox sign-in, as Microsoft would once the code is entered (or the window closes). */
+let settleXbox: (signedIn: boolean) => void = () => undefined;
 function shell(command: string, args?: Record<string, unknown>): Promise<unknown> {
   const status = () =>
     linked
@@ -92,6 +97,65 @@ function shell(command: string, args?: Record<string, unknown>): Promise<unknown
       if (args?.key !== 'ITCHKEY') return Promise.reject('itch.io did not accept the API key.');
       itchLinked = true;
       return Promise.resolve({ linked: true, username: 'leafo' });
+    case 'epic_status':
+      return Promise.resolve(
+        epicLinked ? { linked: true, username: 'Astrala' } : { linked: false, username: null },
+      );
+    case 'epic_link':
+      epicLinked = true;
+      return Promise.resolve({ linked: true, username: 'Astrala' });
+    case 'epic_library':
+      return Promise.resolve([
+        {
+          productId: 'Fennel',
+          pageId: 'fennel',
+          title: 'Fennel',
+          coverUrl: null,
+          playtimeMinutes: 125,
+          lastPlayedAt: null,
+          achievementsUnlocked: 0,
+          achievementsTotal: 0,
+          viaSubscription: false,
+        },
+      ]);
+    case 'xbox_ready':
+      return Promise.resolve(xboxIsReady);
+    case 'xbox_status':
+      return Promise.resolve(
+        xboxLinked ? { linked: true, username: 'Astrala4021' } : { linked: false, username: null },
+      );
+    case 'xbox_link_start':
+      return Promise.resolve({
+        userCode: 'ABCD1234',
+        verificationUri: 'https://www.microsoft.com/link',
+        expiresIn: 900,
+      });
+    case 'xbox_link_finish':
+      return new Promise((resolve, reject) => {
+        settleXbox = (signedIn) => {
+          xboxLinked = signedIn;
+          if (signedIn) resolve({ linked: true, username: 'Astrala4021' });
+          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- mirrors Tauri, which rejects with the string
+          else reject('The Microsoft sign-in window was closed before signing in.');
+        };
+      });
+    case 'xbox_link_cancel':
+      settleXbox(false);
+      return Promise.resolve(null);
+    case 'xbox_library':
+      return Promise.resolve([
+        {
+          productId: 'Microsoft.SunriseBaseGame',
+          pageId: '9P2N57MC619K',
+          title: 'Sea of Thieves',
+          coverUrl: null,
+          playtimeMinutes: 0,
+          lastPlayedAt: '2026-11-30T20:15:00.000Z',
+          achievementsUnlocked: 12,
+          achievementsTotal: 220,
+          viaSubscription: true,
+        },
+      ]);
     case 'itch_unlink':
       itchLinked = false;
       return Promise.resolve(null);
@@ -110,6 +174,9 @@ beforeEach(() => {
   linked = false;
   gogLinked = false;
   itchLinked = false;
+  epicLinked = false;
+  xboxLinked = false;
+  xboxIsReady = true;
   vi.mocked(isTauri).mockReturnValue(true);
   vi.mocked(invoke)
     .mockReset()
@@ -240,5 +307,64 @@ describe('GOG and itch.io accounts', () => {
     await user.click(card.getByRole('button', { name: 'Disconnect itch.io' }));
     expect(await card.findByLabelText('itch.io API key')).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith('itch_unlink', undefined);
+  });
+});
+
+describe('Epic Games and Xbox accounts', () => {
+  it('signs in to Epic Games through its own page and shows play time', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'Epic Games' }));
+    await user.click(await card.findByRole('button', { name: 'Sign in with Epic Games' }));
+    expect(invoke).toHaveBeenCalledWith('epic_link', undefined);
+    expect(await card.findByText('Connected: Epic Games.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Library/ }));
+    expect(await screen.findByLabelText('Fennel details')).toHaveTextContent('Epic Games');
+    expect(screen.getByText(/0 games|1 game/)).toHaveTextContent('2 hours');
+  });
+
+  it('shows the Microsoft code while waiting, and can cancel', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'Xbox' }));
+    await user.click(await card.findByRole('button', { name: 'Sign in with Microsoft' }));
+    expect(await card.findByText('ABCD1234')).toBeInTheDocument();
+    expect(card.getByText('Waiting for you to sign in…')).toBeInTheDocument();
+
+    await user.click(card.getByRole('button', { name: 'Cancel sign-in' }));
+    expect(await card.findByRole('button', { name: 'Sign in with Microsoft' })).toBeEnabled();
+    expect(card.queryByText('ABCD1234')).not.toBeInTheDocument();
+    expect(card.queryByRole('alert')).not.toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('xbox_link_cancel', undefined);
+  });
+
+  it('connects Xbox once the code is entered and lists played PC games', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'Xbox' }));
+    await user.click(await card.findByRole('button', { name: 'Sign in with Microsoft' }));
+    await card.findByText('ABCD1234');
+    act(() => {
+      settleXbox(true);
+    });
+    expect(await card.findByText('Astrala4021')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Library/ }));
+    const details = await screen.findByLabelText('Sea of Thieves details');
+    expect(details).toHaveTextContent('12 / 220');
+  });
+
+  it('says when this build cannot sign in to Xbox', async () => {
+    xboxIsReady = false;
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const card = accountsCard();
+    await user.click(card.getByRole('button', { name: 'Xbox' }));
+    expect(await card.findByText(/Xbox sign-in is not set up in this build/)).toBeInTheDocument();
+    expect(card.queryByRole('button', { name: 'Sign in with Microsoft' })).not.toBeInTheDocument();
   });
 });

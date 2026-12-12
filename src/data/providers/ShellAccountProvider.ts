@@ -4,9 +4,10 @@ import type { AccountBridge } from '@/platform/accounts';
 import type { ProviderCapabilities, StoreProvider } from './StoreProvider';
 
 /**
- * A store whose account the desktop shell links (GOG, itch.io). These stores
- * share owned games but no play time or achievements, so games show 0 hours
- * and no achievement counts.
+ * A store whose account the desktop shell links (GOG, itch.io, Epic Games,
+ * Xbox). The shell sends what each store shares: Epic adds play time, Xbox
+ * adds achievement counts and last played. None of them gives Nexus an
+ * achievement list, so `achievements` is false.
  */
 export class ShellAccountProvider implements StoreProvider {
   readonly capabilities: ProviderCapabilities = { library: true, achievements: false, live: true };
@@ -38,11 +39,11 @@ export class ShellAccountProvider implements StoreProvider {
         title: g.title,
         genre: '',
         art: { placeholderColor: LOCAL_ART_COLOR },
-        playtimeMinutes: 0,
-        lastPlayedAt: null,
-        achievementsUnlocked: 0,
-        achievementsTotal: 0,
-        viaSubscription: false,
+        playtimeMinutes: g.playtimeMinutes,
+        lastPlayedAt: g.lastPlayedAt,
+        achievementsUnlocked: g.achievementsUnlocked,
+        achievementsTotal: g.achievementsTotal,
+        viaSubscription: g.viaSubscription,
       };
       if (g.coverUrl) game.art.coverUrl = g.coverUrl;
       if (g.pageId) game.pageId = g.pageId;

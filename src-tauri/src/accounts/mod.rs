@@ -1,10 +1,13 @@
-//! Store accounts other than Steam (which has its own module): GOG and
-//! itch.io. Sign-ins are kept in the operating system's credential store
+//! Store accounts other than Steam (which has its own module): GOG,
+//! itch.io, Epic Games and Xbox. Sign-ins are kept in the operating system's credential store
 //! (Windows Credential Manager), one entry per store, and never sent to the
 //! UI. Response parsing is pure and tested with recorded responses.
 
+pub mod epic;
 pub mod gog;
 pub mod itch;
+mod login;
+pub mod xbox;
 
 use serde::{de::DeserializeOwned, Serialize};
 use std::time::Duration;
@@ -36,15 +39,25 @@ impl AccountStatus {
 }
 
 /// One game in a store library, as the UI's `Game` needs it.
-#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+/// Stores that share no play time or achievements leave those fields at zero.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct LibraryGame {
-    /// The id installed-game detection and install links use (GOG and itch.io game ids).
+    /// The id installed-game detection uses (GOG and itch.io game ids, Epic app
+    /// names, Xbox package names).
     pub product_id: String,
-    /// The id of the store page ("slug" on GOG, "creator/game" on itch.io).
+    /// The id of the store page ("slug" on GOG and Epic, "creator/game" on
+    /// itch.io, Microsoft Store id on Xbox).
     pub page_id: Option<String>,
     pub title: String,
     pub cover_url: Option<String>,
+    pub playtime_minutes: u64,
+    /// ISO 8601.
+    pub last_played_at: Option<String>,
+    pub achievements_unlocked: u32,
+    pub achievements_total: u32,
+    /// Played through a subscription (PC Game Pass) rather than bought.
+    pub via_subscription: bool,
 }
 
 fn vault(account: &str) -> Result<keyring::Entry, String> {

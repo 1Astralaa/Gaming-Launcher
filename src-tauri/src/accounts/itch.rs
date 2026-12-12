@@ -141,6 +141,7 @@ fn parse_keys(body: &str) -> Result<(Vec<u64>, Vec<LibraryGame>), ItchError> {
             page_id: page_id(&g.url),
             title: g.title.trim().to_string(),
             cover_url: https_url(g.cover_url.as_deref()),
+            ..Default::default()
         })
         .collect();
     Ok((ids, games))
@@ -300,6 +301,7 @@ mod tests {
                 page_id: Some("halfmoon/paper-comets".into()),
                 title: "Paper Comets".into(),
                 cover_url: Some("https://img.itch.zone/aW1n/315x250%23c/abc.png".into()),
+                ..Default::default()
             }]
         );
         let camel = r#"{"ownedKeys": [{"id": 1, "game": {"id": 5, "title": "X", "url": "https://a.itch.io/x", "coverUrl": "https://img.itch.zone/x.png"}}]}"#;

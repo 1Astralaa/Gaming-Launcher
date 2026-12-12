@@ -6,12 +6,12 @@
 //! keeps the refresh token in the credential store. GOG shares no play time
 //! or achievements this way.
 
+use super::login::Login;
 use super::{forget, https_url, load, save, AccountStatus, LibraryGame};
 use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
-use tokio::sync::oneshot;
+use tauri::{AppHandle, Url};
 
 /// GOG Galaxy's public client id and secret, shipped in every Galaxy install
 /// and used by the launchers above; they identify the client, not the user.
@@ -129,6 +129,7 @@ fn parse_products(body: &str) -> Option<(u32, Vec<LibraryGame>)> {
             title: p.title.trim().to_string(),
             // The 392 px wide tile GOG's own library shows.
             cover_url: https_url(p.image.map(|i| format!("{i}_392.jpg")).as_deref()),
+            ..Default::default()
         })
         .collect();
     Some((page.total_pages, games))
@@ -137,14 +138,6 @@ fn parse_products(body: &str) -> Option<(u32, Vec<LibraryGame>)> {
 const UNREACHABLE: &str = "Could not reach GOG. Check your internet connection.";
 const UNEXPECTED: &str = "GOG sent an unexpected answer. Try again later.";
 const SIGNED_OUT: &str = "GOG signed Nexus out. Connect GOG again in Settings.";
-
-type Pending = Arc<Mutex<Option<oneshot::Sender<Option<String>>>>>;
-
-fn finish(pending: &Pending, code: Option<String>) {
-    if let Some(tx) = pending.lock().unwrap_or_else(|e| e.into_inner()).take() {
-        let _ = tx.send(code);
-    }
-}
 
 pub struct Gog {
     http: reqwest::Client,
@@ -281,43 +274,16 @@ pub async fn gog_link(
     app: AppHandle,
     state: tauri::State<'_, Gog>,
 ) -> Result<AccountStatus, String> {
-    if let Some(old) = app.get_webview_window(LOGIN_LABEL) {
-        let _ = old.close();
-    }
-    let (tx, rx) = oneshot::channel();
-    let pending: Pending = Arc::new(Mutex::new(Some(tx)));
-    let (on_nav, on_load, on_close) = (pending.clone(), pending.clone(), pending.clone());
-
-    let window = WebviewWindowBuilder::new(&app, LOGIN_LABEL, WebviewUrl::External(login_url()))
-        .title("Sign in to GOG · auth.gog.com")
-        .inner_size(520.0, 760.0)
-        .center()
-        .on_navigation(move |url| {
-            if let Some(code) = login_code(url) {
-                finish(&on_nav, Some(code));
-                return false;
-            }
-            url.scheme() == "https"
-        })
-        .on_page_load(move |window, payload| {
-            if let Some(code) = login_code(payload.url()) {
-                finish(&on_load, Some(code));
-            } else if let Some(host) = payload.url().host_str() {
-                let _ = window.set_title(&format!("Sign in to GOG · {host}"));
-            }
-        })
-        .build()
-        .map_err(|e| format!("The GOG sign-in window could not open: {e}"))?;
-    window.on_window_event(move |event| {
-        if matches!(event, WindowEvent::Destroyed) {
-            finish(&on_close, None);
-        }
-    });
-
-    let code = rx.await.ok().flatten();
-    if let Some(w) = app.get_webview_window(LOGIN_LABEL) {
-        let _ = w.close();
-    }
+    let code = Login::open(
+        &app,
+        LOGIN_LABEL,
+        "GOG",
+        login_url(),
+        Some(login_code),
+        None,
+    )?
+    .code()
+    .await;
     let code = code.ok_or("The GOG sign-in window was closed before signing in.")?;
 
     let token = state
@@ -428,6 +394,7 @@ mod tests {
                 page_id: Some("unreal_gold".into()),
                 title: "Unreal Gold".into(),
                 cover_url: Some("https://images-2.gog-statics.com/abc_392.jpg".into()),
+                ..Default::default()
             }
         );
         assert_eq!(games[1].page_id, None);

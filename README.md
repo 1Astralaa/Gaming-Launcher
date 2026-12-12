@@ -10,7 +10,7 @@ A desktop game launcher that shows your games from several stores in one library
 
 ![Nexus home screen](docs/screenshot.png)
 
-> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam, GOG or itch.io for now), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam, Epic Games, GOG, itch.io or Xbox), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
 
 ## Features
 
@@ -41,12 +41,12 @@ Installed games are real: on Windows the desktop app reads each store's own inst
 | Store      | Library and play time | Achievements           | Games and prices in the Store | Installed games (Windows)                                         |
 | ---------- | --------------------- | ---------------------- | ----------------------------- | ----------------------------------------------------------------- |
 | Steam      | Real once linked      | Real once linked       | Real (Steam store API)        | Found from Steam's library folders, started through Steam         |
-| Epic Games | Not connectable yet   | Not connectable yet    | Search opens Epic's own site  | Found from the launcher's manifests, started through the launcher |
+| Epic Games | Games and play time   | Not read yet           | Search opens Epic's own site  | Found from the launcher's manifests, started through the launcher |
 | itch.io    | Games once connected  | Not offered by itch.io | Search opens itch.io's site   | Found from the itch app's database, started through the itch app  |
-| Xbox       | Not connectable yet   | Not connectable yet    | Search opens xbox.com         | Found in XboxGames folders, started through Windows               |
+| Xbox       | PC games you played   | Counts once connected  | Search opens xbox.com         | Found in XboxGames folders, started through Windows               |
 | GOG        | Games once connected  | Not read yet           | Real (GOG catalog API)        | Found in the registry, started through GOG Galaxy (or directly)   |
 
-GOG and itch.io do not give other apps your play time, so those games show none.
+GOG, itch.io and Xbox do not give other apps your play time, so those games show none. Xbox lists the PC games you have played (with achievement counts, last played and Game Pass), not every game you could play. Only Steam gives Nexus the list of achievements; for the others Nexus says it cannot show the list yet.
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -71,6 +71,29 @@ GOG has no public API for other apps. Nexus uses the same sign-in that GOG Galax
 3. The window closes and your GOG games appear in the Library.
 
 Nexus keeps only GOG's sign-in token, in Windows Credential Manager. Disconnect GOG deletes it.
+
+### Connecting Epic Games
+
+Epic has no public API for other apps either. Nexus uses the Epic Games Launcher's own sign-in, the method the open-source launchers [Legendary](https://github.com/derrod/legendary) and [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) use. Epic could change or block it without notice.
+
+1. In Nexus, open Settings, Store accounts, choose Epic Games, then Sign in with Epic Games.
+2. Sign in on Epic's own page in the window that opens. At the end Epic shows a one-time code; Nexus reads it and closes the window.
+
+Nexus keeps only Epic's sign-in token, in Windows Credential Manager. Disconnect Epic Games deletes it.
+
+### Connecting Xbox (and PC Game Pass)
+
+Xbox uses Microsoft's documented [device code sign-in](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code): Nexus shows a short code and opens Microsoft's page, where you sign in and enter it.
+
+Microsoft only lets registered apps do this, so a Nexus build needs the project's app registration (a public id, not a secret). Until the project owner sets it up, Settings says Xbox sign-in is not set up in this build. One-time setup for the owner:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) with a Microsoft account and open App registrations, New registration ([Microsoft's guide](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)).
+2. Name it Nexus and choose **Personal Microsoft accounts only**. Leave the redirect URI empty and register.
+3. Under Authentication, set **Allow public client flows** to Yes and save.
+4. Copy the **Application (client) ID** from Overview.
+5. On GitHub, open the repository's Settings, Secrets and variables, Actions, Variables, and add a variable `NEXUS_XBOX_CLIENT_ID` with that id. Release builds then include it. For a local build, set the same environment variable before `npm run app:dev`.
+
+Nexus keeps only Microsoft's sign-in token, in Windows Credential Manager. Disconnect Xbox deletes it.
 
 ### Connecting itch.io
 
@@ -188,7 +211,7 @@ Games are matched across stores by `canonicalId`, a slug of the title such as `e
 
 - **Steam**: built (see Linking Steam above).
 - **GOG, itch.io**: built (owned games only; see above). Not yet tried against live accounts.
-- **Epic Games, Xbox**: planned next (stage 14).
+- **Epic Games, Xbox**: built (Epic: games and play time, unofficial sign-in; Xbox: played PC games with achievement counts, needs the app registration above). Not yet tried against live accounts.
 
 ## Roadmap
 
@@ -205,7 +228,7 @@ Games are matched across stores by `canonicalId`, a slug of the title such as `e
 11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
 12. No sample data: the app starts empty, the Store shows real Steam and GOG games and prices, and Settings has one Store accounts card with a store picker (done)
 13. Connect GOG (its own sign-in page) and itch.io (API key) (done; not yet tried with live accounts)
-14. Connect Epic Games and Xbox
+14. Connect Epic Games (its own sign-in page) and Xbox (Microsoft sign-in with a code) (done; not yet tried with live accounts)
 
 ## License
 
