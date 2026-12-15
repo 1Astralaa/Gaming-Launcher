@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { useAppStore } from '@/state/appStore';
-import { renderApp } from '@/test/renderApp';
+import { disconnectStores, renderApp } from '@/test/renderApp';
 
 async function hero() {
   return screen.findByRole('region', { name: 'Continue playing' });
@@ -12,7 +12,7 @@ describe('Home screen', () => {
   it('greets the user by their profile name', async () => {
     renderApp('/');
     useAppStore.getState().updateProfile({ displayName: 'Wren' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome back, Wren' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Wren' })).toBeInTheDocument();
   });
 
   it('features the most recent game and switches with the dots', async () => {
@@ -83,9 +83,7 @@ describe('Home screen', () => {
 
   it('points to Settings when nothing is connected', async () => {
     renderApp('/');
-    for (const id of ['steam', 'epic', 'itch', 'xbox', 'gog'] as const) {
-      useAppStore.getState().setConnection(id, 'disconnected');
-    }
+    await disconnectStores();
     expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
     expect(screen.queryByRole('region', { name: 'Continue playing' })).not.toBeInTheDocument();
   });

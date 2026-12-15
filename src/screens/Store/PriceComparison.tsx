@@ -6,8 +6,8 @@ import { Price } from './Price';
 import styles from './PriceComparison.module.css';
 
 /** The same game's price on every store that sells it. The cheapest is highlighted. */
-export function PriceComparison({ canonicalId, title }: { canonicalId: string; title: string }) {
-  const result = useOfferComparison(canonicalId);
+export function PriceComparison({ title }: { title: string }) {
+  const result = useOfferComparison(title);
   const offers = result.data?.items ?? [];
   const cheapest = offers[0]?.price.amountMinor;
 
@@ -27,7 +27,9 @@ export function PriceComparison({ canonicalId, title }: { canonicalId: string; t
         </>
       ) : offers.length === 0 ? (
         <p className={styles.empty}>
-          {result.status === 'error' ? 'Prices could not be loaded.' : 'No store lists this game right now.'}
+          {result.status === 'error'
+            ? 'Prices could not be loaded.'
+            : 'Steam and GOG show no price for this game.'}
         </p>
       ) : (
         <ul className={styles.list}>

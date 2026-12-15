@@ -24,7 +24,14 @@ export function RecentAchievements({ game }: { game: LibraryGame }) {
       </p>
     );
   } else if (!supported) {
-    body = <p className={styles.empty}>{STORE_META[game.store].name} games do not have achievements.</p>;
+    const name = STORE_META[game.store].name;
+    body = (
+      <p className={styles.empty}>
+        {game.store === 'itch'
+          ? `${name} games do not have achievements.`
+          : `Aether cannot show the list of ${name} achievements yet.`}
+      </p>
+    );
   } else if (result.status === 'error') {
     body = (
       <p className={styles.empty} role="alert">

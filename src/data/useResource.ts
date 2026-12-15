@@ -9,6 +9,8 @@ interface Entry {
   state: ResourceState<unknown>;
   listeners: Set<() => void>;
   inFlight: boolean;
+  /** Asked to load again while a load was running: its result is stale, so load once more. */
+  again: boolean;
   started: boolean;
   /** Last loader used, so the entry can be refreshed from outside a component. */
   load?: () => Promise<unknown>;
@@ -25,7 +27,13 @@ const cache = new Map<string, Entry>();
 function entryFor(key: string): Entry {
   let entry = cache.get(key);
   if (!entry) {
-    entry = { state: { status: 'loading' }, listeners: new Set(), inFlight: false, started: false };
+    entry = {
+      state: { status: 'loading' },
+      listeners: new Set(),
+      inFlight: false,
+      again: false,
+      started: false,
+    };
     cache.set(key, entry);
   }
   return entry;
@@ -40,21 +48,31 @@ function setState(entry: Entry, state: ResourceState<unknown>) {
 
 function start(key: string, load: () => Promise<unknown>) {
   const entry = entryFor(key);
-  if (entry.inFlight) return;
+  entry.load = load;
+  if (entry.inFlight) {
+    entry.again = true;
+    return;
+  }
   entry.inFlight = true;
   entry.started = true;
-  entry.load = load;
   const previous = 'data' in entry.state ? entry.state.data : undefined;
   if (entry.state.status !== 'loading') {
     setState(entry, previous === undefined ? { status: 'loading' } : { status: 'loading', data: previous });
   }
+  const finish = () => {
+    entry.inFlight = false;
+    if (!entry.again) return false;
+    entry.again = false;
+    if (entry.load) start(key, entry.load);
+    return true;
+  };
   load().then(
     (data) => {
-      entry.inFlight = false;
+      if (finish()) return;
       setState(entry, { status: 'success', data });
     },
     (error: unknown) => {
-      entry.inFlight = false;
+      if (finish()) return;
       setState(
         entry,
         previous === undefined ? { status: 'error', error } : { status: 'error', error, data: previous },

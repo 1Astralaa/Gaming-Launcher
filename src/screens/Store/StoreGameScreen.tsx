@@ -3,43 +3,46 @@ import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
 import { Notice } from '@/components/Notice/Notice';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
-import { useOfferComparison, useOwnedGames } from '@/data/hooks';
+import { CATALOG_STORES } from '@/data/catalog';
+import { storeCatalogAvailable, useOfferComparison, useOfferDetails, useOwnedGames } from '@/data/hooks';
+import { slugify } from '@/data/installed';
 import { storesOf } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
-import { STORE_IDS } from '@/data/types';
 import { BuyOptions } from './BuyOptions';
 import styles from './StoreGameScreen.module.css';
+import { TrailerPlayer } from './TrailerPlayer';
 
 function listStores(names: string[]): string {
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`;
 }
 
-/** One page per game: every store that sells it, with its own Buy button. */
+/** One page per game: its price on Steam and GOG, each with its own Buy button. */
 export function StoreGameScreen() {
-  const { gameId = '' } = useParams();
-  const comparison = useOfferComparison(gameId);
-  const owned = useOwnedGames().games.find((g) => g.id === gameId);
+  const { title: requested = '' } = useParams();
+  const comparison = useOfferComparison(requested);
   const offers = comparison.data?.items ?? [];
-  const lead = offers.find((o) => o.description) ?? offers[0];
-  const title = lead?.title ?? owned?.title ?? 'Game';
+  const steamOffer = offers.find((o) => o.store === 'steam');
+  const details = useOfferDetails(steamOffer).data ?? null;
+  const owned = useOwnedGames().games.find((g) => g.id === slugify(requested));
+  const lead = steamOffer ?? offers[0];
+  const title = lead?.title ?? owned?.title ?? requested;
   const loading = comparison.status === 'loading' && !comparison.data;
   const ownedOn = owned ? storesOf(owned) : [];
+  const art = lead?.art ?? owned?.art;
 
   return (
     <>
       <PageHeader
         eyebrow="Store"
-        title={loading && !owned ? 'Loading game' : title}
-        subtitle={lead?.genre ?? owned?.genre}
+        title={title}
+        subtitle={details?.genre || lead?.genre || owned?.genre}
         actions={
           <Link to="/store" className={styles.back}>
             Back to Store
           </Link>
         }
       />
-
-      <LoadFailures result={comparison} requested={STORE_IDS} what="prices" />
 
       {owned && (
         <Notice
@@ -54,33 +57,50 @@ export function StoreGameScreen() {
         </Notice>
       )}
 
-      {loading ? (
-        <>
-          <span className="visuallyHidden" role="status">
-            Loading prices
-          </span>
-          <Skeleton height={220} radius="2xl" />
-        </>
-      ) : offers.length === 0 ? (
-        comparison.status === 'success' &&
-        comparison.data.failures.length === 0 && <Notice>No store sells this game right now.</Notice>
+      {!storeCatalogAvailable() ? (
+        <Notice>Prices are shown in the Aether desktop app.</Notice>
       ) : (
-        <div className={styles.layout}>
-          <section
-            className={styles.about}
-            style={{ backgroundColor: (lead ?? offers[0])?.art.placeholderColor }}
-            aria-labelledby="about-game"
-          >
-            <h2 id="about-game" className={styles.aboutTitle}>
-              About {title}
-            </h2>
-            <p className={styles.description}>
-              {lead?.description ??
-                `${title} is sold on ${String(offers.length)} store${offers.length === 1 ? '' : 's'}.`}
-            </p>
-          </section>
-          <BuyOptions title={title} offers={offers} ownedOn={ownedOn} />
-        </div>
+        <>
+          <LoadFailures result={comparison} requested={CATALOG_STORES} what="prices" />
+          {loading ? (
+            <>
+              <span className="visuallyHidden" role="status">
+                Loading prices
+              </span>
+              <Skeleton height={220} radius="2xl" />
+            </>
+          ) : offers.length === 0 ? (
+            comparison.status === 'success' &&
+            comparison.data.failures.length === 0 && (
+              <Notice>Steam and GOG do not sell a game with this exact title.</Notice>
+            )
+          ) : (
+            <div className={styles.layout}>
+              <section
+                className={styles.about}
+                style={{
+                  backgroundColor: art?.placeholderColor,
+                  backgroundImage: art?.coverUrl
+                    ? `linear-gradient(var(--color-art-scrim), var(--color-art-scrim)), url("${art.coverUrl}")`
+                    : undefined,
+                }}
+                aria-labelledby="about-game"
+              >
+                <h2 id="about-game" className={styles.aboutTitle}>
+                  About {title}
+                </h2>
+                <p className={styles.description}>
+                  {details?.description ||
+                    `${title} is sold on ${listStores(offers.map((o) => STORE_META[o.store].name))}.`}
+                </p>
+                {details?.trailer && (
+                  <TrailerPlayer trailer={details.trailer} title={title} autoStart={false} />
+                )}
+              </section>
+              <BuyOptions title={title} offers={offers} ownedOn={ownedOn} />
+            </div>
+          )}
+        </>
       )}
     </>
   );

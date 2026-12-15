@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import {
-  compareOffers,
-  emptyBecauseOfFailures,
-  filterByStore,
-  loadCatalog,
-  loadLibrary,
-  sortGames,
-} from './library';
-import { createProviders, type ProviderMap } from './providers/registry';
+import { createFixtureProviders } from '@/test/fixtures';
+import { emptyBecauseOfFailures, filterByStore, loadLibrary, sortGames } from './library';
+import type { ProviderMap } from './providers/registry';
 import { ProviderError } from './providers/StoreProvider';
 import { STORE_IDS } from './types';
 
 const now = () => new Date('2026-12-08T12:00:00Z');
-const providers = createProviders({ now });
+const providers = createFixtureProviders({ now });
 
 function withFailingStore(store: 'epic'): ProviderMap {
-  const base = createProviders({ now });
+  const base = createFixtureProviders({ now });
   const failing = Object.create(base[store]) as (typeof base)[typeof store];
   failing.getLibrary = () => Promise.reject(new ProviderError(store, 'Service unavailable'));
   return { ...base, [store]: failing };
@@ -87,29 +81,6 @@ describe('filterByStore', () => {
     const { items } = await loadLibrary(providers, STORE_IDS);
     expect(filterByStore(items, 'all')).toHaveLength(10);
     expect(filterByStore(items, 'itch').map((g) => g.title)).toEqual(['Pixel Pilgrim', 'Quiet Orbit']);
-  });
-});
-
-describe('compareOffers', () => {
-  it('lists every store selling the game, cheapest first', async () => {
-    const { items } = await compareOffers(providers, STORE_IDS, 'ember-atlas');
-    expect(items.map((o) => [o.store, o.price.amountMinor])).toEqual([
-      ['steam', 2799],
-      ['gog', 2849],
-      ['epic', 2999],
-      ['xbox', 3999],
-    ]);
-  });
-
-  it('returns nothing for an unknown game', async () => {
-    expect((await compareOffers(providers, STORE_IDS, 'missing')).items).toEqual([]);
-  });
-});
-
-describe('loadCatalog', () => {
-  it('loads every store catalog', async () => {
-    const { items } = await loadCatalog(providers, STORE_IDS);
-    expect(new Set(items.map((o) => o.store))).toEqual(new Set(STORE_IDS));
   });
 });
 

@@ -26,6 +26,8 @@ export interface Game {
   store: StoreId;
   /** The store's own identifier for the product. */
   productId: string;
+  /** The store page's id when it differs from productId (GOG slug, itch.io "creator/game"). */
+  pageId?: string;
   /** Store-independent slug used to match the same game across stores. */
   canonicalId: string;
   title: string;

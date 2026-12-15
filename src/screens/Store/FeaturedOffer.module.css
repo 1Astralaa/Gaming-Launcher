@@ -5,6 +5,8 @@
   align-items: center;
   padding: var(--space-9);
   border-radius: var(--radius-4xl);
+  background-position: center;
+  background-size: cover;
   color: var(--color-on-art);
 }
 

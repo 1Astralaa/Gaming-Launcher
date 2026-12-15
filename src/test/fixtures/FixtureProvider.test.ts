@@ -1,29 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { STORE_IDS } from '../types';
-import { MockStoreProvider } from './MockStoreProvider';
-import { createProviders, PURCHASE_TARGETS } from './registry';
-import { ProviderError } from './StoreProvider';
+import { PURCHASE_TARGETS } from '@/data/providers/registry';
+import { ProviderError } from '@/data/providers/StoreProvider';
+import { STORE_IDS } from '@/data/types';
+import { createFixtureProviders } from '.';
+import { FixtureProvider } from './FixtureProvider';
 
 const now = () => new Date('2026-12-08T12:00:00Z');
-const providers = createProviders({ now });
+const providers = createFixtureProviders({ now });
 
-describe('mock fixtures', () => {
+describe('test fixtures', () => {
   it.each(STORE_IDS)('%s fixture parses and maps to shared types', async (id) => {
     const p = providers[id];
     expect(p.id).toBe(id);
-    expect(p.capabilities.live).toBe(false);
 
     const library = await p.getLibrary();
     for (const game of library) {
       expect(game.id).toBe(`${id}:${game.productId}`);
       expect(game.store).toBe(id);
       expect(game.achievementsUnlocked).toBeLessThanOrEqual(game.achievementsTotal);
-    }
-
-    const catalog = await p.getCatalog();
-    expect(catalog.length).toBeGreaterThan(0);
-    for (const offer of catalog) {
-      expect(offer.price.currency).toBe('GBP');
     }
   });
 
@@ -35,7 +29,7 @@ describe('mock fixtures', () => {
   });
 });
 
-describe('MockStoreProvider', () => {
+describe('FixtureProvider', () => {
   it('turns "days ago" fixture values into timestamps relative to the clock', async () => {
     const [hollowTide] = await providers.steam.getLibrary();
     expect(hollowTide?.lastPlayedAt).toBe('2026-12-08T12:00:00.000Z');
@@ -57,43 +51,18 @@ describe('MockStoreProvider', () => {
     expect(await providers.itch.getAchievements('lumenforge/pixel-pilgrim')).toEqual([]);
   });
 
-  it('includes sale and subscription details on offers', async () => {
-    const ember = await providers.steam.getOffer('ember-atlas');
-    expect(ember?.price.amountMinor).toBe(2799);
-    expect(ember?.regularPrice?.amountMinor).toBe(3999);
-    expect(ember?.featured).toBe(true);
-
-    const xbox = await providers.xbox.getCatalog();
-    expect(xbox.filter((o) => o.inSubscription).map((o) => o.title)).toEqual([
-      'Northline',
-      'Ridgeback',
-      'Bastion Drift',
-    ]);
-    expect(await providers.itch.getOffer('ember-atlas')).toBeNull();
-  });
-
   it('reports Xbox membership when connected and hides it after disconnecting', async () => {
-    const xbox = createProviders({ now }).xbox;
+    const xbox = createFixtureProviders({ now }).xbox;
     expect((await xbox.getAccount()).membership).toEqual({
       name: 'Game Pass Essential (formerly Xbox Live Gold)',
       active: true,
     });
     await xbox.disconnect();
     expect(await xbox.getAccount()).toEqual({ store: 'xbox', status: 'disconnected' });
-    expect((await xbox.connect()).status).toBe('connected');
   });
 
   it('rejects malformed fixture data', () => {
-    expect(
-      () =>
-        new MockStoreProvider(
-          'steam',
-          { currency: 'GBP', library: 'oops' },
-          {
-            purchaseTarget: PURCHASE_TARGETS.steam,
-          },
-        ),
-    ).toThrow(ProviderError);
+    expect(() => new FixtureProvider('steam', { currency: 'GBP', library: 'oops' })).toThrow(ProviderError);
   });
 });
 

@@ -26,7 +26,7 @@ export function OfferCard({ offer, storeCount = 1, owned = false }: OfferCardPro
       </GameArt>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <Link to={`/store/game/${encodeURIComponent(offer.canonicalId)}`} className={styles.titleLink}>
+          <Link to={`/store/game/${encodeURIComponent(offer.title)}`} className={styles.titleLink}>
             {offer.title}
           </Link>
         </h3>

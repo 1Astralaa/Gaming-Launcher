@@ -2,9 +2,7 @@ import { LoadFailures } from '@/components/LoadFailures/LoadFailures';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { useOwnedGames } from '@/data/hooks';
 import { ownedStats, progressCopy } from '@/data/owned';
-import { FriendsList } from './FriendsList';
 import { ProfileHeader } from './ProfileHeader';
-import styles from './ProfileScreen.module.css';
 import { Showcase } from './Showcase';
 import { StatTiles } from './StatTiles';
 
@@ -28,10 +26,7 @@ export function ProfileScreen() {
       ) : (
         <StatTiles stats={ownedStats(library.games)} />
       )}
-      <div className={styles.columns}>
-        {loading ? <Skeleton height={320} radius="2xl" /> : <Showcase games={games} />}
-        <FriendsList />
-      </div>
+      {loading ? <Skeleton height={320} radius="2xl" /> : <Showcase games={games} />}
     </>
   );
 }

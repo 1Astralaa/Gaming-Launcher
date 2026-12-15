@@ -4,8 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InstallScan } from '@/data/types';
 import type * as games from '@/platform/games';
 import { GameActionError, installGame, launchGame, scanInstalledGames } from '@/platform/games';
-import { useAppStore } from '@/state/appStore';
-import { renderApp } from '@/test/renderApp';
+import { disconnectStores, renderApp } from '@/test/renderApp';
 
 vi.mock('@/platform/games', async (importOriginal) => {
   const actual = await importOriginal<typeof games>();
@@ -71,12 +70,12 @@ describe('installed games in the Library', () => {
     expect(within(panel).queryByRole('button', { name: /More options/ })).not.toBeInTheDocument();
   });
 
-  it('offers Install for store games not on this PC, and explains mock data', async () => {
+  it('offers Install for store games not on this PC, through the store app', async () => {
     renderApp('/library');
     const { user, panel } = await details(card('Starfall Couriers'));
     await user.click(within(panel).getByRole('button', { name: 'Install Starfall Couriers' }));
-    expect(installGame).not.toHaveBeenCalled();
-    expect(within(panel).getByRole('status')).toHaveTextContent('sample data from a mock store');
+    expect(installGame).toHaveBeenCalledTimes(1);
+    expect(within(panel).getByRole('status')).toHaveTextContent('to install Starfall Couriers');
   });
 
   it('shows why a launch failed', async () => {
@@ -87,12 +86,13 @@ describe('installed games in the Library', () => {
     expect(await within(panel).findByText('Steam is not installed on this PC.')).toBeInTheDocument();
   });
 
-  it('hides installed games from disconnected stores', async () => {
+  it('keeps showing installed games with no store connected', async () => {
     renderApp('/library');
     await screen.findByRole('button', { name: card('Portal 2') });
-    useAppStore.getState().setConnection('steam', 'disconnected');
+    await disconnectStores();
     await screen.findByRole('button', { name: card('Hades') });
-    expect(screen.queryByRole('button', { name: card('Portal 2') })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: card('Portal 2') })).toHaveTextContent('Found on this PC');
+    expect(screen.queryByRole('button', { name: card('Starfall Couriers') })).not.toBeInTheDocument();
   });
 });
 

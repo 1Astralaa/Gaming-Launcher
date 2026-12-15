@@ -1,5 +1,5 @@
 import { Button } from '@/components/Button/Button';
-import { cartTotals } from '@/data/offers';
+import { cartTotalText } from '@/data/offers';
 import { formatMoney } from '@/data/format';
 import { STORE_META } from '@/data/stores';
 import type { Offer } from '@/data/types';
@@ -19,9 +19,7 @@ interface CartPanelProps {
 export function CartPanel({ id, items }: CartPanelProps) {
   const remove = useAppStore((s) => s.removeFromCart);
   const clear = useAppStore((s) => s.clearCart);
-  const total = cartTotals(items)
-    .map((m) => formatMoney(m, { zero: 'amount' }))
-    .join(' + ');
+  const total = cartTotalText(items);
 
   return (
     <section id={id} className={styles.panel} aria-labelledby={`${id}-heading`}>
@@ -37,7 +35,9 @@ export function CartPanel({ id, items }: CartPanelProps) {
       </div>
 
       {items.length === 0 ? (
-        <p className={styles.empty}>Your cart is empty. Add games from the list below.</p>
+        <p className={styles.empty}>
+          Your cart is empty. Add games from the list below to compare totals before buying.
+        </p>
       ) : (
         <>
           <ul className={styles.list}>

@@ -5,21 +5,20 @@ interface ShortcutsProps {
   gameCount: number;
   connectedCount: number;
   achievementsUnlocked: number;
-  level: number;
 }
 
-export function Shortcuts({ gameCount, connectedCount, achievementsUnlocked, level }: ShortcutsProps) {
+export function Shortcuts({ gameCount, connectedCount, achievementsUnlocked }: ShortcutsProps) {
   const cards = [
     {
       to: '/library',
       title: 'Library',
       text: `${gameCount} games across ${connectedCount} connected ${connectedCount === 1 ? 'account' : 'accounts'}`,
     },
-    { to: '/store', title: 'Store', text: 'Browse Steam, Epic, itch.io, Xbox and GOG in one place' },
+    { to: '/store', title: 'Store', text: 'Browse and compare prices on Steam and GOG' },
     {
       to: '/profile',
       title: 'Profile',
-      text: `Level ${level} · ${achievementsUnlocked} achievements unlocked`,
+      text: `${achievementsUnlocked} achievements unlocked`,
     },
   ];
 

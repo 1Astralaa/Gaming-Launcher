@@ -16,7 +16,7 @@ function shell(command: string): Promise<unknown> {
   if (command === 'scan_installed_games')
     return Promise.resolve({ supported: true, games: [], problems: [] });
   if (command === 'steam_status') return Promise.resolve({ linked: false, steamId: null, personaName: null });
-  if (command === 'open_checkout') return Promise.resolve(null);
+  if (command === 'open_checkout' || command === 'open_store_search') return Promise.resolve(null);
   return Promise.reject(new Error(`Unexpected command ${command}`));
 }
 
@@ -29,7 +29,7 @@ beforeEach(() => {
 
 async function buy() {
   const user = userEvent.setup();
-  renderApp('/store/game/glass-harbor');
+  renderApp('/store/game/Glass%20Harbor');
   await user.click(await screen.findByRole('button', { name: 'Buy Glass Harbor on Steam' }));
 }
 
@@ -53,6 +53,14 @@ describe('store checkout in the desktop app', () => {
     await user.click(screen.getByRole('button', { name: 'Buy Glass Harbor on Steam' }));
     expect(openExternal).toHaveBeenCalledWith(GLASS_HARBOR_STEAM);
     expect(invoke).not.toHaveBeenCalledWith('open_checkout', expect.anything());
+  });
+
+  it('opens another store’s own search in the same window', async () => {
+    const user = userEvent.setup();
+    renderApp('/store?q=harbor');
+    await user.click(await screen.findByRole('button', { name: 'Search Epic Games' }));
+    expect(invoke).toHaveBeenCalledWith('open_store_search', { store: 'epic', query: 'harbor' });
+    expect(openExternal).not.toHaveBeenCalled();
   });
 
   it('falls back to the browser if the window cannot open', async () => {

@@ -1,4 +1,4 @@
-import { providers } from '@/data';
+import { PURCHASE_TARGETS } from '@/data/providers/registry';
 import type { Offer } from '@/data/types';
 import { openCheckout } from '@/platform/checkout';
 import { openExternal } from '@/platform/openExternal';
@@ -11,7 +11,7 @@ import { useAppStore } from '@/state/appStore';
  * Aether never takes payment.
  */
 export async function buyOnStore(offer: Offer): Promise<void> {
-  const { webUrl } = providers[offer.store].getPurchaseTarget(offer.productId);
+  const { webUrl } = PURCHASE_TARGETS[offer.store](offer.productId);
   if (useAppStore.getState().settings.checkoutIn === 'browser') {
     await openExternal(webUrl);
     return;

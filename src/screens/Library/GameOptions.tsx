@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { providers } from '@/data';
+import { PURCHASE_TARGETS } from '@/data/providers/registry';
 import { STORE_META } from '@/data/stores';
 import type { Game } from '@/data/types';
 import { openExternal } from '@/platform/openExternal';
@@ -12,7 +12,7 @@ export function GameOptions({ game }: { game: Game }) {
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const store = STORE_META[game.store].name;
-  const target = providers[game.store].getPurchaseTarget(game.productId);
+  const target = PURCHASE_TARGETS[game.store](game.pageId ?? game.productId);
 
   useEffect(() => {
     if (!open) return;

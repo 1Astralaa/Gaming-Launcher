@@ -1,23 +1,12 @@
 import { useId, useState, type SyntheticEvent } from 'react';
 import { Button } from '@/components/Button/Button';
-import { Card } from '@/components/Card/Card';
-import { refreshResources, useResource } from '@/data/useResource';
+import { useResource } from '@/data/useResource';
 import { openExternal } from '@/platform/openExternal';
 import { linkSteam, SteamError, steamStatus, unlinkSteam } from '@/platform/steam';
-import styles from './SteamSection.module.css';
+import styles from './AccountForm.module.css';
+import { refreshAccount } from './refreshAccount';
 
 const KEY_PAGE = 'https://steamcommunity.com/dev/apikey';
-
-/** After linking or unlinking, everything that showed Steam data loads again. */
-function refreshSteamData() {
-  refreshResources(
-    (key) =>
-      key === 'steam-status' ||
-      key.startsWith('library:') ||
-      key.startsWith('achievements:steam:') ||
-      key.startsWith('account:steam:'),
-  );
-}
 
 function message(error: unknown): string {
   return error instanceof SteamError ? error.message : 'Something went wrong. Try again.';
@@ -28,7 +17,7 @@ function message(error: unknown): string {
  * the desktop shell, which checks it with Steam and keeps it in the system's
  * credential store; it is never saved by the UI or shown again.
  */
-export function SteamSection() {
+export function SteamAccount() {
   const ids = { key: useId(), profile: useId(), help: useId() };
   const status = useResource('steam-status', steamStatus);
   const [key, setKey] = useState('');
@@ -49,7 +38,7 @@ export function SteamSection() {
       await linkSteam(key.trim(), profile.trim());
       setKey('');
       setProfile('');
-      refreshSteamData();
+      refreshAccount('steam');
     } catch (err) {
       setError(message(err));
     } finally {
@@ -62,7 +51,7 @@ export function SteamSection() {
     setError(null);
     try {
       await unlinkSteam();
-      refreshSteamData();
+      refreshAccount('steam');
     } catch (err) {
       setError(message(err));
     } finally {
@@ -150,16 +139,13 @@ export function SteamSection() {
   }
 
   return (
-    <Card title="Steam account">
-      {data?.linked === false && data.available && (
-        <p className={styles.muted}>Steam shows sample data until you link your account.</p>
-      )}
+    <div>
       {body}
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
