@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { providers } from '@/data';
 import { ProviderError } from '@/data/providers/StoreProvider';
 import { useAppStore } from '@/state/appStore';
-import { renderApp } from '@/test/renderApp';
+import { disconnectStores, renderApp } from '@/test/renderApp';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -94,7 +94,7 @@ describe('Library screen', () => {
 
   it('hides games and filters for disconnected stores', async () => {
     renderApp('/library');
-    useAppStore.getState().setConnection('steam', 'disconnected');
+    await disconnectStores(['steam']);
     await ready();
     expect(screen.queryByRole('button', { name: /Lantern Keep.*achievements/ })).not.toBeInTheDocument();
     // Also owned on Epic, so it stays, now with only the Epic copy.
@@ -124,9 +124,7 @@ describe('Library screen', () => {
 
   it('points to Settings when nothing is connected', async () => {
     renderApp('/library');
-    for (const id of ['steam', 'epic', 'itch', 'xbox', 'gog'] as const) {
-      useAppStore.getState().setConnection(id, 'disconnected');
-    }
+    await disconnectStores();
     expect(await screen.findByRole('link', { name: 'Connect a store' })).toHaveAttribute('href', '/settings');
   });
 
@@ -154,12 +152,12 @@ describe('Library screen', () => {
     expect(within(panel).getByText('4 / 60')).toBeInTheDocument();
   });
 
-  it('links to the game on every store', async () => {
+  it('links to the game’s prices', async () => {
     renderApp('/library?game=hollow-tide');
     const panel = await screen.findByRole('complementary', { name: 'Hollow Tide details' });
-    expect(within(panel).getByRole('link', { name: 'Prices on every store' })).toHaveAttribute(
+    expect(within(panel).getByRole('link', { name: 'Prices on Steam and GOG' })).toHaveAttribute(
       'href',
-      '/store/game/hollow-tide',
+      '/store/game/Hollow%20Tide',
     );
     expect(within(panel).queryByRole('region', { name: 'Your copies' })).toBeInTheDocument();
   });

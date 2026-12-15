@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import steamData from '../mock/steam.json';
 import type { SteamBridge, SteamStatus } from '@/platform/steam';
-import { MockStoreProvider } from './MockStoreProvider';
-import { PURCHASE_TARGETS } from './registry';
 import { SteamProvider, steamCoverUrl, toGame } from './SteamProvider';
 
 const LINKED: SteamStatus = {
@@ -26,6 +23,7 @@ const PORTAL = {
 function setup(status: SteamStatus) {
   const bridge: SteamBridge = {
     status: vi.fn(() => Promise.resolve(status)),
+    unlink: vi.fn(() => Promise.resolve()),
     library: vi.fn(() =>
       Promise.resolve([PORTAL, { ...PORTAL, appId: '440', title: 'Team Fortress 2', lastPlayed: null }]),
     ),
@@ -41,17 +39,19 @@ function setup(status: SteamStatus) {
       ]),
     ),
   };
-  const sample = new MockStoreProvider('steam', steamData, { purchaseTarget: PURCHASE_TARGETS.steam });
-  return { bridge, provider: new SteamProvider(sample, bridge) };
+  return { bridge, provider: new SteamProvider(bridge) };
 }
 
 describe('SteamProvider', () => {
-  it('uses the sample data until an account is linked', async () => {
-    const { bridge, provider } = setup(UNLINKED);
-    const library = await provider.getLibrary();
-    expect(library.map((g) => g.title)).toContain('Hollow Tide');
-    expect(bridge.library).not.toHaveBeenCalled();
-    expect(provider.capabilities.live).toBe(false);
+  it('reports no account until one is linked, and no sample data', async () => {
+    const { provider } = setup(UNLINKED);
+    await expect(provider.getAccount()).resolves.toEqual({ store: 'steam', status: 'disconnected' });
+  });
+
+  it('unlinks by deleting the saved key', async () => {
+    const { bridge, provider } = setup(LINKED);
+    await provider.disconnect();
+    expect(bridge.unlink).toHaveBeenCalled();
   });
 
   it('reads the library from Steam once linked', async () => {
@@ -88,13 +88,6 @@ describe('SteamProvider', () => {
       }),
       expect.objectContaining({ name: 'Ship Overboard', unlockedAt: null }),
     ]);
-  });
-
-  it('keeps prices and the catalog from the sample data', async () => {
-    const { bridge, provider } = setup(LINKED);
-    expect((await provider.getCatalog()).length).toBeGreaterThan(0);
-    expect(provider.getPurchaseTarget('620').webUrl).toBe('https://store.steampowered.com/app/620');
-    expect(bridge.status).not.toHaveBeenCalled();
   });
 
   it('names untitled apps and encodes ids in cover links', () => {

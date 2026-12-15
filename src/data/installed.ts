@@ -1,5 +1,5 @@
 import type { Loaded } from './library';
-import type { Game, InstallScan, LibraryGame, StoreId } from './types';
+import type { Game, InstallScan, LibraryGame } from './types';
 
 /** Store-independent slug from a title, the same shape as canonicalId in the fixtures. */
 export function slugify(title: string): string {
@@ -17,14 +17,10 @@ export const LOCAL_ART_COLOR = 'var(--color-art-local)';
 
 /**
  * Adds install state to store games and appends installed games that no
- * connected store reported (until real store adapters exist, that is every
- * installed game). Only connected stores are included.
+ * connected store reported, so games on this PC show even before any
+ * account is linked.
  */
-export function mergeInstalled(
-  library: Loaded<Game>,
-  scan: InstallScan | undefined,
-  connected: readonly StoreId[],
-): Loaded<LibraryGame> {
+export function mergeInstalled(library: Loaded<Game>, scan: InstallScan | undefined): Loaded<LibraryGame> {
   const detected = scan?.supported === true;
   const installed = new Map((scan?.games ?? []).map((g) => [g.id, g]));
   const items: LibraryGame[] = library.items.map((game) => ({
@@ -34,7 +30,7 @@ export function mergeInstalled(
   }));
   const known = new Set(items.map((g) => g.id));
   for (const found of installed.values()) {
-    if (known.has(found.id) || !connected.includes(found.store)) continue;
+    if (known.has(found.id)) continue;
     items.push({
       id: found.id,
       store: found.store,

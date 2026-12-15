@@ -1,10 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { providers } from '@/data';
-import { ProviderError } from '@/data/providers/StoreProvider';
 import { openExternal } from '@/platform/openExternal';
 import { useAppStore } from '@/state/appStore';
+import { fixtureStorefront } from '@/test/fixtures';
 import { playMock } from '@/test/media';
 import { renderApp } from '@/test/renderApp';
 
@@ -18,9 +17,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function ready() {
+async function ready(heading = 'Popular on Steam and GOG') {
   await screen.findByRole('region', { name: 'Ember Atlas' });
-  return screen.findByRole('region', { name: 'Trending everywhere' });
+  return screen.findByRole('region', { name: heading });
 }
 
 function cards(grid: HTMLElement) {
@@ -34,47 +33,41 @@ function cartButton() {
 }
 
 describe('Store screen', () => {
-  it('shows each game once across stores, at its cheapest', async () => {
+  it('shows each game once across Steam and GOG, at its cheapest', async () => {
     renderApp('/store');
     const grid = await ready();
     const list = cards(grid);
-    expect(list).toHaveLength(12);
+    expect(list).toHaveLength(7);
     expect(list.filter((l) => l?.startsWith('Ember Atlas'))).toEqual(['Ember Atlas on Steam']);
+    expect(list).toContain('Hollow Tide on GOG');
   });
 
   it('says how many stores sell a game and whether it is owned', async () => {
     renderApp('/store');
     const grid = await ready();
     const card = (name: string) => within(grid).getByRole('article', { name });
-    expect(card('Ember Atlas on Steam')).toHaveTextContent('Survival · 4 stores');
+    expect(card('Ember Atlas on Steam')).toHaveTextContent('Survival · 2 stores');
     expect(card('Hollow Tide on GOG')).toHaveTextContent('Action RPG · 2 stores · Owned');
     expect(card('Overclock 99 on Steam')).not.toHaveTextContent('stores');
   });
 
-  it('filters by store and tags Game Pass and sales', async () => {
+  it('filters by store and tags sales', async () => {
     const user = userEvent.setup();
     renderApp('/store');
     await ready();
-    await user.click(within(screen.getByRole('group', { name: 'Store' })).getByText('Xbox'));
+    const filters = within(screen.getByRole('group', { name: 'Store' }));
+    expect(filters.getAllByRole('button').map((b) => b.textContent)).toEqual(['All', 'Steam', 'GOG']);
+    await user.click(filters.getByText('GOG'));
 
-    const grid = screen.getByRole('region', { name: 'Trending on Xbox' });
-    expect(cards(grid)).toEqual([
-      'Northline on Xbox',
-      'Ridgeback on Xbox',
-      'Bastion Drift on Xbox',
-      'Ember Atlas on Xbox',
-    ]);
-    expect(within(grid).getAllByText('Game Pass')).toHaveLength(3);
-
-    await user.click(within(screen.getByRole('group', { name: 'Store' })).getByText('Epic'));
+    const grid = screen.getByRole('region', { name: 'Popular on GOG' });
+    expect(cards(grid)).toHaveLength(5);
     expect(
-      within(screen.getByRole('article', { name: 'Vector Saints on Epic Games' })).getByText('Free', {
-        selector: 'span[data-variant]',
-      }),
+      within(within(grid).getByRole('article', { name: 'Saltmarch on GOG' })).getByText('-50%'),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Ember Atlas' })).not.toBeInTheDocument();
   });
 
-  it('compares the featured game across stores, cheapest first and highlighted', async () => {
+  it('compares the featured game on Steam and GOG, cheapest first and highlighted', async () => {
     renderApp('/store');
     await ready();
     const panel = screen.getByRole('region', { name: 'Price across stores' });
@@ -82,23 +75,41 @@ describe('Store screen', () => {
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/^Steam.*£27\.99/),
       expect.stringMatching(/^GOG.*£28\.49/),
-      expect.stringMatching(/^Epic Games.*£29\.99/),
-      expect.stringMatching(/^Xbox.*£39\.99/),
     ]);
     expect(within(rows[0] as HTMLElement).getByText(/lowest price/)).toBeInTheDocument();
     expect(screen.getByText('Featured · 30% off')).toBeInTheDocument();
+  });
+
+  it('searches both stores', async () => {
+    const user = userEvent.setup();
+    renderApp('/store');
+    await ready();
+    await user.type(screen.getByRole('searchbox', { name: 'Search Steam and GOG' }), 'harbor{Enter}');
+    const grid = await screen.findByRole('region', { name: 'Results for “harbor”' });
+    expect(cards(grid)).toEqual(['Glass Harbor on GOG']);
+    expect(screen.queryByRole('region', { name: 'Ember Atlas' })).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search Steam and GOG' }), 'zzz{Enter}');
+    expect(await screen.findByText('No games match that search.')).toBeInTheDocument();
+  });
+
+  it('opens other stores’ own search for the same words', async () => {
+    const user = userEvent.setup();
+    renderApp('/store?q=harbor');
+    await screen.findByRole('region', { name: 'Results for “harbor”' });
+    await user.click(screen.getByRole('button', { name: 'Search itch.io' }));
+    expect(openExternal).toHaveBeenCalledWith('https://itch.io/search?q=harbor');
   });
 
   it('keeps a running cart total and buys on the store site', async () => {
     const user = userEvent.setup();
     renderApp('/store');
     await ready();
-    expect(cartButton()).toHaveTextContent('Cart · 0 items · £0.00');
+    expect(cartButton()).toHaveTextContent(/^Cart · 0 items$/);
 
     await user.click(screen.getByRole('button', { name: 'Add Ember Atlas from GOG to cart' }));
     await user.click(screen.getByRole('button', { name: 'Add Saltmarch from GOG to cart' }));
-    await user.click(screen.getByRole('button', { name: 'Add Vector Saints from Epic Games to cart' }));
-    expect(cartButton()).toHaveTextContent('Cart · 3 items · £43.48');
+    expect(cartButton()).toHaveTextContent('Cart · 2 items · £43.48');
     expect(screen.getByRole('button', { name: 'Add Ember Atlas from GOG to cart' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -109,9 +120,14 @@ describe('Store screen', () => {
     expect(within(cart).getByText('£43.48')).toBeInTheDocument();
 
     await user.click(within(cart).getByRole('button', { name: 'Remove Saltmarch (GOG) from cart' }));
-    expect(cartButton()).toHaveTextContent('Cart · 2 items · £28.49');
+    expect(cartButton()).toHaveTextContent('Cart · 1 item · £28.49');
 
-    await user.click(within(cart).getAllByRole('button', { name: 'Buy on GOG' })[0] as HTMLElement);
+    // The cart keeps its games when the list changes.
+    await user.type(screen.getByRole('searchbox', { name: 'Search Steam and GOG' }), 'harbor{Enter}');
+    await screen.findByRole('region', { name: 'Results for “harbor”' });
+    expect(cartButton()).toHaveTextContent('Cart · 1 item · £28.49');
+
+    await user.click(within(cart).getByRole('button', { name: 'Buy on GOG' }));
     expect(openExternal).toHaveBeenCalledWith('https://www.gog.com/game/ember_atlas');
 
     await user.click(within(cart).getByRole('button', { name: 'Clear cart' }));
@@ -122,7 +138,7 @@ describe('Store screen', () => {
     const user = userEvent.setup();
     renderApp('/store');
     await ready();
-    const add = screen.getByRole('button', { name: 'Add Tinder Run from itch.io to cart' });
+    const add = screen.getByRole('button', { name: 'Add Paper Comets from Steam to cart' });
     await user.click(add);
     await user.click(add);
     expect(cartButton()).toHaveTextContent('Cart · 0 items');
@@ -134,17 +150,16 @@ describe('Store trailer', () => {
     renderApp('/store');
     useAppStore.getState().setTrailerVolume(35);
     await ready();
-    const video = screen.getByLabelText<HTMLVideoElement>('Ember Atlas trailer');
+    const video = await screen.findByLabelText<HTMLVideoElement>('Ember Atlas trailer');
     expect(video.volume).toBeCloseTo(0.35);
     expect(video.muted).toBe(false);
     expect(playMock).toHaveBeenCalled();
-    expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
   });
 
   it('follows mute changes while open', async () => {
     renderApp('/store');
     await ready();
-    const video = screen.getByLabelText<HTMLVideoElement>('Ember Atlas trailer');
+    const video = await screen.findByLabelText<HTMLVideoElement>('Ember Atlas trailer');
     expect(screen.getByText(/Volume 60%/)).toBeInTheDocument();
 
     useAppStore.getState().toggleMuted();
@@ -158,10 +173,8 @@ describe('Store trailer', () => {
     renderApp('/store');
     useAppStore.getState().updateSettings({ autoplayTrailers: false });
     await ready();
-    expect(screen.queryByLabelText('Ember Atlas trailer')).not.toBeInTheDocument();
-
     playMock.mockClear();
-    await user.click(screen.getByRole('button', { name: 'Watch trailer' }));
+    await user.click(await screen.findByRole('button', { name: 'Watch trailer' }));
     expect(screen.getByLabelText('Ember Atlas trailer')).toBeInTheDocument();
     expect(playMock).toHaveBeenCalledTimes(1);
 
@@ -180,20 +193,25 @@ describe('Store trailer', () => {
 describe('Store screen failures', () => {
   it('names the store that failed, keeps the rest, and retries', async () => {
     const user = userEvent.setup();
-    const spy = vi.spyOn(providers.gog, 'getCatalog').mockRejectedValueOnce(new ProviderError('gog', 'down'));
+    const original = fixtureStorefront.featured;
+    const spy = vi
+      .spyOn(fixtureStorefront, 'featured')
+      .mockImplementationOnce(original)
+      .mockImplementationOnce(() => Promise.reject(new Error('down')))
+      .mockImplementation(original);
     renderApp('/store');
     await ready();
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load store listings from GOG.');
 
     await user.click(screen.getByRole('button', { name: 'GOG' }));
-    const failedGrid = screen.getByRole('region', { name: 'Trending on GOG' });
+    const failedGrid = screen.getByRole('region', { name: 'Popular on GOG' });
     expect(within(failedGrid).queryAllByRole('article')).toHaveLength(0);
-    expect(screen.queryByText('Nothing listed on this store right now.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nothing listed here right now.')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    const grid = await screen.findByRole('region', { name: 'Trending on GOG' });
+    const grid = await screen.findByRole('region', { name: 'Popular on GOG' });
     expect(await within(grid).findAllByRole('article')).not.toHaveLength(0);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledTimes(4);
   });
 });

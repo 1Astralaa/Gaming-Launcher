@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for the main window: updates, restart after an update, and external links limited to store pages, store clients and the Steam Web API key page.",
+  "description": "Permissions for the main window: updates, restart after an update, and external links limited to store pages and searches, store clients and the Steam Web API key page.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -21,6 +21,9 @@
         },
         {
           "url": "https://*.itch.io/*"
+        },
+        {
+          "url": "https://itch.io/*"
         },
         {
           "url": "https://www.xbox.com/*"

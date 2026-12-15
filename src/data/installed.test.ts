@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOCAL_ART_COLOR, mergeInstalled, slugify } from './installed';
 import type { Loaded } from './library';
-import { STORE_IDS, type Game, type InstallScan } from './types';
+import type { Game, InstallScan } from './types';
 
 const game = (store: Game['store'], productId: string, title: string): Game => ({
   id: `${store}:${productId}`,
@@ -34,16 +34,15 @@ describe('slugify', () => {
 
 describe('mergeInstalled', () => {
   it('marks every game unknown when detection is unavailable', () => {
-    const merged = mergeInstalled(library, { supported: false, games: [], problems: [] }, STORE_IDS);
+    const merged = mergeInstalled(library, { supported: false, games: [], problems: [] });
     expect(merged.items.map((g) => g.install)).toEqual(['unknown', 'unknown']);
-    expect(mergeInstalled(library, undefined, STORE_IDS).items[0]?.install).toBe('unknown');
+    expect(mergeInstalled(library, undefined).items[0]?.install).toBe('unknown');
   });
 
   it('marks store games as installed or not', () => {
     const merged = mergeInstalled(
       library,
       scan([{ id: 'steam:620', store: 'steam', productId: '620', title: 'Portal 2', installDir: null }]),
-      STORE_IDS,
     );
     expect(merged.items.map((g) => [g.title, g.install, g.source])).toEqual([
       ['Portal 2', 'installed', 'store'],
@@ -51,7 +50,7 @@ describe('mergeInstalled', () => {
     ]);
   });
 
-  it('adds installed games no store reported, for connected stores only', () => {
+  it('adds installed games no store reported, even with nothing connected', () => {
     const merged = mergeInstalled(
       library,
       scan([
@@ -64,10 +63,9 @@ describe('mergeInstalled', () => {
         },
         { id: 'xbox:Ms.Game', store: 'xbox', productId: 'Ms.Game', title: 'Grounded', installDir: null },
       ]),
-      ['steam', 'epic', 'gog'],
     );
     const local = merged.items.filter((g) => g.source === 'local');
-    expect(local).toHaveLength(1);
+    expect(local.map((g) => g.title)).toEqual(['Unreal Gold', 'Grounded']);
     expect(local[0]).toMatchObject({
       id: 'gog:1207658924',
       canonicalId: 'unreal-gold',
@@ -80,6 +78,6 @@ describe('mergeInstalled', () => {
 
   it('keeps store failures', () => {
     const failures = [{ store: 'gog' as const, error: new Error('down') }];
-    expect(mergeInstalled({ items: [], failures }, undefined, STORE_IDS).failures).toBe(failures);
+    expect(mergeInstalled({ items: [], failures }, undefined).failures).toBe(failures);
   });
 });

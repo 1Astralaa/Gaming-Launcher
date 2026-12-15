@@ -1,5 +1,5 @@
 import type { ProviderMap } from './providers/registry';
-import type { Game, Offer, StoreId } from './types';
+import type { Game, StoreId } from './types';
 
 export type LibrarySort = 'recent' | 'playtime' | 'alpha';
 export type StoreFilter = StoreId | 'all';
@@ -36,24 +36,6 @@ async function gather<T>(
 /** Owned games from the given (connected) stores. */
 export function loadLibrary(providers: ProviderMap, stores: readonly StoreId[]): Promise<Loaded<Game>> {
   return gather(providers, stores, (s) => providers[s].getLibrary());
-}
-
-/** Catalog listings from the given stores. */
-export function loadCatalog(providers: ProviderMap, stores: readonly StoreId[]): Promise<Loaded<Offer>> {
-  return gather(providers, stores, (s) => providers[s].getCatalog());
-}
-
-/** Every store's offer for one game, cheapest first. Stores that do not sell it are left out. */
-export async function compareOffers(
-  providers: ProviderMap,
-  stores: readonly StoreId[],
-  canonicalId: string,
-): Promise<Loaded<Offer>> {
-  const loaded = await gather(providers, stores, async (s) => {
-    const offer = await providers[s].getOffer(canonicalId);
-    return offer ? [offer] : [];
-  });
-  return { ...loaded, items: [...loaded.items].sort((a, b) => a.price.amountMinor - b.price.amountMinor) };
 }
 
 /**

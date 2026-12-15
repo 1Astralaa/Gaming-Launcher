@@ -18,6 +18,8 @@
   min-height: 260px;
   padding: var(--space-7);
   border-radius: var(--radius-4xl);
+  background-position: center;
+  background-size: cover;
   color: var(--color-on-art);
 }
 

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { cartTotals, cheapestPerGame, offerTag } from './offers';
-import { createProviders } from './providers/registry';
-import { STORE_IDS, type Offer } from './types';
+import { createFixtureCatalog } from '@/test/fixtures';
+import { cartTotalText, cartTotals, cheapestPerGame, offerTag } from './offers';
+import type { Offer } from './types';
 
-const providers = createProviders();
-const allOffers = async () => (await Promise.all(STORE_IDS.map((id) => providers[id].getCatalog()))).flat();
+const allOffers = async () => (await createFixtureCatalog().featured()).items;
 
 describe('cheapestPerGame', () => {
   it('keeps one offer per game, the cheapest', async () => {
@@ -12,9 +11,7 @@ describe('cheapestPerGame', () => {
     const ember = offers.filter((o) => o.canonicalId === 'ember-atlas');
     expect(ember).toHaveLength(1);
     expect(ember[0]?.store).toBe('steam');
-    // 12 games on sale; several are sold on more than one store.
-    expect(offers).toHaveLength(12);
-    expect(offers.find((o) => o.canonicalId === 'glass-harbor')?.store).toBe('epic');
+    expect(offers.find((o) => o.canonicalId === 'saltmarch')?.store).toBe('gog');
   });
 });
 
@@ -23,11 +20,16 @@ describe('offerTag', () => {
     const offers = await allOffers();
     const tag = (title: string, store: string) =>
       offerTag(offers.find((o) => o.title === title && o.store === store) as Offer);
-    expect(tag('Northline', 'xbox')).toBe('Game Pass');
-    expect(tag('Vector Saints', 'epic')).toBe('Free');
     expect(tag('Ember Atlas', 'steam')).toBe('-30%');
     expect(tag('Saltmarch', 'gog')).toBe('-50%');
     expect(tag('Glass Harbor', 'gog')).toBeNull();
+    const sub = { price: { amountMinor: 0, currency: 'GBP' }, inSubscription: true } as Offer;
+    expect(offerTag(sub)).toBe('Game Pass');
+    const free = {
+      price: { amountMinor: 0, currency: '' },
+      regularPrice: { amountMinor: 999, currency: 'GBP' },
+    };
+    expect(offerTag({ ...sub, ...free, inSubscription: false })).toBe('Free');
   });
 });
 
@@ -47,7 +49,10 @@ describe('cartTotals', () => {
     ]);
   });
 
-  it('is zero for an empty cart', () => {
-    expect(cartTotals([])).toEqual([{ amountMinor: 0, currency: 'GBP' }]);
+  it('leaves out free games, which may carry no currency', () => {
+    expect(cartTotals([])).toEqual([]);
+    expect(cartTotals([offer(0, '')])).toEqual([]);
+    expect(cartTotalText([offer(0, '')])).toBe('Free');
+    expect(cartTotalText([offer(999), offer(0, '')])).toBe('£9.99');
   });
 });

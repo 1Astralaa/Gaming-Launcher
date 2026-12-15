@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Shape of the mock JSON files in src/data/mock. Parsed at load time so a typo
+ * Shape of the test fixtures in src/test/fixtures. Parsed at load time so a typo
  * in a fixture fails loudly instead of rendering undefined.
  */
 
@@ -52,7 +52,7 @@ const mockOffer = z.object({
     .optional(),
 });
 
-export const mockStoreSchema = z.object({
+export const fixtureStoreSchema = z.object({
   currency: z.string().length(3),
   account: z.object({
     username: z.string().min(1),
@@ -62,4 +62,4 @@ export const mockStoreSchema = z.object({
   catalog: z.array(mockOffer),
 });
 
-export type MockStoreData = z.infer<typeof mockStoreSchema>;
+export type FixtureStoreData = z.infer<typeof fixtureStoreSchema>;

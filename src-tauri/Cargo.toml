@@ -16,7 +16,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls", "query", "system-proxy"] }
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "native-tls", "query", "system-proxy"] }
 roxmltree = "0.21.2"
 rusqlite = { version = "0.40.2", features = ["bundled"], optional = true }
 serde = { version = "1.0.230", features = ["derive"] }
@@ -25,6 +25,7 @@ sha2 = "0.10.9"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-process = "2"
+tokio = { version = "1", default-features = false, features = ["sync", "time"] }
 tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 
 [profile.release]

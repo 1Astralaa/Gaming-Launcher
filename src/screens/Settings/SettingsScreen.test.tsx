@@ -48,7 +48,7 @@ describe('Settings: profile', () => {
     expect(name).toHaveAttribute('aria-invalid', 'true');
     expect(name).toHaveAccessibleDescription('Enter a display name.');
     expect(name).toHaveFocus();
-    expect(useAppStore.getState().profile.displayName).toBe('Kestrel');
+    expect(useAppStore.getState().profile.displayName).toBe('Player');
   });
 
   it('counts bio characters', async () => {
@@ -83,41 +83,44 @@ describe('Settings: profile', () => {
   });
 });
 
-describe('Settings: connected accounts', () => {
-  it('shows each account and the Xbox membership', async () => {
+describe('Settings: store accounts', () => {
+  it('shows the chosen store’s account and the Xbox membership', async () => {
+    const user = userEvent.setup();
     renderApp('/settings');
-    const accounts = section('Connected accounts');
-    expect(await within(accounts).findByText('Connected as kestrel_plays')).toBeInTheDocument();
+    const accounts = section('Store accounts');
     expect(
-      await within(accounts).findByText('Game Pass Essential (formerly Xbox Live Gold) · Active'),
+      await within(accounts).findByText('Connected: Steam, Epic Games, itch.io, Xbox, GOG.'),
+    ).toBeInTheDocument();
+    await user.click(within(accounts).getByRole('button', { name: 'Xbox' }));
+    expect(within(accounts).getByRole('button', { name: 'Xbox' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(accounts).getByText('Kestrel4021')).toBeInTheDocument();
+    expect(
+      within(accounts).getByText('Game Pass Essential (formerly Xbox Live Gold) · Active'),
     ).toBeInTheDocument();
   });
 
-  it('disconnects and reconnects a store', async () => {
+  it('disconnects a store, which forgets its sign-in', async () => {
     const user = userEvent.setup();
     renderApp('/settings');
-    const accounts = section('Connected accounts');
-
-    await user.click(within(accounts).getByRole('button', { name: 'Disconnect Xbox' }));
-    expect(await within(accounts).findByRole('button', { name: 'Connect Xbox' })).toBeEnabled();
-    expect(useAppStore.getState().connections.xbox).toBe('disconnected');
+    const accounts = section('Store accounts');
+    await user.click(within(accounts).getByRole('button', { name: 'Xbox' }));
+    await user.click(await within(accounts).findByRole('button', { name: 'Disconnect Xbox' }));
+    expect(
+      await within(accounts).findByText('Connecting Xbox works in the Nexus desktop app.'),
+    ).toBeInTheDocument();
+    expect(within(accounts).getByText('Connected: Steam, Epic Games, itch.io, GOG.')).toBeInTheDocument();
     expect(within(accounts).queryByText(/Game Pass Essential/)).not.toBeInTheDocument();
-
-    await user.click(within(accounts).getByRole('button', { name: 'Connect Xbox' }));
-    expect(await within(accounts).findByRole('button', { name: 'Disconnect Xbox' })).toBeInTheDocument();
-    expect(useAppStore.getState().connections.xbox).toBe('connected');
   });
 
-  it('reports a failed connection', async () => {
+  it('reports a failed disconnect and stays connected', async () => {
     const user = userEvent.setup();
     renderApp('/settings');
-    useAppStore.getState().setConnection('gog', 'disconnected');
-    vi.spyOn(providers.gog, 'connect').mockRejectedValueOnce(new Error('offline'));
-    const accounts = section('Connected accounts');
-
-    await user.click(await within(accounts).findByRole('button', { name: 'Connect GOG' }));
-    expect(await within(accounts).findByRole('alert')).toHaveTextContent('Could not connect to GOG.');
-    expect(useAppStore.getState().connections.gog).toBe('disconnected');
+    vi.spyOn(providers.gog, 'disconnect').mockRejectedValueOnce(new Error('offline'));
+    const accounts = section('Store accounts');
+    await user.click(within(accounts).getByRole('button', { name: 'GOG' }));
+    await user.click(await within(accounts).findByRole('button', { name: 'Disconnect GOG' }));
+    expect(await within(accounts).findByRole('alert')).toHaveTextContent('Could not disconnect GOG.');
+    expect(within(accounts).getByRole('button', { name: 'Disconnect GOG' })).toBeInTheDocument();
   });
 });
 

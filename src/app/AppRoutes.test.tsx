@@ -48,7 +48,7 @@ describe('app shell navigation', () => {
   it('fades the highlight in place on Profile, which has no menu item', async () => {
     const user = userEvent.setup();
     renderAt('/store');
-    await user.click(screen.getByRole('link', { name: /Kestrel/ }));
+    await user.click(screen.getByRole('link', { name: /Player/ }));
 
     expect(indicator()).toHaveAttribute('data-visible', 'false');
     expect(indicator().style.getPropertyValue('--nav-index')).toBe('1');
@@ -62,7 +62,7 @@ describe('app shell navigation', () => {
 
   it('redirects unknown paths to Home', () => {
     renderAt('/nowhere');
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back, Kestrel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome, Player' })).toBeInTheDocument();
   });
 });
 

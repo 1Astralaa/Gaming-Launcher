@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { sanitizePlayWith } from '@/data/owned';
-import { STORE_IDS, type ConnectionStatus, type StoreId } from '@/data/types';
 
 export const THEMES = ['dark', 'midnight', 'light'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -40,8 +39,6 @@ export interface Profile {
 /** Changes to the profile. `avatarDataUrl: null` removes the picture. */
 export type ProfilePatch = Partial<Omit<Profile, 'avatarDataUrl'>> & { avatarDataUrl?: string | null };
 
-export type Connections = Record<StoreId, ConnectionStatus>;
-
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   accent: 'violet',
@@ -54,16 +51,14 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const DEFAULT_PROFILE: Profile = {
-  displayName: 'Kestrel',
-  bio: 'Roguelikes, city builders and long nights.',
+  displayName: 'Player',
+  bio: '',
 };
 
-export const DEFAULT_CONNECTIONS: Connections = {
-  steam: 'connected',
-  epic: 'connected',
-  itch: 'connected',
-  xbox: 'connected',
-  gog: 'connected',
+/** The sample profile older versions started with; reset to the plain default on upgrade. */
+export const OLD_SAMPLE_PROFILE: Profile = {
+  displayName: 'Kestrel',
+  bio: 'Roguelikes, city builders and long nights.',
 };
 
 export const PROFILE_LIMITS = { displayName: 32, bio: 160, avatarChars: 300_000 } as const;
@@ -83,8 +78,6 @@ export function effectiveVolume(settings: Pick<Settings, 'trailerVolume' | 'mute
  * Schema for what is saved to disk. Each field falls back to its default on
  * its own, so one bad value (say, from an older version) does not reset the rest.
  */
-const connection = z.enum(['connected', 'disconnected']);
-
 export const persistedSchema = z.object({
   settings: z
     .object({
@@ -110,14 +103,6 @@ export const persistedSchema = z.object({
       avatarDataUrl: z.string().refine(isValidAvatar).optional().catch(undefined),
     })
     .catch(DEFAULT_PROFILE),
-  connections: z
-    .object(
-      Object.fromEntries(STORE_IDS.map((id) => [id, connection.catch(DEFAULT_CONNECTIONS[id])])) as Record<
-        StoreId,
-        z.ZodCatch<typeof connection>
-      >,
-    )
-    .catch(DEFAULT_CONNECTIONS),
   /** Which store copy Play uses, per game. Invalid entries are dropped one by one. */
   playWith: z.unknown().transform(sanitizePlayWith).catch({}),
 });

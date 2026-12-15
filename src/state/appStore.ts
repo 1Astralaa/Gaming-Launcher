@@ -1,14 +1,13 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { LibrarySort, StoreFilter } from '@/data/library';
-import { STORE_IDS, type ConnectionStatus, type StoreId } from '@/data/types';
+import type { Offer, StoreId } from '@/data/types';
 import {
-  DEFAULT_CONNECTIONS,
   DEFAULT_PROFILE,
+  OLD_SAMPLE_PROFILE,
   DEFAULT_SETTINGS,
   PROFILE_LIMITS,
   persistedSchema,
-  type Connections,
   type PersistedState,
   isValidAvatar,
   type Profile,
@@ -17,19 +16,18 @@ import {
 } from './settings';
 
 export const STORAGE_KEY = 'nexus-state';
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 
 interface PersistedSlice {
   settings: Settings;
   profile: Profile;
-  connections: Connections;
   /** Which store copy Play uses for games owned on several stores. Keyed by canonical id. */
   playWith: Record<string, StoreId>;
 }
 
 interface SessionSlice {
-  /** Offer ids in the cart. Kept for the session only. */
-  cart: string[];
+  /** Offers in the cart, kept whole so they stay when the Store's list changes. Session only. */
+  cart: Offer[];
   /** Library view choices, kept while the app is open. */
   library: { filter: StoreFilter; sort: LibrarySort };
   /** Store screen tab, kept while the app is open. */
@@ -46,10 +44,9 @@ interface Actions {
   /** Trims and length-limits the values. Ignores an empty display name and invalid avatars. */
   updateProfile: (patch: ProfilePatch) => void;
 
-  setConnection: (store: StoreId, status: ConnectionStatus) => void;
   setPlayWith: (gameId: string, store: StoreId) => void;
 
-  toggleCartItem: (offerId: string) => void;
+  toggleCartItem: (offer: Offer) => void;
   removeFromCart: (offerId: string) => void;
   clearCart: () => void;
 
@@ -62,7 +59,6 @@ export type AppState = PersistedSlice & SessionSlice & Actions;
 const initialState: PersistedSlice & SessionSlice = {
   settings: DEFAULT_SETTINGS,
   profile: DEFAULT_PROFILE,
-  connections: DEFAULT_CONNECTIONS,
   playWith: {},
   cart: [],
   library: { filter: 'all', sort: 'recent' },
@@ -106,21 +102,19 @@ export function createAppStore(storage: StateStorage = localStorage) {
           });
         },
 
-        setConnection: (store, status) => {
-          set((s) => ({ connections: { ...s.connections, [store]: status } }));
-        },
-
         setPlayWith: (gameId, store) => {
           set((s) => ({ playWith: { ...s.playWith, [gameId]: store } }));
         },
 
-        toggleCartItem: (offerId) => {
+        toggleCartItem: (offer) => {
           set((s) => ({
-            cart: s.cart.includes(offerId) ? s.cart.filter((id) => id !== offerId) : [...s.cart, offerId],
+            cart: s.cart.some((o) => o.id === offer.id)
+              ? s.cart.filter((o) => o.id !== offer.id)
+              : [...s.cart, offer],
           }));
         },
         removeFromCart: (offerId) => {
-          set((s) => ({ cart: s.cart.filter((id) => id !== offerId) }));
+          set((s) => ({ cart: s.cart.filter((o) => o.id !== offerId) }));
         },
         clearCart: () => {
           set({ cart: [] });
@@ -140,21 +134,33 @@ export function createAppStore(storage: StateStorage = localStorage) {
         partialize: (s): PersistedState => ({
           settings: s.settings,
           profile: s.profile,
-          connections: s.connections,
           playWith: s.playWith,
         }),
         // Saved data is untrusted: validate it, keeping valid fields and defaulting the rest.
         merge: (persisted, current) => ({ ...current, ...persistedSchema.parse(persisted ?? {}) }),
-        // Future schema changes add a step here keyed on the stored version.
-        migrate: (persisted) => persisted as PersistedState,
+        migrate: (persisted, version) => migrate(persisted, version),
       },
     ),
   );
 }
 
-export const useAppStore = createAppStore();
-
-/** Stores the user has connected, in display order. */
-export function selectConnectedStores(state: Pick<AppState, 'connections'>): StoreId[] {
-  return STORE_IDS.filter((id) => state.connections[id] === 'connected');
+/**
+ * Upgrades saved state from older versions; the result is validated by `merge`.
+ * 1 to 2: connections were a show/hide choice over sample data and are now
+ * whether an account is linked, read from each store; the sample profile is
+ * replaced with the plain default.
+ */
+export function migrate(persisted: unknown, version: number): PersistedState {
+  if (typeof persisted !== 'object' || persisted === null) return persisted as PersistedState;
+  const state = { ...(persisted as Record<string, unknown>) };
+  if (version < 2) {
+    delete state.connections;
+    const profile = state.profile as Partial<Record<string, unknown>> | undefined;
+    if (profile?.displayName === OLD_SAMPLE_PROFILE.displayName && profile.bio === OLD_SAMPLE_PROFILE.bio) {
+      state.profile = { ...profile, ...DEFAULT_PROFILE };
+    }
+  }
+  return state as PersistedState;
 }
+
+export const useAppStore = createAppStore();

@@ -10,6 +10,7 @@ import { useOwnedGames } from '@/data/hooks';
 import { emptyBecauseOfFailures, sortGames, type LibrarySort, type StoreFilter } from '@/data/library';
 import { ownedOnStore } from '@/data/owned';
 import { STORE_META } from '@/data/stores';
+import { STORE_IDS } from '@/data/types';
 import { useAppStore } from '@/state/appStore';
 import { GameCard } from './GameCard';
 import { GameDetails } from './GameDetails';
@@ -30,11 +31,14 @@ export function LibraryScreen() {
   const query = params.get('q') ?? '';
   const [selectedId, setSelectedId] = useState<string | null>(params.get('game'));
 
-  const filter: StoreFilter =
-    view.filter === 'all' || library.connected.includes(view.filter) ? view.filter : 'all';
+  // Connected stores, plus stores of games found on this PC.
+  const stores = STORE_IDS.filter(
+    (id) => library.connected.includes(id) || library.games.some((g) => g.copies.some((c) => c.store === id)),
+  );
+  const filter: StoreFilter = view.filter === 'all' || stores.includes(view.filter) ? view.filter : 'all';
   const filterOptions: ChipOption<StoreFilter>[] = [
     { value: 'all', label: 'All' },
-    ...library.connected.map((id) => ({ value: id, label: STORE_META[id].shortName })),
+    ...stores.map((id) => ({ value: id, label: STORE_META[id].shortName })),
   ];
 
   const visible = sortGames(ownedOnStore(searchGames(library.games, query), filter), view.sort);
@@ -63,7 +67,7 @@ export function LibraryScreen() {
         }
       />
 
-      {library.connected.length > 0 && (
+      {stores.length > 0 && (
         <ChipGroup
           label="Filter by store"
           options={filterOptions}
@@ -94,11 +98,15 @@ export function LibraryScreen() {
 
       <LoadFailures result={library} requested={library.connected} what="games" />
 
-      {library.connected.length === 0 ? (
+      {!loading && library.connected.length === 0 && (
         <Notice action={<Link to="/settings">Connect a store</Link>}>
-          No store accounts are connected, so there are no games to show.
+          {visible.length > 0
+            ? 'No store accounts are connected yet. These games were found on this PC.'
+            : 'No store accounts are connected, so there are no games to show.'}
         </Notice>
-      ) : loading ? (
+      )}
+
+      {loading ? (
         <div className={styles.layout}>
           <span className="visuallyHidden" role="status">
             Loading your games
@@ -111,6 +119,7 @@ export function LibraryScreen() {
         </div>
       ) : visible.length === 0 ? (
         library.status === 'success' &&
+        library.connected.length > 0 &&
         !emptyFromFailure && (
           <Notice
             action={

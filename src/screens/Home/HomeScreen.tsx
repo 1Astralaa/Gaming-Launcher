@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { useOwnedGames } from '@/data/hooks';
 import { sortGames } from '@/data/library';
 import { ownedStats } from '@/data/owned';
-import { greetingFor, PLAYER_LEVEL } from '@/data/player';
+import { greetingFor } from '@/data/greeting';
 import { useAppStore } from '@/state/appStore';
 import { ContinuePlaying } from './ContinuePlaying';
 import { RecentlyPlayed } from './RecentlyPlayed';
@@ -31,7 +31,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <PageHeader eyebrow={greetingFor()} title={`Welcome back, ${displayName}`} actions={<SearchBox />} />
+      <PageHeader eyebrow={greetingFor()} title={`Welcome, ${displayName}`} actions={<SearchBox />} />
 
       <LoadFailures result={library} requested={library.connected} what="games" />
 
@@ -56,7 +56,6 @@ export function HomeScreen() {
         gameCount={stats.games}
         connectedCount={library.connected.length}
         achievementsUnlocked={stats.achievementsUnlocked}
-        level={PLAYER_LEVEL}
       />
 
       {recent.length > 0 && <RecentlyPlayed games={recent} activeIndex={heroIndex} onPick={setHeroIndex} />}
