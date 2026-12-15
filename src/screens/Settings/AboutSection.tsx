@@ -38,17 +38,17 @@ export function AboutSection() {
   } else if (!info) {
     status = <p role="status">Checking for updates…</p>;
   } else if (!info.available) {
-    status = <p className={styles.muted}>Updates are available in the Nexus desktop app.</p>;
+    status = <p className={styles.muted}>Updates are available in the Aether desktop app.</p>;
   } else if (info.update) {
     status = (
       <div className={styles.update}>
         <p role="status">
-          Nexus <strong>{info.update.version}</strong> is available. You have {info.current}.
+          Aether <strong>{info.update.version}</strong> is available. You have {info.current}.
         </p>
         {info.update.notes && <p className={styles.notes}>{info.update.notes}</p>}
         {installing ? (
           <>
-            <p role="status">Downloading and installing… Nexus restarts when it is done.</p>
+            <p role="status">Downloading and installing… Aether restarts when it is done.</p>
             {progress !== null && (
               <ProgressBar value={Math.round(progress * 100)} max={100} label="Update download" />
             )}
@@ -70,7 +70,7 @@ export function AboutSection() {
   }
 
   return (
-    <Card title="About Nexus">
+    <Card title="About Aether">
       {status}
       {error && (
         <p className={styles.error} role="alert">

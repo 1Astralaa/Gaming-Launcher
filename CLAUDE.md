@@ -1,6 +1,6 @@
-# Nexus
+# Aether
 
-Desktop game launcher (placeholder name) that brings games from Steam, Epic, itch.io, Xbox and GOG into one app.
+Desktop game launcher that brings games from Steam, Epic, itch.io, Xbox and GOG into one app.
 Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec is the HTML prototype supplied by the product owner.
 
 ## Commands
@@ -44,12 +44,12 @@ src/
     useResource.ts  Keyed async cache shared across screens (loading / success / error, reload, refreshResources)
     hooks.ts        useOwnedGames (one entry per game), useLibrary (store copies, merged with install scan),
                     useInstalled, useAchievements, useCatalog, useOfferComparison, storeIsLive, useUpdate
-    player.ts       Nexus-level mock data (player level) and greeting
+    player.ts       Aether-level mock data (player level) and greeting
     social.ts       Friends list (mock/friends.json) and presence labels
   platform/       openExternal() (opener plugin / new tab), imageFileToAvatar() (crop + resize to 128px JPEG),
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
                   steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements),
-                  checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app),
+                  checkout.ts (openCheckout: Aether checkout window, browser tab outside the desktop app),
                   updates.ts (checkForUpdate, installUpdate: updater plugin, then relaunch)
   state/          Zustand store (settings, profile, connections, playWith, cart), persisted schema, <html> binding
   screens/        One folder per screen: Home, Store (plus StoreGameScreen at /store/game/:gameId), Library,
@@ -126,7 +126,7 @@ docs/             Screenshot and app icon source
 - Autoplay is attempted when the Store opens if the setting is on; if the webview blocks sound autoplay, the player says so and waits for Play.
 - Avatar is an optional 128px JPEG data URL in the persisted profile (validated, capped at 300k chars); without one the initial on the accent colour is shown.
 - Profile stats, showcase and Home counts come from connected stores only, so disconnecting a store changes them.
-- Friends and player level are Nexus data, not store data, so they live outside the provider interface (`social.ts`, `player.ts`).
+- Friends and player level are Aether data, not store data, so they live outside the provider interface (`social.ts`, `player.ts`).
 - Theme picker swatches use named palette tokens (`--palette-*`) that the theme blocks also read, so a preview always matches its theme.
 - Account connect/disconnect calls the provider, then records the result in the app store; failures leave the state unchanged and show an alert.
 - Trailer ships as WebM (VP9/Opus) first and MP4 (H.264/AAC) second so each platform's webview finds one it can play.
@@ -145,7 +145,7 @@ docs/             Screenshot and app icon source
 - Installed games that no store reported appear as "local" cards (no play time or achievements until a real adapter links them).
 - Xbox package family names are computed from MicrosoftGame.config (publisher hash) rather than by running PowerShell.
 - itch.io reading needs SQLite: bundled through rusqlite behind the default `itch` feature, so the Windows target can be type-checked from Linux with `--no-default-features`.
-- A game licence belongs to one store; Nexus cannot merge licences. One card per game lists each store copy, and the Store has a page per game with a Buy button per store (owner confirmed).
+- A game licence belongs to one store; Aether cannot merge licences. One card per game lists each store copy, and the Store has a page per game with a Buy button per store (owner confirmed).
 - Which copy Play uses: the user's choice (persisted `playWith`, keyed by canonicalId), else an installed copy, else the most recently played, then most played, then store order.
 - Game stats count each game once; hours and achievements add up every copy, since each store tracks its own.
 - Fixtures include games owned twice (Hollow Tide on Steam and Epic, Moss & Mortar on GOG and Steam) and sold on several stores, so the grouping is visible with mock data.
@@ -157,8 +157,9 @@ docs/             Screenshot and app icon source
 - Steam achievement counts are fetched only for played games with stats, 8 at a time, and cached in the shell until play time changes.
 - Distribution (owner confirmed): one NSIS installer (`bundle.targets: ["nsis"]`), per-user install (no admin), WebView2 bootstrapper if missing. Not code-signed for now, so SmartScreen warns; signing can be added later.
 - Updates (owner confirmed): tauri-plugin-updater reads `latest.json` from the latest GitHub Release (public repo). Release builds (`release.yml`, on `v*` tags) turn on `createUpdaterArtifacts` and inject the public key from the `TAURI_UPDATER_PUBKEY` variable; the private key (no password, made with `signer generate --ci`) is the `TAURI_SIGNING_PRIVATE_KEY` repo secret the owner created on their PC; `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is passed only if set. Claude cannot push tags or read Actions secrets from its session; the owner creates release tags on GitHub, and failed runs can be re-run with `rerun-failed-jobs`. Local builds have an empty pubkey, so they refuse every update. Version lives in `package.json` (tauri.conf reads it) and must match `Cargo.toml` and the tag.
-- Nexus checks for an update once per session at start; the side menu links to Settings, About Nexus, which installs (passive NSIS) and relaunches.
+- Aether checks for an update once per session at start; the side menu links to Settings, About Aether, which installs (passive NSIS) and relaunches.
 - Steam cover art loads from `cdn.cloudflare.steamstatic.com` (allowed in the CSP `img-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
+- Renamed from Nexus to Aether after v0.1.0 (owner chose the name). Only the visible name changed: the app identifier `app.nexus.launcher`, `STORAGE_KEY` `nexus-state`, keyring service "Nexus", the `checkoutIn` value `nexus`, the Rust crate names and the `nexus-update.key` file names stay, so existing installs keep their settings and Steam link. Do not rename them without a migration. Because `productName` changed, the NSIS installer uses a new folder and Apps entry; a v0.1.0 install is left behind and can be uninstalled once.
 
 ## Limitations and rules
 

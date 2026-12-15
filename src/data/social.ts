@@ -2,8 +2,8 @@ import { z } from 'zod';
 import friendsData from './mock/friends.json';
 
 /**
- * Friends list. No store shares friends across launchers, so this is Nexus
- * data, mocked until there is a Nexus account service.
+ * Friends list. No store shares friends across launchers, so this is Aether
+ * data, mocked until there is a Aether account service.
  */
 
 export type Presence = 'playing' | 'online' | 'away' | 'offline';

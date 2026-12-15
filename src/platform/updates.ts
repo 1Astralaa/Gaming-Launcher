@@ -44,7 +44,7 @@ export async function checkForUpdate(): Promise<UpdateInfo> {
 
 /**
  * Downloads the update, checks its signature and installs it, then restarts
- * Nexus. On Windows the installer closes Nexus itself while it runs.
+ * Aether. On Windows the installer closes Aether itself while it runs.
  * `onProgress` gets a fraction from 0 to 1 when the size is known.
  */
 export async function installUpdate(onProgress?: (fraction: number | null) => void): Promise<void> {

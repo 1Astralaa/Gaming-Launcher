@@ -8,7 +8,7 @@ export function AccountsSection() {
     <Card title="Connected accounts">
       <p className={styles.note}>
         Store data is sample data unless an account is linked below (Steam only for now). Connect and
-        Disconnect choose which stores Nexus shows; they do not sign in anywhere.
+        Disconnect choose which stores Aether shows; they do not sign in anywhere.
       </p>
       <ul className={styles.list}>
         {STORE_IDS.map((id) => (

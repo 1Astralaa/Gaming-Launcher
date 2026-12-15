@@ -79,7 +79,7 @@ export function SteamSection() {
         <p role="status">Checking Steam…</p>
       );
   } else if (!data.available) {
-    body = <p className={styles.muted}>Linking a Steam account works in the Nexus desktop app.</p>;
+    body = <p className={styles.muted}>Linking a Steam account works in the Aether desktop app.</p>;
   } else if (data.linked) {
     body = (
       <div className={styles.linked}>

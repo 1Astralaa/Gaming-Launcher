@@ -79,7 +79,7 @@ export interface Trailer {
   captionsUrl?: string;
 }
 
-/** Where to send the user to buy a game. Nexus never processes payments. */
+/** Where to send the user to buy a game. Aether never processes payments. */
 export interface PurchaseTarget {
   /** Store web page; always present. */
   webUrl: string;

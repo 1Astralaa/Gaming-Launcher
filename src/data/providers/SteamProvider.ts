@@ -68,7 +68,7 @@ export class SteamProvider implements StoreProvider {
   }
 
   async disconnect(): Promise<void> {
-    // Hiding Steam from Nexus keeps the saved key; unlinking in Settings removes it.
+    // Hiding Steam from Aether keeps the saved key; unlinking in Settings removes it.
     await this.sample.disconnect();
   }
 

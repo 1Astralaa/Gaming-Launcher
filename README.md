@@ -1,4 +1,4 @@
-# Nexus
+# Aether
 
 [![CI](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/1Astralaa/Gaming-Launcher)](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)
@@ -6,11 +6,11 @@
 
 A desktop game launcher that shows your games from several stores in one library.
 
-**[Download Nexus for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Nexus_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Nexus updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
+**[Download Aether for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Aether_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Aether updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
 
-![Nexus home screen](docs/screenshot.png)
+![Aether home screen](docs/screenshot.png)
 
-> Early development. Prices and most store data are mock data; Steam can use your real library once you link it with your own Steam Web API key. On Windows, the desktop app finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Prices and most store data are mock data; Steam can use your real library once you link it with your own Steam Web API key. On Windows, the desktop app finds the games you have installed and starts them through their store.
 
 ## Features
 
@@ -28,9 +28,9 @@ A desktop game launcher that shows your games from several stores in one library
 - Link a Steam account (with your own Web API key) to see your real Steam library, play time, achievements and cover art
 - Settings, profile and connected accounts are saved between launches
 
-Purchases are never processed by Nexus. In the desktop app, "Buy" opens the store's own page in a separate Nexus window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. Settings can send Buy to your browser instead, and Nexus falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
+Purchases are never processed by Aether. In the desktop app, "Buy" opens the store's own page in a separate Aether window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. Settings can send Buy to your browser instead, and Aether falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
 
-Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
+Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Aether shows such a game once and keeps every copy, each with its own play time and achievements.
 
 ## Supported stores
 
@@ -38,13 +38,13 @@ Each store sits behind a common provider interface. Steam can use the real Steam
 
 Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
 
-| Store      | Library                            | Achievements                       | Prices | Purchase                     | Installed games (Windows)                                         |
-| ---------- | ---------------------------------- | ---------------------------------- | ------ | ---------------------------- | ----------------------------------------------------------------- |
-| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Store page in a Nexus window | Found from Steam's library folders, started through Steam         |
-| Epic Games | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found from the launcher's manifests, started through the launcher |
-| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Store page in a Nexus window | Found from the itch app's database, started through the itch app  |
-| Xbox       | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in XboxGames folders, started through Windows               |
-| GOG        | Mocked                             | Mocked                             | Mocked | Store page in a Nexus window | Found in the registry, started through GOG Galaxy (or directly)   |
+| Store      | Library                            | Achievements                       | Prices | Purchase                      | Installed games (Windows)                                         |
+| ---------- | ---------------------------------- | ---------------------------------- | ------ | ----------------------------- | ----------------------------------------------------------------- |
+| Steam      | Real once linked, otherwise mocked | Real once linked, otherwise mocked | Mocked | Store page in a Aether window | Found from Steam's library folders, started through Steam         |
+| Epic Games | Mocked                             | Mocked                             | Mocked | Store page in a Aether window | Found from the launcher's manifests, started through the launcher |
+| itch.io    | Mocked                             | Not offered by itch.io             | Mocked | Store page in a Aether window | Found from the itch app's database, started through the itch app  |
+| Xbox       | Mocked                             | Mocked                             | Mocked | Store page in a Aether window | Found in XboxGames folders, started through Windows               |
+| GOG        | Mocked                             | Mocked                             | Mocked | Store page in a Aether window | Found in the registry, started through GOG Galaxy (or directly)   |
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -54,7 +54,7 @@ The Steam link has been written against Valve's documented API responses and tes
 
 1. Get a Web API key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (Valve's own page; any domain name works for the form).
 2. In your Steam privacy settings, set **Game details** to Public. Steam returns nothing for private libraries.
-3. In Nexus, open Settings, then Steam account. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
+3. In Aether, open Settings, then Steam account. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
 
 The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app. Steam does not offer prices to other apps, so prices stay sample data.
 
@@ -62,11 +62,11 @@ Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/d
 
 ## Download (Windows)
 
-1. Open the [latest release](https://github.com/1Astralaa/Gaming-Launcher/releases/latest) and download `Nexus_<version>_x64-setup.exe`.
-2. Run it. Nexus installs for your Windows account only, so it needs no administrator rights, and adds a Start menu shortcut. If Windows' WebView2 runtime is missing (it ships with Windows 10 and 11), the installer fetches it.
+1. Open the [latest release](https://github.com/1Astralaa/Gaming-Launcher/releases/latest) and download `Aether_<version>_x64-setup.exe`.
+2. Run it. Aether installs for your Windows account only, so it needs no administrator rights, and adds a Start menu shortcut. If Windows' WebView2 runtime is missing (it ships with Windows 10 and 11), the installer fetches it.
 3. The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**. See Microsoft's page on [SmartScreen](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
 
-Nexus checks for a newer release each time it starts. When there is one, the side menu shows "Update available" and Settings, About Nexus installs it and restarts. Updates are signed with the project's update key, and Nexus refuses any update that key did not sign. Uninstall from Windows Settings, Apps. Your settings are kept in your Windows profile and survive updates.
+Aether checks for a newer release each time it starts. When there is one, the side menu shows "Update available" and Settings, About Aether installs it and restarts. Updates are signed with the project's update key, and Aether refuses any update that key did not sign. Uninstall from Windows Settings, Apps. Your settings are kept in your Windows profile and survive updates.
 
 ## Getting started
 
@@ -178,7 +178,7 @@ Games are matched across stores by `canonicalId`, a store-independent slug such 
 7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
 8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
 9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
-10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
+10. Store checkout in a Aether window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
 11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
 
 ## License

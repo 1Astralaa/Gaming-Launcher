@@ -1,6 +1,6 @@
 /**
- * Nexus-level player data that no store provides. Mocked until there is a
- * Nexus account service.
+ * Aether-level player data that no store provides. Mocked until there is a
+ * Aether account service.
  */
 export const PLAYER_LEVEL = 24;
 

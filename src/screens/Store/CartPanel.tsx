@@ -13,7 +13,7 @@ interface CartPanelProps {
 }
 
 /**
- * Cart contents with a running total. Nexus does not take payment: each item's
+ * Cart contents with a running total. Aether does not take payment: each item's
  * button opens that store's own page to buy it there.
  */
 export function CartPanel({ id, items }: CartPanelProps) {

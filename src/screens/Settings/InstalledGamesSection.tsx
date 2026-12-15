@@ -23,7 +23,7 @@ export function InstalledGamesSection() {
   } else if (data && !data.supported) {
     summary = (
       <p className={styles.muted}>
-        Finding and starting installed games works in the Nexus desktop app on Windows.
+        Finding and starting installed games works in the Aether desktop app on Windows.
       </p>
     );
   } else if (data) {
@@ -59,7 +59,7 @@ export function InstalledGamesSection() {
   return (
     <Card title="Installed games">
       <p className={styles.muted}>
-        Nexus reads each store&apos;s own install records and starts games through the store. Games are
+        Aether reads each store&apos;s own install records and starts games through the store. Games are
         installed and updated in the store&apos;s app.
       </p>
       <div className={styles.summary}>{summary}</div>

@@ -1,4 +1,4 @@
-//! Native shell for Nexus. The UI lives in the web frontend (`src/`); this
+//! Native shell for Aether. The UI lives in the web frontend (`src/`); this
 //! crate creates the window, registers plugins, finds installed games
 //! (`games/`), talks to the Steam Web API (`steam/`) and opens store pages in
 //! a checkout window (`checkout.rs`). Updates come from GitHub Releases
@@ -29,5 +29,5 @@ pub fn run() {
             checkout::open_checkout
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Nexus");
+        .expect("error while running Aether");
 }

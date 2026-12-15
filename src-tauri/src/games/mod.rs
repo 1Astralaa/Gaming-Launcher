@@ -1,5 +1,5 @@
 //! Installed games and launching. Each store module reads that store's own
-//! install records; nothing is installed or changed by Nexus. Launch details
+//! install records; nothing is installed or changed by Aether. Launch details
 //! stay on this side: the UI only names a game it was given by the last scan,
 //! so it can never ask the shell to run an arbitrary program or link.
 //!

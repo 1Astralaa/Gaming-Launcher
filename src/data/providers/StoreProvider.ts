@@ -37,7 +37,7 @@ export interface StoreProvider {
   getCatalog(): Promise<Offer[]>;
   /** This store's offer for a game, matched by canonical id, or null if not sold here. */
   getOffer(canonicalId: string): Promise<Offer | null>;
-  /** Where "Buy" sends the user. Nexus never takes payment itself. */
+  /** Where "Buy" sends the user. Aether never takes payment itself. */
   getPurchaseTarget(productId: string): PurchaseTarget;
 }
 

@@ -22,7 +22,7 @@ vi.mock('@tauri-apps/plugin-updater', () => ({ check: vi.fn() }));
 const downloadAndInstall = vi.fn();
 
 function offer(version: string): Update {
-  // Only the fields Nexus reads; the real Update class needs a live updater.
+  // Only the fields Aether reads; the real Update class needs a live updater.
   return { version, body: 'Faster library loading.', date: null, downloadAndInstall } as unknown as Update;
 }
 
@@ -41,14 +41,14 @@ beforeEach(() => {
 });
 
 async function aboutCard() {
-  const heading = await screen.findByRole('heading', { name: 'About Nexus' });
+  const heading = await screen.findByRole('heading', { name: 'About Aether' });
   const card = heading.closest('section');
   if (!card) throw new Error('About card not found');
   return within(card);
 }
 
 describe('updates', () => {
-  it('says when Nexus is up to date', async () => {
+  it('says when Aether is up to date', async () => {
     renderApp('/settings');
     const about = await aboutCard();
     expect(await about.findByText('You have the latest version (0.1.0).')).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('updates', () => {
     vi.mocked(isTauri).mockReturnValue(false);
     renderApp('/settings');
     const about = await aboutCard();
-    expect(about.getByText('Updates are available in the Nexus desktop app.')).toBeInTheDocument();
+    expect(about.getByText('Updates are available in the Aether desktop app.')).toBeInTheDocument();
     expect(check).not.toHaveBeenCalled();
   });
 });

@@ -152,7 +152,7 @@ impl Default for Steam {
     fn default() -> Self {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(20))
-            .user_agent("Nexus game launcher")
+            .user_agent("Aether game launcher")
             .build()
             .unwrap_or_default();
         Steam {

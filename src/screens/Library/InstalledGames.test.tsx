@@ -114,7 +114,7 @@ describe('installed games in Settings', () => {
     vi.mocked(scanInstalledGames).mockResolvedValue({ supported: false, games: [], problems: [] });
     renderApp('/settings');
     const card = screen.getByRole('region', { name: 'Installed games' });
-    expect(await within(card).findByText(/works in the Nexus desktop app on Windows/)).toBeInTheDocument();
+    expect(await within(card).findByText(/works in the Aether desktop app on Windows/)).toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: 'Scan again' })).not.toBeInTheDocument();
   });
 });

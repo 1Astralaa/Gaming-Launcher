@@ -1,5 +1,5 @@
-//! A Nexus window showing a store's own page, where the user signs in and
-//! buys with the store's own checkout. Nexus never sees payment details: the
+//! A Aether window showing a store's own page, where the user signs in and
+//! buys with the store's own checkout. Aether never sees payment details: the
 //! window loads the store's site directly and has no access to the app's
 //! commands (capabilities grant IPC to the "main" window only).
 

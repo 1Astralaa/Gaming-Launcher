@@ -45,7 +45,7 @@ export class SteamError extends Error {}
 const UNAVAILABLE: SteamStatus = { available: false, linked: false, steamId: null, personaName: null };
 
 async function call(command: string, args?: Record<string, string>): Promise<unknown> {
-  if (!isTauri()) throw new SteamError('Linking a Steam account works in the Nexus desktop app.');
+  if (!isTauri()) throw new SteamError('Linking a Steam account works in the Aether desktop app.');
   try {
     return await invoke(command, args);
   } catch (error) {

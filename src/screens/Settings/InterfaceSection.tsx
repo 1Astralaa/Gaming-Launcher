@@ -12,7 +12,7 @@ const MOTION_OPTIONS: readonly ChipOption<Motion>[] = [
 ];
 
 const CHECKOUT_OPTIONS: readonly ChipOption<CheckoutIn>[] = [
-  { value: 'nexus', label: 'Nexus window' },
+  { value: 'nexus', label: 'Aether window' },
   { value: 'browser', label: 'Browser' },
 ];
 
@@ -62,7 +62,7 @@ export function InterfaceSection() {
           <div className={styles.title}>Open store checkout in</div>
           <div className={styles.description}>
             Where Buy opens the store&apos;s page. Either way you sign in and pay on the store&apos;s own
-            site. Use Browser if a sign-in (such as Google) refuses to work in the Nexus window.
+            site. Use Browser if a sign-in (such as Google) refuses to work in the Aether window.
           </div>
         </div>
         <ChipGroup

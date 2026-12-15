@@ -19,7 +19,7 @@ export function RecentAchievements({ game }: { game: LibraryGame }) {
   if (local) {
     body = (
       <p className={styles.empty}>
-        Nexus found this game on your PC. Play time and achievements show up once your{' '}
+        Aether found this game on your PC. Play time and achievements show up once your{' '}
         {STORE_META[game.store].name} account is linked.
       </p>
     );

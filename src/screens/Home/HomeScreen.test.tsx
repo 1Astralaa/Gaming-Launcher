@@ -68,7 +68,7 @@ describe('Home screen', () => {
     const card = await hero();
     await user.click(within(card).getByRole('button', { name: 'Play Hollow Tide' }));
     expect(within(card).getByRole('status')).toHaveTextContent(
-      'Playing games works in the Nexus desktop app on Windows.',
+      'Playing games works in the Aether desktop app on Windows.',
     );
   });
 
