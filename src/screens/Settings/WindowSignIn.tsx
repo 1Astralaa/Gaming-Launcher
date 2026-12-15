@@ -38,7 +38,7 @@ const STORES = {
 } satisfies Record<string, { bridge: unknown; link: () => Promise<AccountStatus>; about: ReactNode }>;
 
 /**
- * Connects a store whose own sign-in page opens in a Nexus window (GOG,
+ * Connects a store whose own sign-in page opens in a Aether window (GOG,
  * Epic Games). The shell keeps the sign-in in the system's credential
  * store. Shown while the store is not connected; the connected state is
  * ConnectedAccount.
@@ -58,7 +58,7 @@ export function WindowSignIn({ store }: { store: keyof typeof STORES }) {
     );
   }
   if (!status.data.available) {
-    return <p className={styles.muted}>Connecting {name} works in the Nexus desktop app.</p>;
+    return <p className={styles.muted}>Connecting {name} works in the Aether desktop app.</p>;
   }
 
   const signIn = async () => {
@@ -77,7 +77,7 @@ export function WindowSignIn({ store }: { store: keyof typeof STORES }) {
   return (
     <div className={styles.linked}>
       <p className={styles.muted}>
-        {name}&apos;s own sign-in page opens in a Nexus window. Nexus keeps the sign-in in this
+        {name}&apos;s own sign-in page opens in a Aether window. Aether keeps the sign-in in this
         computer&apos;s credential store and never sees your password. {about}
       </p>
       <Button

@@ -90,7 +90,7 @@ export function StoreScreen() {
       </div>
 
       {!available ? (
-        <Notice>The Store lists games and prices in the Nexus desktop app.</Notice>
+        <Notice>The Store lists games and prices in the Aether desktop app.</Notice>
       ) : (
         <>
           <LoadFailures result={catalog} requested={CATALOG_STORES} what="store listings" />

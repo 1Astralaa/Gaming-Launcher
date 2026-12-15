@@ -1,6 +1,6 @@
-# Nexus
+# Aether
 
-Desktop game launcher (placeholder name) that brings games from Steam, Epic, itch.io, Xbox and GOG into one app.
+Desktop game launcher that brings games from Steam, Epic, itch.io, Xbox and GOG into one app.
 Tauri 2 shell (Rust) with a React + TypeScript + Vite frontend. The visual spec is the HTML prototype supplied by the product owner.
 
 ## Commands
@@ -50,7 +50,7 @@ src/
                   games.ts (scanInstalledGames, launchGame, installGame: Tauri commands, zod-validated),
                   steam.ts (steamStatus, linkSteam, unlinkSteam, steamLibrary, steamAchievements),
                   accounts.ts (bridge per store, linkGog, linkEpic, linkItch, Xbox start/finish/cancel),
-                  checkout.ts (openCheckout: Nexus checkout window, browser tab outside the desktop app),
+                  checkout.ts (openCheckout: Aether checkout window, browser tab outside the desktop app),
                   storefront.ts (storeFeatured, storeSearch, storeDetails, openStoreSearch, storeCountry),
                   updates.ts (checkForUpdate, installUpdate: updater plugin, then relaunch)
   state/          Zustand store (settings, profile, playWith, cart), persisted schema and migrate, <html> binding
@@ -150,7 +150,7 @@ docs/             Screenshot and app icon source
 - Installed games that no store reported appear as "local" cards (no play time or achievements until a real adapter links them).
 - Xbox package family names are computed from MicrosoftGame.config (publisher hash) rather than by running PowerShell.
 - itch.io reading needs SQLite: bundled through rusqlite behind the default `itch` feature, so the Windows target can be type-checked from Linux with `--no-default-features`.
-- A game licence belongs to one store; Nexus cannot merge licences. One card per game lists each store copy, and the Store has a page per game with a Buy button per store (owner confirmed).
+- A game licence belongs to one store; Aether cannot merge licences. One card per game lists each store copy, and the Store has a page per game with a Buy button per store (owner confirmed).
 - Which copy Play uses: the user's choice (persisted `playWith`, keyed by canonicalId), else an installed copy, else the most recently played, then most played, then store order.
 - Game stats count each game once; hours and achievements add up every copy, since each store tracks its own.
 - Test fixtures include games owned twice (Hollow Tide on Steam and Epic, Moss & Mortar on GOG and Steam) and sold on both catalog stores, so grouping and price comparison are tested.
@@ -162,21 +162,22 @@ docs/             Screenshot and app icon source
 - Steam achievement counts are fetched only for played games with stats, 8 at a time, and cached in the shell until play time changes.
 - Distribution (owner confirmed): one NSIS installer (`bundle.targets: ["nsis"]`), per-user install (no admin), WebView2 bootstrapper if missing. Not code-signed for now, so SmartScreen warns; signing can be added later.
 - Updates (owner confirmed): tauri-plugin-updater reads `latest.json` from the latest GitHub Release (public repo). Release builds (`release.yml`, on `v*` tags) turn on `createUpdaterArtifacts` and inject the public key from the `TAURI_UPDATER_PUBKEY` variable; the private key (no password, made with `signer generate --ci`) is the `TAURI_SIGNING_PRIVATE_KEY` repo secret the owner created on their PC; `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is passed only if set. Claude cannot push tags or read Actions secrets from its session; the owner creates release tags on GitHub, and failed runs can be re-run with `rerun-failed-jobs`. Local builds have an empty pubkey, so they refuse every update. Version lives in `package.json` (tauri.conf reads it) and must match `Cargo.toml` and the tag.
-- Nexus checks for an update once per session at start; the side menu links to Settings, About Nexus, which installs (passive NSIS) and relaunches.
+- Aether checks for an update once per session at start; the side menu links to Settings, About Aether, which installs (passive NSIS) and relaunches.
 - Store images load from `*.steamstatic.com`, `*.gog-statics.com`, `img.itch.zone`, `cdn1.epicgames.com`, `cdn2.unrealengine.com` and `store-images.s-microsoft.com`, Steam trailers from `*.steamstatic.com` (CSP `img-src` and `media-src`). Covers get a `--color-art-scrim` overlay so on-art text passes AA over any image.
 - Store catalog requests are made in Rust (`src-tauri/src/storefront`), cached 15 minutes; neither store allows requests from another site's page. The store page route is `/store/game/:title`: prices are found by searching both stores for the title.
-- GOG account (owner chose all stores): GOG has no public API, so Nexus uses the Galaxy client sign-in (client id/secret public in Heroic, Lutris, Minigalaxy). `gog_link` opens a "gog-login" window on auth.gog.com; the code is taken from the `embed.gog.com/on_login_success` redirect (HTTPS only), exchanged in Rust, and only the rotating refresh token and username are kept (keyring account "gog"). Library: `embed.gog.com/account/getFilteredProducts`. No play time or achievements yet.
+- GOG account (owner chose all stores): GOG has no public API, so Aether uses the Galaxy client sign-in (client id/secret public in Heroic, Lutris, Minigalaxy). `gog_link` opens a "gog-login" window on auth.gog.com; the code is taken from the `embed.gog.com/on_login_success` redirect (HTTPS only), exchanged in Rust, and only the rotating refresh token and username are kept (keyring account "gog"). Library: `embed.gog.com/account/getFilteredProducts`. No play time or achievements yet.
 - Sign-in windows (`accounts/login.rs`, labels "gog-login", "epic-login", "xbox-login"): HTTPS only, no IPC, title shows the host. A code is read only from a validated address.
 - Epic account: launcher client (public id/secret, as Legendary and Heroic). Sign-in ends on `www.epicgames.com/id/api/redirect`, which shows the code as JSON; an injected script moves the window to `https://nexus.invalid/epic-signed-in?code=` (blocked, read in `on_navigation`). Library: library-service items (no `ue` assets), catalog bulk items (no DLC), playtime. Keyring account "epic".
 - Xbox account (owner confirmed all stores): Microsoft device code flow, client id from `NEXUS_XBOX_CLIENT_ID` at build time (`option_env!`, repo variable in release.yml); without it Settings says Xbox is not set up. Then XBL, XSTS, titlehub title history (PC games with `type` Game). Product id is the package name, so installed Xbox games match. Keyring account "xbox".
 - itch.io account: official server-side API with a user API key (keyring account "itch", `Authorization: KEY`). Library is `/profile/owned-keys`, games only. `Game.pageId` ("creator/game") is used for store links where the product id is not the page.
 - The Store's search for Epic, itch.io and Xbox opens in the checkout window via `open_store_search` (URL built and encoded in Rust).
+- Renamed from Nexus to Aether after v0.1.0 (owner chose the name). Only the visible name changed: the app identifier `app.nexus.launcher`, `STORAGE_KEY` `nexus-state`, keyring service "Nexus", the `checkoutIn` value `nexus`, the `NEXUS_XBOX_CLIENT_ID` build variable, the internal `nexus.invalid` Epic sign-in address, the Rust crate names and the `nexus-update.key` file names stay, so existing installs keep their settings and sign-ins and the repo variable keeps working. Do not rename them without a migration. Because `productName` changed, the NSIS installer uses a new folder and Apps entry; a v0.1.0 install is left behind and can be uninstalled once.
 
 ## Limitations and rules
 
 - No real payment handling. "Buy" must open the store's own page or client.
 - All five stores can be connected. Only Steam gives an achievement list; Epic adds play time, Xbox achievement counts and last played. Their installed games still appear as local cards. Do not claim a store integration works unless it calls a real API.
-- The Store reads Steam's store API (`featuredcategories`, `storesearch`, `appdetails`) and GOG's catalog API (`catalog.gog.com/v1/catalog`). Neither is formally documented for third parties; parsing is tested against recorded responses, not yet against the live services (this sandbox cannot reach them). Prices use the country from the system language. Epic, itch.io and Xbox have no usable catalog API, so Nexus opens their own search in the store window.
+- The Store reads Steam's store API (`featuredcategories`, `storesearch`, `appdetails`) and GOG's catalog API (`catalog.gog.com/v1/catalog`). Neither is formally documented for third parties; parsing is tested against recorded responses, not yet against the live services (this sandbox cannot reach them). Prices use the country from the system language. Epic, itch.io and Xbox have no usable catalog API, so Aether opens their own search in the store window.
 - Cross-store matching is by title slug: editions with different titles do not match.
 - Install detection and launching run only in the desktop app on Windows; elsewhere Play explains this. Not yet tested on a real Windows PC; the Windows code is type-checked here and built and tested by the Windows CI job (runs on pull requests and main).
 - Older UWP Xbox/Microsoft Store games outside an XboxGames folder are not detected.

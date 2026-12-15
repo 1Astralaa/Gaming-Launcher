@@ -1,4 +1,4 @@
-//! Native shell for Nexus. The UI lives in the web frontend (`src/`); this
+//! Native shell for Aether. The UI lives in the web frontend (`src/`); this
 //! crate creates the window, registers plugins, finds installed games
 //! (`games/`), talks to the Steam Web API (`steam/`) and the GOG and itch.io accounts
 //! (`accounts/`), reads the Steam and GOG catalogs
@@ -61,5 +61,5 @@ pub fn run() {
             checkout::open_store_search
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Nexus");
+        .expect("error while running Aether");
 }

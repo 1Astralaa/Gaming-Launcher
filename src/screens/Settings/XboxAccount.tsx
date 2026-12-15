@@ -14,8 +14,8 @@ import styles from './AccountForm.module.css';
 import { refreshAccount } from './refreshAccount';
 
 /**
- * Connects Xbox with Microsoft's sign-in: Nexus shows a short code and opens
- * Microsoft's own page in a Nexus window, where the user enters it. Needs a
+ * Connects Xbox with Microsoft's sign-in: Aether shows a short code and opens
+ * Microsoft's own page in a Aether window, where the user enters it. Needs a
  * Microsoft app registration in this build (see README, Connecting Xbox).
  */
 export function XboxAccount() {
@@ -34,12 +34,12 @@ export function XboxAccount() {
     );
   }
   if (!status.data.available) {
-    return <p className={styles.muted}>Connecting Xbox works in the Nexus desktop app.</p>;
+    return <p className={styles.muted}>Connecting Xbox works in the Aether desktop app.</p>;
   }
   if (!ready.data) {
     return (
       <p className={styles.muted}>
-        Xbox sign-in is not set up in this build of Nexus yet: it needs a Microsoft app registration. Xbox
+        Xbox sign-in is not set up in this build of Aether yet: it needs a Microsoft app registration. Xbox
         games installed on this PC already show in your Library.
       </p>
     );
@@ -77,7 +77,7 @@ export function XboxAccount() {
   return (
     <div className={styles.linked}>
       <p className={styles.muted}>
-        Microsoft&apos;s own sign-in page opens in a Nexus window, where you enter a short code. Nexus keeps
+        Microsoft&apos;s own sign-in page opens in a Aether window, where you enter a short code. Aether keeps
         the sign-in in this computer&apos;s credential store and never sees your password. Xbox shares the PC
         games you have played, with achievement counts and when you last played, but not play time.
       </p>

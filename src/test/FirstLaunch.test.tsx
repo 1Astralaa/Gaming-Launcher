@@ -265,7 +265,7 @@ describe('Steam account', () => {
     vi.mocked(isTauri).mockReturnValue(false);
     renderApp('/settings');
     expect(
-      await screen.findByText('Linking a Steam account works in the Nexus desktop app.'),
+      await screen.findByText('Linking a Steam account works in the Aether desktop app.'),
     ).toBeInTheDocument();
   });
 });

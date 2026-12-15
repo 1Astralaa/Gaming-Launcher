@@ -61,8 +61,8 @@ export function BuyOptions({ title, offers, ownedOn }: BuyOptionsProps) {
         })}
       </ul>
       <p className={styles.note}>
-        Buy opens the store&apos;s own page {inBrowser ? 'in your browser' : 'in a Nexus window'}. You sign in
-        and pay on the store&apos;s site; Nexus never sees your payment details.
+        Buy opens the store&apos;s own page {inBrowser ? 'in your browser' : 'in a Aether window'}. You sign
+        in and pay on the store&apos;s site; Aether never sees your payment details.
       </p>
     </section>
   );

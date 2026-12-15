@@ -1,4 +1,4 @@
-# Nexus
+# Aether
 
 [![CI](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/1Astralaa/Gaming-Launcher/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/1Astralaa/Gaming-Launcher)](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)
@@ -6,11 +6,11 @@
 
 A desktop game launcher that shows your games from several stores in one library.
 
-**[Download Nexus for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Nexus_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Nexus updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
+**[Download Aether for Windows](https://github.com/1Astralaa/Gaming-Launcher/releases/latest)**: get `Aether_<version>_x64-setup.exe` from the latest release. Installing takes no administrator rights, and Aether updates itself after that. See [Download](#download-windows) for the SmartScreen warning and details.
 
-![Nexus home screen](docs/screenshot.png)
+![Aether home screen](docs/screenshot.png)
 
-> Early development. Nexus shows only real data: it starts empty, the Library fills in when you connect a store account (Steam, Epic Games, GOG, itch.io or Xbox), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store. "Nexus" is a working name.
+> Early development. Aether shows only real data: it starts empty, the Library fills in when you connect a store account (Steam, Epic Games, GOG, itch.io or Xbox), and the Store lists real games and prices from Steam and GOG. On Windows, the desktop app also finds the games you have installed and starts them through their store.
 
 ## Features
 
@@ -28,13 +28,13 @@ A desktop game launcher that shows your games from several stores in one library
 - Store accounts in Settings: pick a store and connect it. Steam links with your own Web API key and brings in your real library, play time, achievements and cover art
 - Settings and profile are saved between launches; store sign-ins are kept in Windows Credential Manager
 
-Purchases are never processed by Nexus. In the desktop app, "Buy" opens the store's own page in a separate Nexus window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. The same window opens the store's own search for Epic Games, itch.io and Xbox. Settings can send Buy to your browser instead, and Nexus falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
+Purchases are never processed by Aether. In the desktop app, "Buy" opens the store's own page in a separate Aether window, where you sign in and pay on the store's site with the store's own checkout. That window loads the store directly, cannot talk to the rest of the app, only allows secure (HTTPS) pages, and shows the site you are on in its title bar. The same window opens the store's own search for Epic Games, itch.io and Xbox. Settings can send Buy to your browser instead, and Aether falls back to the browser if the window cannot open. Other links can only go to the five stores (plus Steam's API key page).
 
-Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Nexus shows such a game once and keeps every copy, each with its own play time and achievements.
+Each store sells its own licence: owning a game on Steam does not unlock it on Epic. Aether shows such a game once and keeps every copy, each with its own play time and achievements.
 
 ## Supported stores
 
-Each store sits behind a common provider interface. A store shows nothing until you connect it; there is no sample data. The Store's games and prices are read from Steam's store API and GOG's catalog API, the same public listings their own websites use, priced in your country's currency (from the system language). Neither API is formally documented for other apps, so a store change can break the Store until Nexus is updated.
+Each store sits behind a common provider interface. A store shows nothing until you connect it; there is no sample data. The Store's games and prices are read from Steam's store API and GOG's catalog API, the same public listings their own websites use, priced in your country's currency (from the system language). Neither API is formally documented for other apps, so a store change can break the Store until Aether is updated.
 
 Installed games are real: on Windows the desktop app reads each store's own install records (it never changes them) and starts games through the store, so updates, cloud saves and copy protection keep working.
 
@@ -46,7 +46,7 @@ Installed games are real: on Windows the desktop app reads each store's own inst
 | Xbox       | PC games you played   | Counts once connected  | Search opens xbox.com         | Found in XboxGames folders, started through Windows               |
 | GOG        | Games once connected  | Not read yet           | Real (GOG catalog API)        | Found in the registry, started through GOG Galaxy (or directly)   |
 
-GOG, itch.io and Xbox do not give other apps your play time, so those games show none. Xbox lists the PC games you have played (with achievement counts, last played and Game Pass), not every game you could play. Only Steam gives Nexus the list of achievements; for the others Nexus says it cannot show the list yet.
+GOG, itch.io and Xbox do not give other apps your play time, so those games show none. Xbox lists the PC games you have played (with achievement counts, last played and Game Pass), not every game you could play. Only Steam gives Aether the list of achievements; for the others Aether says it cannot show the list yet.
 
 Older Xbox and Microsoft Store games that are not in an XboxGames folder are not found yet. Installing always happens in the store's own app.
 
@@ -56,7 +56,7 @@ The Steam link has been written against Valve's documented API responses and tes
 
 1. Get a Web API key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (Valve's own page; any domain name works for the form).
 2. In your Steam privacy settings, set **Game details** to Public. Steam returns nothing for private libraries.
-3. In Nexus, open Settings, Store accounts, and choose Steam. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
+3. In Aether, open Settings, Store accounts, and choose Steam. Enter the key and your profile link, custom URL name or SteamID64, then choose Link Steam.
 
 The desktop app checks the key with Steam and stores it in the operating system's credential store (Windows Credential Manager). The key never reaches the app's interface or its saved settings, and Unlink Steam deletes it. Linking only works in the desktop app.
 
@@ -64,53 +64,53 @@ Valve's documentation: [Steam Web API overview](https://partner.steamgames.com/d
 
 ### Connecting GOG
 
-GOG has no public API for other apps. Nexus uses the same sign-in that GOG Galaxy and open-source launchers such as [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) and [Lutris](https://github.com/lutris/lutris) use; the community documents it at [gogapidocs.readthedocs.io](https://gogapidocs.readthedocs.io/en/latest/auth.html). GOG could change or block it without notice.
+GOG has no public API for other apps. Aether uses the same sign-in that GOG Galaxy and open-source launchers such as [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) and [Lutris](https://github.com/lutris/lutris) use; the community documents it at [gogapidocs.readthedocs.io](https://gogapidocs.readthedocs.io/en/latest/auth.html). GOG could change or block it without notice.
 
-1. In Nexus, open Settings, Store accounts, choose GOG, then Sign in with GOG.
-2. A window shows GOG's own sign-in page. Sign in there; Nexus never sees your password.
+1. In Aether, open Settings, Store accounts, choose GOG, then Sign in with GOG.
+2. A window shows GOG's own sign-in page. Sign in there; Aether never sees your password.
 3. The window closes and your GOG games appear in the Library.
 
-Nexus keeps only GOG's sign-in token, in Windows Credential Manager. Disconnect GOG deletes it.
+Aether keeps only GOG's sign-in token, in Windows Credential Manager. Disconnect GOG deletes it.
 
 ### Connecting Epic Games
 
-Epic has no public API for other apps either. Nexus uses the Epic Games Launcher's own sign-in, the method the open-source launchers [Legendary](https://github.com/derrod/legendary) and [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) use. Epic could change or block it without notice.
+Epic has no public API for other apps either. Aether uses the Epic Games Launcher's own sign-in, the method the open-source launchers [Legendary](https://github.com/derrod/legendary) and [Heroic](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) use. Epic could change or block it without notice.
 
-1. In Nexus, open Settings, Store accounts, choose Epic Games, then Sign in with Epic Games.
-2. Sign in on Epic's own page in the window that opens. At the end Epic shows a one-time code; Nexus reads it and closes the window.
+1. In Aether, open Settings, Store accounts, choose Epic Games, then Sign in with Epic Games.
+2. Sign in on Epic's own page in the window that opens. At the end Epic shows a one-time code; Aether reads it and closes the window.
 
-Nexus keeps only Epic's sign-in token, in Windows Credential Manager. Disconnect Epic Games deletes it.
+Aether keeps only Epic's sign-in token, in Windows Credential Manager. Disconnect Epic Games deletes it.
 
 ### Connecting Xbox (and PC Game Pass)
 
-Xbox uses Microsoft's documented [device code sign-in](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code): Nexus shows a short code and opens Microsoft's page, where you sign in and enter it.
+Xbox uses Microsoft's documented [device code sign-in](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code): Aether shows a short code and opens Microsoft's page, where you sign in and enter it.
 
-Microsoft only lets registered apps do this, so a Nexus build needs the project's app registration (a public id, not a secret). Until the project owner sets it up, Settings says Xbox sign-in is not set up in this build. One-time setup for the owner:
+Microsoft only lets registered apps do this, so a Aether build needs the project's app registration (a public id, not a secret). Until the project owner sets it up, Settings says Xbox sign-in is not set up in this build. One-time setup for the owner:
 
 1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) with a Microsoft account and open App registrations, New registration ([Microsoft's guide](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)).
-2. Name it Nexus and choose **Personal Microsoft accounts only**. Leave the redirect URI empty and register.
+2. Name it Aether and choose **Personal Microsoft accounts only**. Leave the redirect URI empty and register.
 3. Under Authentication, set **Allow public client flows** to Yes and save.
 4. Copy the **Application (client) ID** from Overview.
 5. On GitHub, open the repository's Settings, Secrets and variables, Actions, Variables, and add a variable `NEXUS_XBOX_CLIENT_ID` with that id. Release builds then include it. For a local build, set the same environment variable before `npm run app:dev`.
 
-Nexus keeps only Microsoft's sign-in token, in Windows Credential Manager. Disconnect Xbox deletes it.
+Aether keeps only Microsoft's sign-in token, in Windows Credential Manager. Disconnect Xbox deletes it.
 
 ### Connecting itch.io
 
 itch.io has an [official API](https://itch.io/docs/api/serverside) that lists the games you own.
 
 1. Create an API key on itch.io at [Settings, API keys](https://itch.io/user/settings/api-keys).
-2. In Nexus, open Settings, Store accounts, choose itch.io, paste the key and choose Connect itch.io.
+2. In Aether, open Settings, Store accounts, choose itch.io, paste the key and choose Connect itch.io.
 
 The key is checked with itch.io and kept in Windows Credential Manager, like the Steam key. Only games are listed (not books, tools or soundtracks).
 
 ## Download (Windows)
 
-1. Open the [latest release](https://github.com/1Astralaa/Gaming-Launcher/releases/latest) and download `Nexus_<version>_x64-setup.exe`.
-2. Run it. Nexus installs for your Windows account only, so it needs no administrator rights, and adds a Start menu shortcut. If Windows' WebView2 runtime is missing (it ships with Windows 10 and 11), the installer fetches it.
+1. Open the [latest release](https://github.com/1Astralaa/Gaming-Launcher/releases/latest) and download `Aether_<version>_x64-setup.exe`.
+2. Run it. Aether installs for your Windows account only, so it needs no administrator rights, and adds a Start menu shortcut. If Windows' WebView2 runtime is missing (it ships with Windows 10 and 11), the installer fetches it.
 3. The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**. See Microsoft's page on [SmartScreen](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
 
-Nexus checks for a newer release each time it starts. When there is one, the side menu shows "Update available" and Settings, About Nexus installs it and restarts. Updates are signed with the project's update key, and Nexus refuses any update that key did not sign. Uninstall from Windows Settings, Apps. Your settings are kept in your Windows profile and survive updates.
+Aether checks for a newer release each time it starts. When there is one, the side menu shows "Update available" and Settings, About Aether installs it and restarts. Updates are signed with the project's update key, and Aether refuses any update that key did not sign. Uninstall from Windows Settings, Apps. Your settings are kept in your Windows profile and survive updates.
 
 ## Getting started
 
@@ -224,7 +224,7 @@ Games are matched across stores by `canonicalId`, a slug of the title such as `e
 7. Installed games on Windows: find them, start them through their store, Install opens the store (done)
 8. One card per game owned on several stores, with a choice of copy; one Store page per game with a Buy button per store (done)
 9. A real Steam adapter using the Steam Web API, with real cover art (done; not yet tried with a live account)
-10. Store checkout in a Nexus window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
+10. Store checkout in a Aether window (you still sign in and pay on the store's own site) (done; not yet tried on Windows)
 11. One Windows installer, published on GitHub Releases, with in-app updates (done; installer not code-signed)
 12. No sample data: the app starts empty, the Store shows real Steam and GOG games and prices, and Settings has one Store accounts card with a store picker (done)
 13. Connect GOG (its own sign-in page) and itch.io (API key) (done; not yet tried with live accounts)

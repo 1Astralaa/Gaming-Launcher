@@ -47,7 +47,7 @@ export class AccountError extends Error {}
 const UNAVAILABLE: AccountStatus = { available: false, linked: false, username: null };
 
 async function call(command: string, args?: Record<string, string>): Promise<unknown> {
-  if (!isTauri()) throw new AccountError('Connecting accounts works in the Nexus desktop app.');
+  if (!isTauri()) throw new AccountError('Connecting accounts works in the Aether desktop app.');
   try {
     return await invoke(command, args);
   } catch (error) {
@@ -82,7 +82,7 @@ export const itchBridge = bridgeFor('itch');
 export const epicBridge = bridgeFor('epic');
 export const xboxBridge = bridgeFor('xbox');
 
-/** Opens GOG's sign-in page in a Nexus window; resolves once the user has signed in. */
+/** Opens GOG's sign-in page in a Aether window; resolves once the user has signed in. */
 export async function linkGog(): Promise<AccountStatus> {
   return { available: true, ...statusSchema.parse(await call('gog_link')) };
 }
@@ -92,12 +92,12 @@ export async function linkItch(key: string): Promise<AccountStatus> {
   return { available: true, ...statusSchema.parse(await call('itch_link', { key })) };
 }
 
-/** Opens Epic's sign-in page in a Nexus window; resolves once the user has signed in. */
+/** Opens Epic's sign-in page in a Aether window; resolves once the user has signed in. */
 export async function linkEpic(): Promise<AccountStatus> {
   return { available: true, ...statusSchema.parse(await call('epic_link')) };
 }
 
-/** Whether this build of Nexus can sign in to Xbox (it needs a Microsoft app registration). */
+/** Whether this build of Aether can sign in to Xbox (it needs a Microsoft app registration). */
 export async function xboxReady(): Promise<boolean> {
   if (!isTauri()) return false;
   return z.boolean().parse(await call('xbox_ready'));
@@ -110,7 +110,7 @@ const signInCodeSchema = z.object({
 });
 export type SignInCode = z.infer<typeof signInCodeSchema>;
 
-/** Gets a code from Microsoft and opens Microsoft's page for it in a Nexus window. */
+/** Gets a code from Microsoft and opens Microsoft's page for it in a Aether window. */
 export async function startXboxLink(): Promise<SignInCode> {
   return signInCodeSchema.parse(await call('xbox_link_start'));
 }

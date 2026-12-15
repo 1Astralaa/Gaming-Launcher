@@ -11,7 +11,7 @@ export function hasCheckoutWindow(): boolean {
 export class CheckoutError extends Error {}
 
 /**
- * Opens a store's page for a game in the Nexus checkout window, where the user
+ * Opens a store's page for a game in the Aether checkout window, where the user
  * signs in and pays on the store's own site. The shell builds the link from
  * the product id; the window has no access to the app. Outside the desktop
  * app the page opens in a new browser tab instead.

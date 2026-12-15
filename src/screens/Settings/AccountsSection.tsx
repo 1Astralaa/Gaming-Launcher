@@ -37,7 +37,7 @@ function StoreAccount({ store }: { store: StoreId }) {
 }
 
 /**
- * Store accounts: pick a store, then link or unlink it. Nexus shows only
+ * Store accounts: pick a store, then link or unlink it. Aether shows only
  * real data, so the Library stays empty (apart from games found on this
  * PC) until a store is linked.
  */

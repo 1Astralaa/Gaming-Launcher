@@ -7,10 +7,10 @@ import { openStoreSearch } from '@/platform/storefront';
 import { useAppStore } from '@/state/appStore';
 import styles from './OtherStores.module.css';
 
-/** Stores with no catalog Nexus can read: their own search opens instead. */
+/** Stores with no catalog Aether can read: their own search opens instead. */
 const OTHER_STORES: readonly StoreId[] = ['epic', 'itch', 'xbox'];
 
-/** Buttons that open Epic, itch.io and Xbox's own search in the Nexus store window. */
+/** Buttons that open Epic, itch.io and Xbox's own search in the Aether store window. */
 export function OtherStores({ query }: { query: string }) {
   const inBrowser = useAppStore((s) => s.settings.checkoutIn === 'browser') || !hasCheckoutWindow();
   return (
@@ -19,8 +19,8 @@ export function OtherStores({ query }: { query: string }) {
         Other stores
       </h2>
       <p className={styles.note}>
-        Epic Games, itch.io and Xbox do not share their catalogs with other apps, so Nexus opens their own
-        search {inBrowser ? 'in your browser' : 'in a Nexus window'}
+        Epic Games, itch.io and Xbox do not share their catalogs with other apps, so Aether opens their own
+        search {inBrowser ? 'in your browser' : 'in a Aether window'}
         {query ? ` for “${query}”` : ''}.
       </p>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys bubble up from the buttons inside */}

@@ -6,9 +6,9 @@ import { useAppStore } from '@/state/appStore';
 
 /**
  * Opens the store's own page for an offer so the purchase happens there:
- * in the Nexus checkout window, or the browser if the user chose that in
+ * in the Aether checkout window, or the browser if the user chose that in
  * Settings. If the window cannot open, the browser is used instead.
- * Nexus never takes payment.
+ * Aether never takes payment.
  */
 export async function buyOnStore(offer: Offer): Promise<void> {
   const { webUrl } = PURCHASE_TARGETS[offer.store](offer.productId);

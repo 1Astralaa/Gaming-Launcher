@@ -1,7 +1,7 @@
 //! Epic Games Store through the endpoints the Epic Games Launcher uses.
 //! Epic publishes no API for other apps; this is the method the open-source
 //! launchers Legendary and Heroic use, so Epic could change it. The user
-//! signs in on Epic's own page in a Nexus window; Nexus only reads the
+//! signs in on Epic's own page in a Aether window; Aether only reads the
 //! one-time code Epic shows at the end, and keeps the refresh token in the
 //! credential store. Epic shares owned games and play time this way, but not
 //! achievements.
@@ -300,7 +300,7 @@ fn to_games(
 
 const UNREACHABLE: &str = "Could not reach Epic Games. Check your internet connection.";
 const UNEXPECTED: &str = "Epic Games sent an unexpected answer. Try again later.";
-const SIGNED_OUT: &str = "Epic Games signed Nexus out. Connect Epic Games again in Settings.";
+const SIGNED_OUT: &str = "Epic Games signed Aether out. Connect Epic Games again in Settings.";
 
 struct Access {
     token: String,
@@ -497,7 +497,7 @@ pub fn epic_status() -> AccountStatus {
     }
 }
 
-/// Opens Epic's sign-in page in a Nexus window and waits for the user to
+/// Opens Epic's sign-in page in a Aether window and waits for the user to
 /// finish (or close it).
 #[tauri::command]
 pub async fn epic_link(

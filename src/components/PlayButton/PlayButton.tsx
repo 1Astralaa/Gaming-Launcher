@@ -20,7 +20,7 @@ function errorText(error: unknown): string {
 
 /**
  * Play for installed games (started through the store's own client), Install
- * for games not on this PC (opens the store's client at the game). Nexus
+ * for games not on this PC (opens the store's client at the game). Aether
  * never installs anything itself. The result is announced in a status line.
  */
 export function PlayButton({ game, variant, wide = false }: PlayButtonProps) {
@@ -63,7 +63,7 @@ export function PlayButton({ game, variant, wide = false }: PlayButtonProps) {
     } else if (scan.status === 'error') {
       setMessage('Installed games could not be checked. Scan again from Settings.');
     } else {
-      setMessage('Playing games works in the Nexus desktop app on Windows.');
+      setMessage('Playing games works in the Aether desktop app on Windows.');
     }
   }
 

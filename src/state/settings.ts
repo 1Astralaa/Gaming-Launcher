@@ -12,7 +12,7 @@ export const MOTION = ['system', 'reduce', 'full'] as const;
 export type Motion = (typeof MOTION)[number];
 
 export const CHECKOUT_IN = ['nexus', 'browser'] as const;
-/** Where Buy opens the store's page: a Nexus window, or the default browser. */
+/** Where Buy opens the store's page: a Aether window, or the default browser. */
 export type CheckoutIn = (typeof CHECKOUT_IN)[number];
 
 export interface Settings {

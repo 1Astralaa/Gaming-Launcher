@@ -1,4 +1,4 @@
-//! Steam Web API responses and how they map to what Nexus shows. Parsing is
+//! Steam Web API responses and how they map to what Aether shows. Parsing is
 //! kept apart from HTTP so it can be tested with recorded responses.
 //!
 //! Endpoints (documented at partner.steamgames.com/doc/webapi):

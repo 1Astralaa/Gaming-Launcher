@@ -32,7 +32,7 @@ export async function scanInstalledGames(): Promise<InstallScan> {
 export class GameActionError extends Error {}
 
 async function call(command: string, args: Record<string, string>): Promise<void> {
-  if (!isTauri()) throw new GameActionError('Playing and installing games works in the Nexus desktop app.');
+  if (!isTauri()) throw new GameActionError('Playing and installing games works in the Aether desktop app.');
   try {
     await invoke(command, args);
   } catch (error) {

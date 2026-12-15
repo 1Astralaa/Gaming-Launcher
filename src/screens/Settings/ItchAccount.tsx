@@ -28,7 +28,7 @@ export function ItchAccount() {
     );
   }
   if (!status.data.available) {
-    return <p className={styles.muted}>Connecting itch.io works in the Nexus desktop app.</p>;
+    return <p className={styles.muted}>Connecting itch.io works in the Aether desktop app.</p>;
   }
 
   const onLink = async (e: SyntheticEvent<HTMLFormElement>) => {

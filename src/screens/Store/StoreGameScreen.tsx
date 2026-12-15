@@ -58,7 +58,7 @@ export function StoreGameScreen() {
       )}
 
       {!storeCatalogAvailable() ? (
-        <Notice>Prices are shown in the Nexus desktop app.</Notice>
+        <Notice>Prices are shown in the Aether desktop app.</Notice>
       ) : (
         <>
           <LoadFailures result={comparison} requested={CATALOG_STORES} what="prices" />

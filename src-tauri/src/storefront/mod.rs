@@ -154,7 +154,7 @@ impl Default for Storefront {
     fn default() -> Self {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(20))
-            .user_agent("Nexus game launcher")
+            .user_agent("Aether game launcher")
             .build()
             .unwrap_or_default();
         Storefront {
@@ -209,7 +209,7 @@ impl Storefront {
 fn catalog_store(store: &str) -> Result<Store, String> {
     match parse_store(store) {
         Some(s @ (Store::Steam | Store::Gog)) => Ok(s),
-        _ => Err("Nexus can only list games from Steam and GOG.".into()),
+        _ => Err("Aether can only list games from Steam and GOG.".into()),
     }
 }
 

@@ -6,7 +6,7 @@ import type { ProviderCapabilities, StoreProvider } from './StoreProvider';
 /**
  * A store whose account the desktop shell links (GOG, itch.io, Epic Games,
  * Xbox). The shell sends what each store shares: Epic adds play time, Xbox
- * adds achievement counts and last played. None of them gives Nexus an
+ * adds achievement counts and last played. None of them gives Aether an
  * achievement list, so `achievements` is false.
  */
 export class ShellAccountProvider implements StoreProvider {

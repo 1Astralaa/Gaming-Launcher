@@ -3,7 +3,7 @@ import { LOCAL_ART_COLOR, slugify } from './installed';
 import type { Loaded, StoreFailure } from './library';
 import type { Offer, Trailer } from './types';
 
-/** Stores whose catalogs and prices Nexus reads. The others get a link to their own search. */
+/** Stores whose catalogs and prices Aether reads. The others get a link to their own search. */
 export const CATALOG_STORES: readonly CatalogStore[] = ['steam', 'gog'];
 
 /** What a store page adds to a listing. */

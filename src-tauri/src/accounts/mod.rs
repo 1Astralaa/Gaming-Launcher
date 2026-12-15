@@ -89,7 +89,7 @@ pub fn forget(account: &str) -> Result<(), String> {
 pub fn http_client() -> reqwest::Client {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(30))
-        .user_agent("Nexus game launcher")
+        .user_agent("Aether game launcher")
         .build()
         .unwrap_or_default()
 }

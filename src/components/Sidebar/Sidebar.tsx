@@ -28,7 +28,7 @@ export function Sidebar() {
   return (
     <nav className={styles.sidebar} aria-label="Main">
       <div className={styles.logo}>
-        NEXUS
+        AETHER
         <span className={styles.logoDot} aria-hidden="true">
           .
         </span>

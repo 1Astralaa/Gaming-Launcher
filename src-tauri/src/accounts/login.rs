@@ -1,6 +1,6 @@
-//! A Nexus window that shows a store's own sign-in page. Pages in it must be
+//! A Aether window that shows a store's own sign-in page. Pages in it must be
 //! HTTPS and it has no access to the app's commands (capabilities name only
-//! the main window). Nexus reads at most a one-time code from the address the
+//! the main window). Aether reads at most a one-time code from the address the
 //! store finishes on; the password stays between the user and the store.
 
 use std::sync::atomic::{AtomicBool, Ordering};

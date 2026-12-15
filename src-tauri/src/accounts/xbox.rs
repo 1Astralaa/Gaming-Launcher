@@ -2,8 +2,8 @@
 //! flow) and Xbox Live's title history. Microsoft requires an app
 //! registration: its public client id is set at build time with
 //! `NEXUS_XBOX_CLIENT_ID` (not a secret). Without one, Xbox shows as not set
-//! up. The user enters a short code on Microsoft's own page in a Nexus window;
-//! Nexus keeps the refresh token in the credential store.
+//! up. The user enters a short code on Microsoft's own page in a Aether window;
+//! Aether keeps the refresh token in the credential store.
 //!
 //! Xbox Live lists the PC games an account has played (with achievement
 //! counts and the last time played), not every game it could play.
@@ -346,9 +346,9 @@ fn parse_titles(body: &str) -> Option<Vec<LibraryGame>> {
 
 const UNREACHABLE: &str = "Could not reach Xbox. Check your internet connection.";
 const UNEXPECTED: &str = "Xbox sent an unexpected answer. Try again later.";
-const SIGNED_OUT: &str = "Xbox signed Nexus out. Connect Xbox again in Settings.";
+const SIGNED_OUT: &str = "Xbox signed Aether out. Connect Xbox again in Settings.";
 const EXPIRED: &str = "The sign-in code expired. Choose Sign in with Microsoft again.";
-const NOT_SET_UP: &str = "Xbox sign-in is not set up in this Nexus build yet.";
+const NOT_SET_UP: &str = "Xbox sign-in is not set up in this Aether build yet.";
 
 struct Pending {
     device_code: String,
@@ -538,7 +538,7 @@ pub fn xbox_status() -> AccountStatus {
 }
 
 /// Asks Microsoft for a sign-in code and opens Microsoft's page for it in a
-/// Nexus window. `xbox_link_finish` then waits for the user.
+/// Aether window. `xbox_link_finish` then waits for the user.
 #[tauri::command]
 pub async fn xbox_link_start(
     app: AppHandle,

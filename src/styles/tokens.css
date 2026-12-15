@@ -1,5 +1,5 @@
 /*
- * Nexus design tokens. The only file allowed to contain literal colours
+ * Aether design tokens. The only file allowed to contain literal colours
  * (enforced by stylelint and eslint). Components read these variables.
  *
  * Theme:  <html data-theme="dark | midnight | light">

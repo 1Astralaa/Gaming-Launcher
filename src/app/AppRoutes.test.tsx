@@ -56,8 +56,8 @@ describe('app shell navigation', () => {
 
   it('shows the wordmark as text, not a link', () => {
     renderAt('/');
-    expect(screen.getByText('NEXUS')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /nexus/i })).not.toBeInTheDocument();
+    expect(screen.getByText('AETHER')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /aether/i })).not.toBeInTheDocument();
   });
 
   it('redirects unknown paths to Home', () => {

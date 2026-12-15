@@ -34,11 +34,11 @@ async function buy() {
 }
 
 describe('store checkout in the desktop app', () => {
-  it('opens the store page in the Nexus checkout window', async () => {
+  it('opens the store page in the Aether checkout window', async () => {
     await buy();
     expect(invoke).toHaveBeenCalledWith('open_checkout', { store: 'steam', productId: '2390110' });
     expect(openExternal).not.toHaveBeenCalled();
-    expect(screen.getByText(/in a Nexus window/)).toBeInTheDocument();
+    expect(screen.getByText(/in a Aether window/)).toBeInTheDocument();
   });
 
   it('uses the browser when the setting says so', async () => {

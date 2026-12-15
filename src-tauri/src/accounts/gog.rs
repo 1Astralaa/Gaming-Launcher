@@ -2,7 +2,7 @@
 //! (auth.gog.com, embed.gog.com). GOG publishes no API for other apps; this
 //! is the same method open-source launchers such as Minigalaxy, Lutris and
 //! Heroic use, so GOG could change it. The user signs in on GOG's own page
-//! in a Nexus window; Nexus only sees the one-time code GOG hands back, and
+//! in a Aether window; Aether only sees the one-time code GOG hands back, and
 //! keeps the refresh token in the credential store. GOG shares no play time
 //! or achievements this way.
 
@@ -137,7 +137,7 @@ fn parse_products(body: &str) -> Option<(u32, Vec<LibraryGame>)> {
 
 const UNREACHABLE: &str = "Could not reach GOG. Check your internet connection.";
 const UNEXPECTED: &str = "GOG sent an unexpected answer. Try again later.";
-const SIGNED_OUT: &str = "GOG signed Nexus out. Connect GOG again in Settings.";
+const SIGNED_OUT: &str = "GOG signed Aether out. Connect GOG again in Settings.";
 
 pub struct Gog {
     http: reqwest::Client,
@@ -266,7 +266,7 @@ pub fn gog_status() -> AccountStatus {
     }
 }
 
-/// Opens GOG's sign-in page in a Nexus window and waits for the user to
+/// Opens GOG's sign-in page in a Aether window and waits for the user to
 /// finish (or close it). Pages in the window must be HTTPS; it has no access
 /// to the app's commands.
 #[tauri::command]

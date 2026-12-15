@@ -36,7 +36,7 @@ const detailsSchema = listingSchema.extend({
 export type StoreListing = z.infer<typeof listingSchema>;
 export type StoreDetails = z.infer<typeof detailsSchema>;
 
-/** Stores whose catalog Nexus can read. */
+/** Stores whose catalog Aether can read. */
 export type CatalogStore = Extract<StoreId, 'steam' | 'gog'>;
 
 /** Error with a message written for the user. */
@@ -64,7 +64,7 @@ export function storeCountry(languages: readonly string[] = navigator.languages)
 }
 
 async function call(command: string, args: Record<string, string>): Promise<unknown> {
-  if (!isTauri()) throw new StorefrontError('The Store lists games in the Nexus desktop app.');
+  if (!isTauri()) throw new StorefrontError('The Store lists games in the Aether desktop app.');
   try {
     return await invoke(command, args);
   } catch (error) {
@@ -102,13 +102,13 @@ const SEARCH_PAGES: Readonly<Record<StoreId, (q: string) => string>> = {
       : 'https://www.xbox.com/games/all-games',
 };
 
-/** The store's own search page, the same one the shell builds for the Nexus window. */
+/** The store's own search page, the same one the shell builds for the Aether window. */
 export function storeSearchUrl(store: StoreId, query: string): string {
   return SEARCH_PAGES[store](query.trim());
 }
 
 /**
- * Opens the store's own search in the Nexus store window, or the browser
+ * Opens the store's own search in the Aether store window, or the browser
  * when asked to (or outside the desktop app, or if the window fails).
  */
 export async function openStoreSearch(store: StoreId, query: string, inBrowser: boolean): Promise<void> {
